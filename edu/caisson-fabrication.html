@@ -204,12 +204,12 @@ function pumpTruck(o={}){const g=new T.Group();const LK=o.links||[12,11,11,10];c
   const pin=cy(j,t*.55,t*.55,t*.9,mK,0,0,0,12);pin.rotation.x=Math.PI/2;
   // hydraulic cylinder
   rod(j,V(.4,-t*.6,0),V(Math.min(3,L*.3),-t*.15,0),.16,mat(C.steel,{metalness:.6}));links.push(j);parent=j});
- const endHose=new T.Group();endHose.position.x=LK[LK.length-1];links[links.length-1].add(endHose);const hose=cy(endHose,.14,.14,3,mat(C.blk),0,-1.5,0,10);
+ const HL=o.hose||3;const endHose=new T.Group();endHose.position.x=LK[LK.length-1];links[links.length-1].add(endHose);const hose=cy(endHose,.14,.14,HL,mat(C.blk),0,-HL/2,0,10);
  let ang=LK.map((_,i)=>i?-.9:1.2);
  // 在垂直面以 CCD 求解，target 為世界座標
  function aim(target){g.updateWorldMatrix(true,false);const tl=g.worldToLocal(target.clone());
   const d=tl.sub(tur.position.clone().add(base));tur.rotation.y=Math.atan2(-d.z,d.x);
-  const r=Math.hypot(d.x,d.z),y=d.y+3;
+  const r=Math.hypot(d.x,d.z),y=d.y+HL;
   for(let it=0;it<12;it++){for(let k=LK.length-1;k>=0;k--){// forward kinematics
     const P=[[0,0]];let a=0;for(let i=0;i<LK.length;i++){a+=ang[i];P.push([P[i][0]+LK[i]*Math.cos(a),P[i][1]+LK[i]*Math.sin(a)])}
     const e=P[P.length-1],j=P[k];const a1=Math.atan2(e[1]-j[1],e[0]-j[0]),a2=Math.atan2(y-j[1],r-j[0]);ang[k]+=a2-a1;
@@ -217,7 +217,7 @@ function pumpTruck(o={}){const g=new T.Group();const LK=o.links||[12,11,11,10];c
   links.forEach((j,i)=>j.rotation.z=ang[i]);
   let a=0;ang.forEach(v=>a+=v);endHose.rotation.z=-a}
  function fold(){const F=[.1,-3.02,3.02,-3.02];F.forEach((v,i)=>{ang[i]=v;links[i].rotation.z=v});links.forEach((j,i)=>{if(i)j.position.y=(i%2?.45:-.45)*0});tur.rotation.y=Math.PI;endHose.rotation.z=-F.reduce((a,b)=>a+b,0)}
- return {g,aim,fold,tipWorld:()=>endHose.localToWorld(V(0,-3,0))}}
+ return {g,aim,fold,tipWorld:()=>endHose.localToWorld(V(0,-HL,0))}}
 
 /* ---------- 拖船 ---------- 前方 +x，水線 y=0 */
 function tug(col=C.red){const g=new T.Group();const s=new T.Shape();s.moveTo(-6,-2.6);s.lineTo(2.8,-2.6);s.quadraticCurveTo(6.4,-2.1,7,0);s.quadraticCurveTo(6.4,2.1,2.8,2.6);s.lineTo(-6,2.6);s.quadraticCurveTo(-6.6,0,-6,-2.6);
@@ -238,21 +238,26 @@ function tug(col=C.red){const g=new T.Group();const s=new T.Shape();s.moveTo(-6,
  cy(g,.5,.5,1.8,mat(C.dark),-3.8,2.2,0,14).rotation.x=Math.PI/2;bx(g,.3,1.2,.3,mat(C.dark),-5,2.2,0);
  return g}
 
-/* ---------- 履帶式起重機 ---------- 吊桿朝 +x，BL 長，角度 a */
-function crawlerCrane(o={}){const BL=o.BL||28,ang=o.ang??1.05;const g=new T.Group();const mY=mat(o.col||C.yel);
+/* ---------- 履帶式起重機 ---------- 吊桿朝 +x，BL 長，角度 a；sc 整體縮放 */
+function crawlerCrane(o={}){const BL=o.BL||28,sc=o.sc||1;let ang=o.ang??1.05;const g=new T.Group();g.scale.setScalar(sc);const mY=mat(o.col||C.yel);
  [-1.9,1.9].forEach(z=>track(g,6.4,1.1,1.1,0,.55,z));bx(g,4.2,.6,3,mat(C.dark),0,1.2,0);
  const up=new T.Group();up.position.y=1.5;g.add(up);cy(up,1.3,1.3,.35,mat(C.dark),0,.15,0,20);
  bx(up,5.6,1.8,3.2,mY,-.6,1.3,0);bx(up,1.6,2.4,3.4,mat(C.cw,{roughness:.9}),-3.9,1.4,0);
+ if(o.big){for(let k=0;k<3;k++)bx(up,1.4,.5,3.2,mat(C.cw,{roughness:.9}),-3.9,2.85+k*.52,0);bx(up,.9,.5,3,mat(C.dark),-2.4,2.35,0)}
  const c=cab(up,1.8,2,1.3,C.wht,1.6,1.5,-1.2);
- // gantry
- rod(up,V(-2,2.2,1.2),V(-1.2,5.6,0),.18,mY);rod(up,V(-2,2.2,-1.2),V(-1.2,5.6,0),.18,mY);
- const boom=new T.Group();boom.position.set(1.6,2.1,0);boom.rotation.z=ang;up.add(boom);
+ const gt=V(-1.2,o.big?7:5.6,0);rod(up,V(-2,2.2,1.2),gt,.18,mY);rod(up,V(-2,2.2,-1.2),gt,.18,mY);rod(up,V(-.2,2.2,1.2),gt,.14,mY);rod(up,V(-.2,2.2,-1.2),gt,.14,mY);
+ const boom=new T.Group();boom.position.set(1.6,2.1,0);up.add(boom);
  lattice(boom,BL,1.4,1.4,mY,0xb08410,.75,2.2);bx(boom,.9,.9,.9,mat(C.dark),BL,0,0);
  const sh=cy(boom,.35,.35,.6,mat(C.dark),BL+.3,0,0,14);sh.rotation.x=Math.PI/2;
- const tipW=new T.Vector3();
- rod(up,V(-1.2,5.6,0),V(1.6+BL*Math.cos(ang),2.1+BL*Math.sin(ang),0),.05,mat(C.dark));
- const hook=hookBlock(new T.Group(),.9,o.col||C.yel);const line=rope();
- return {g,up,boom,hook,line,tip:()=>boom.localToWorld(V(BL+.4,-.3,0))}}
+ const pend=rope(0x222222);up.add(pend);
+ function setAng(a){ang=a;boom.rotation.z=a;setRope(pend,gt,V(1.6+BL*Math.cos(a),2.1+BL*Math.sin(a),0))}
+ setAng(ang);
+ const hook=hookBlock(new T.Group(),.9*sc,o.col||C.yel);const line=rope();
+ const tip=()=>boom.localToWorld(V(BL+.4,-.3,0));
+ // 吊鉤定位：旋轉＋俯仰使吊臂頭位於目標正上方
+ function aimHook(target,minA=.5,maxA=1.35){g.updateWorldMatrix(true,false);const l=g.worldToLocal(target.clone());up.rotation.y=Math.atan2(-l.z,l.x);
+  const r=Math.hypot(l.x,l.z)-1.6;setAng(Math.acos(Math.max(Math.cos(maxA),Math.min(Math.cos(minA),r/BL))));g.updateMatrixWorld(true);const t=tip();hook.position.copy(target);setRope(line,t,target.clone().add(V(0,.1,0)));return t}
+ return {g,up,boom,hook,line,tip,setAng,aimHook}}
 
 /* ---------- 擠壓砂樁機（SCP）：履帶底盤＋導桿＋振動機＋套管 ---------- */
 function scpRig(o={}){const Hm=o.H||24;const g=new T.Group();const mY=mat(o.col||C.yel);
@@ -361,7 +366,54 @@ function chute(Lp=7,o={}){const g=new T.Group();const mO=mat(o.col||C.org,{rough
  bx(g,.05,.05,1.2,mat(C.dark),0,Lp+.7,0);
  return g}
 
-return {mat,C,bx,cy,rod,tube,lattice,wheel,cab,track,hookBlock,rope,setRope,towerCrane,pumpTruck,tug,crawlerCrane,scpRig,grader,roller,grabDredger,barge,sandPumpBarge,floatLine,pontoonDetail,tremie,chute};
+
+/* ---------- 挖土機（長臂）---------- 前方 +x；aim(target) 以二連桿 IK 將鏟斗齒尖置於目標 */
+function excavator(o={}){const g=new T.Group();const mY=mat(o.col||C.yel),mK=mat(C.dark);const B1=o.boom||9,B2=o.arm||8;
+ [-1.4,1.4].forEach(z=>track(g,4.6,.9,.8,0,.45,z));bx(g,2.6,.5,2,mK,0,1,0);
+ const up=new T.Group();up.position.y=1.25;g.add(up);cy(up,1,1,.25,mK,0,.1,0,18);
+ bx(up,3.4,1.3,2.6,mY,-.7,.9,0);bx(up,1.2,1.2,2.6,mat(C.cw),-2.5,.9,0);cab(up,1.4,1.7,1.1,o.col||C.yel,.6,1.95,-.7);
+ const bp=V(.9,1.2,.35);const boom=new T.Group();boom.position.copy(bp);up.add(boom);bx(boom,B1,.55,.45,mY,B1/2,0,0);
+ rod(boom,V(.3,-.45,0),V(B1*.45,-.1,0),.18,mat(C.steel,{metalness:.6}));
+ const arm=new T.Group();arm.position.x=B1;boom.add(arm);bx(arm,B2,.4,.35,mY,B2/2,0,0);
+ const bk=new T.Group();bk.position.x=B2;arm.add(bk);const bs=new T.Shape();bs.moveTo(0,0);bs.lineTo(1.1,-.2);bs.quadraticCurveTo(1.2,-1.1,.2,-1.1);bs.lineTo(-.2,-.5);bs.closePath();
+ const bm=new T.Mesh(new T.ExtrudeGeometry(bs,{depth:1.2,bevelEnabled:false}),mK);bm.position.z=-.6;bk.add(bm);
+ const load=bx(bk,.9,.35,1.1,mat(o.load||0xd8c48e,{roughness:1}),.55,-.25,0);load.visible=false;
+ function aim(target,curl=0){g.updateWorldMatrix(true,false);const l=g.worldToLocal(target.clone());const base=up.position.clone().add(bp);
+  const d=l.sub(base);up.rotation.y=Math.atan2(-d.z,d.x);const r=Math.hypot(d.x,d.z),y=d.y+.9;const D=Math.min(B1+B2-.01,Math.hypot(r,y));
+  const a2=Math.acos(Math.max(-1,Math.min(1,(B1*B1+B2*B2-D*D)/(2*B1*B2))));const a1=Math.atan2(y,r)+Math.acos(Math.max(-1,Math.min(1,(B1*B1+D*D-B2*B2)/(2*B1*D))));
+  boom.rotation.z=a1;arm.rotation.z=-(Math.PI-a2);bk.rotation.z=-(a1-(Math.PI-a2))-1.2+curl}
+ return {g,up,aim,load}}
+
+/* ---------- 混凝土預拌車 ---------- 前方 +x；drum 可旋轉 */
+function mixerTruck(o={}){const g=new T.Group();const mK=mat(C.dark);
+ bx(g,8,.5,2.3,mK,0,1.1,0);cab(g,2,2.4,2.4,o.col||C.wht,3.4,2.4,0);
+ [3.2,-.9,-2.3].forEach(x=>[-1.05,1.05].forEach(z=>wheel(g,.52,.45,x,.52,z)));
+ const dr=new T.Group();dr.position.set(-.9,2.6,0);dr.rotation.z=.22;g.add(dr);
+ const pts=[];[[0,0],[.9,0],[1.25,.6],[1.35,2.4],[1.1,3.6],[.55,4.6],[.4,4.9]].forEach(([r,y])=>pts.push(new T.Vector2(r,y)));
+ const drum=new T.Mesh(new T.LatheGeometry(pts,20),mat(o.drum||0xe8701e,{roughness:.5}));drum.rotation.z=Math.PI/2;drum.position.x=2.4;dr.add(drum);
+ for(let k=0;k<3;k++){const s=new T.Mesh(new T.TorusGeometry(1.2,.05,6,24),mat(C.wht));s.rotation.y=Math.PI/2;s.position.x=1.9-k*1.6;dr.add(s)}
+ const ch=new T.Group();ch.position.set(-4.3,2,0);g.add(ch);const cs=new T.Mesh(new T.CylinderGeometry(.35,.35,1.8,10,1,true,0,Math.PI),mat(C.steel,{side:T.DoubleSide,metalness:.5}));cs.rotation.z=Math.PI/2+.5;cs.position.x=-.7;ch.add(cs);
+ return {g,drum,chute:()=>ch.localToWorld(V(-1.5,-.4,0))}}
+
+/* ---------- 混凝土吊桶 ---------- 頂部吊點在 y=0，底閘門在下方 */
+function concreteBucket(o={}){const g=new T.Group();const m=mat(o.col||C.yel,{roughness:.5});const r=o.r||.9;
+ const b=new T.Mesh(new T.CylinderGeometry(r,.28,1.8,16,1,true),mat(o.col||C.yel,{side:T.DoubleSide,roughness:.5}));b.position.y=-2.2;g.add(b);
+ const rim=new T.Mesh(new T.TorusGeometry(r,.06,6,20),mat(C.dark));rim.rotation.x=Math.PI/2;rim.position.y=-1.3;g.add(rim);
+ const fill=new T.Mesh(new T.CircleGeometry(r*.95,16),mat(0x9a9890,{roughness:1}));fill.rotation.x=-Math.PI/2;fill.position.y=-1.45;g.add(fill);
+ [-1,1].forEach(s=>rod(g,V(0,-.05,0),V(s*r,-1.3,0),.06,mat(C.dark)));cy(g,.15,.15,.12,mat(C.dark),0,0,0,10);
+ bx(g,.5,.2,.5,mat(C.dark),0,-3.15,0);
+ return {g,fill}}
+
+/* ---------- 起重船（駁船＋大型旋轉吊車）---------- 船長沿 x，吊臂朝 -z */
+function craneBarge(o={}){const g=new T.Group();const L=o.L||34,W=o.W||16;
+ bx(g,L,3,W,mat(o.col||0x7a2f2a,{roughness:.6}),0,-.6,0);bx(g,L+.1,.25,W+.1,mat(C.blk),0,-.4,0);bx(g,L,.1,W,mat(0x6b6f68),0,.92,0);
+ railing(g,[[-L/2+.3,W/2-.3],[L/2-.3,W/2-.3]],.95,C.wht);
+ bx(g,6,3,5,mat(C.wht),-L/2+4,2.5,W/2-3.5);bx(g,6.05,.7,5.05,glass(),-L/2+4,3.2,W/2-3.5);
+ [[L/2-1.5,W/2-1.5],[-L/2+1.5,-W/2+1.5],[L/2-1.5,-W/2+1.5],[-L/2+1.5,W/2-1.5]].forEach(([x,z])=>{cy(g,.25,.3,.6,mat(C.dark),x,1.25,z,10)});
+ const cr=crawlerCrane({BL:o.BL||34,sc:o.sc||1.5,ang:1.0,big:true,col:o.ccol});cr.g.position.set(0,.95,W/2-5.5);g.add(cr.g);cr.up.rotation.y=Math.PI/2;
+ return {g,crane:cr}}
+
+return {mat,C,bx,cy,rod,tube,lattice,wheel,cab,track,hookBlock,rope,setRope,towerCrane,pumpTruck,tug,crawlerCrane,scpRig,grader,roller,grabDredger,barge,sandPumpBarge,floatLine,pontoonDetail,tremie,chute,excavator,mixerTruck,concreteBucket,craneBarge};
 })();
 
 </script>
@@ -376,13 +428,13 @@ const ST=[
  r:[['7-5-10','沉箱製作施工抽查紀錄表（表頭）',['施工作業前應提出證明文件：材質證明、試驗報告及施工計畫，勾選「齊全／不齊全」','抽查時機勾選：檢驗停留點☆（安衛查驗點★）或不定期抽查','施工流程勾選：施工前','抽查結果：○ 合格、╳ 有缺失需改正、／無此項目']],
   ['7-5-1','鋼筋工程施工抽查紀錄表（施工前）',['施工圖是否審查完成','☆★ 堆置儲放：不得直接堆置於土壤上方、堆置整齊及覆蓋、查驗爐號、鋼種、規格、尺寸、重量']],
   ['7-5-2','模板工程施工抽查紀錄表（施工前）',['模板外觀 5 項：規格尺寸數量、新品、附屬配件、表面處理、無變形']]],
- p:['每循環於浮沉台船上製作 1 座；浮沉台船先於港內測試起浮功能','依沉箱尺寸將螺釘焊牢於甲板作底板鋼模三角支撐，檢驗各轉角直角及對角線長度','底版作業區鋪 PE 布隔離，避免底版與甲板粘黏影響後續起浮']},
+ p:['每循環於浮沉台船上製作 1 座；浮沉台船先於港內測試起浮功能','依沉箱尺寸將螺釘焊牢於甲板作底板鋼模三角支撐，檢驗各轉角直角及對角線長度','底版作業區鋪 PE 布隔離，避免底版與甲板粘黏影響後續起浮','吊裝機具：岸上（碼頭）設 300 t 履帶式吊車，負責吊模板、吊鋼筋；鋼筋堆置於岸上鋼筋堆置區']},
 {t:'底版鋼筋綁紮・大底鋼模組立',c:'大底鋼模吊立加斜撐，上下層鋼筋綁紮並預留艙牆插筋',v:'影片：鋪上帆布後開始綁大底鋼筋。',fl:[0,[2]],
  i:[['☆','底板模板組立','鋼模組立尺寸符合、模板油、澆置位置清潔無雜物','澆置前・現場查對／尺規量測・每次｜調整綁紮'],
  ['☆','底板鋼筋組立','另詳表 7-5-1 鋼筋品質抽查紀錄表','澆置前・現場查對・每次｜改善或重作']],
  r:[['7-5-1','鋼筋工程施工抽查紀錄表（施工中，鋼筋綁紮★）',['☆ 鋼筋號數、長度及間距：依施工圖，量測位置 1、2、3 分別填記','☆ 鋼筋清潔：污泥、浮鏽、油脂等清除完成','☆ 搭接及錨定：搭接長度依鋼筋標準圖（頂層／底層分號數填記）；相鄰搭接錯開 ≧ 25D（#4 約 31.8、#5 約 39.8、#6 約 47.8、#8 約 63.5 cm）','☆ 綁紮鐵絲／間距：20 號鐵絲；交叉點間距 < 20 cm 可間隔結紮，≧ 20 cm 每點均需結紮','☆ 保護層（場鑄）：海水直接接觸、可能沖刷嚴重、嚴重受海風或飛沫作用 10.0 cm；其他部份 7.5 cm','☆ 埋設物、☆ 開口補強：依施工圖量化填入']],
   ['7-5-2','模板工程施工抽查紀錄表（施工中）',['☆ 模板油：無色無污染','☆★ 支承：間距適當，無彎曲、變形、破裂；高 2 m 以上需有水平繫材','☆ 模板面：清潔、緊密，無過度使用','☆ 斷面尺寸 ±0.6 cm；☆ 斜撐、☆ 澆置高程依施工圖量化填入']]],
- p:['大底鋼模吊立組裝並作斜撐加強','依放樣尺寸組立內外艙牆配筋，長短錯接','保護層以角鐵燒焊於外艙模為依準，外牆雙層筋加 ㄇ 字筋控制間距，水泥墊塊維持保護層']},
+ p:['大底鋼模吊立組裝並作斜撐加強','依放樣尺寸組立內外艙牆配筋，長短錯接','保護層以角鐵燒焊於外艙模為依準，外牆雙層筋加 ㄇ 字筋控制間距，水泥墊塊維持保護層','鋼筋束以岸上 300 t 履帶式吊車自岸上堆置區吊至底版作業面']},
 {t:'沉箱底版混凝土澆置',c:'泵送車由遠端往近端，分區配合隔艙、每區分上下兩層澆置',v:'影片：大底鋼筋綁完後就繼續澆置混凝土。',fl:[0,[2]],
  i:[['☆★','沉箱底層混凝土澆置','試體製作等、面層處理','澆置中・現場查對／尺規量測・每次｜面層改善處理']],
  r:[['7-5-3','混凝土工程施工抽查紀錄表',['施工前：材料檢驗合格；驗廠紀錄符合 CNS 3090；配比設計符合 CNS 12891；☆ 鋼筋模板檢驗合格；☆ 澆置厚度及高度','施工中（混凝土澆置★）：自加水攪拌起 90 分鐘仍未澆置者不得使用；溫度 13–32 °C','☆ 坍度依配比設計許可差；氯離子 < 0.15 kg/m³','試體每 120 m³ 一批、每批至少 1 組（每組 3 只），最後餘數 > 40 m³ 增一組','落下高度 < 1.5 m；澆置中斷 ≦ 45 min；振動棒徹底搗實，避免損壞預埋件']],
@@ -391,20 +443,22 @@ const ST=[
 {t:'滑動模板組立（內模吊裝・外模安裝）',c:'各艙內模預組編號吊裝，再組外模、軛架、千斤頂、爬升桿與工作平台',v:'影片：澆置完後是滑模設備內艙模組立和外艙模的結合，豎筋立起後開始滑模。',fl:[0,[3]],
  i:[['☆★','沉箱壁體滑動模板組立','鋼筋備料及人員；預埋件（水門、通水孔、消波室）；工作台及照明設備；內壁上下模差 4 mm、外壁內模上下模差 2 mm；升模速度','澆置中・現場查對／尺規量測・每次｜調整改正'],
  ['☆★','壁體鋼筋組立','另詳表 7-5-1 鋼筋品質抽查紀錄表','澆置前・現場查對・每次｜改善或重作'],
+ ['★','吊掛作業（300 t 履帶式吊車）','吊車檢查合格證及有效期限、操作人員及吊掛人員資格、吊具（鋼索、吊鉤防脫舌片）檢點、外伸／履帶下方承載、作業半徑內禁止人員進入、吊掛物下方不得有人','吊掛前、吊掛中・現場查對・每次｜停止作業、改善'],
  ['☆★','人員上下設備組立（施工爬梯框架）','沉箱高 20 m，箱頂工作平台須設安全上下設備；爬梯框架須有結構計算書（施工計畫第十章「人員上下工作梯安全結構計算書」），依營造安全衛生設施標準第 40 條由專任工程人員或執業技師依結構力學原理設計，施工圖說及強度計算書簽章確認，並經業主核可後始得組立；組立時施工架組配作業主管在場指揮；設安全母索、90 cm 護欄（上欄杆、中欄杆）、踏板滿鋪；隨昇模逐段加高並與箱體或軛架確實繫結','組立前・書面審查；組立後及每次加高・現場查對｜未核可不得使用、改善｜施工計畫表 7-11 施工爬梯工程作業安全檢查表']],
  r:[['7-5-10','沉箱製作施工抽查紀錄表（施工中）',['☆★ 沉箱壁體滑動模板組立 5 項逐項填實際抽查值（上下模差填 mm 實測值）','另詳表 7-5-2、7-5-10-1、7-5-10-2']],
   ['7-5-2','模板工程施工抽查紀錄表',['☆ 斷面尺寸 ±0.6 cm','☆ 開口部位：位置正確、固定無鬆動（進水孔、通水孔、外牆消波孔隔板箱及其周邊 1″ψ PVC 套管）','☆ 繫結材、☆ 機電配管埋設螺栓：依施工圖量化填入']],
   ['7-5-1','鋼筋工程施工抽查紀錄表',['☆ 埋設物、☆ 開口補強（進水孔角隅補強筋、C 型拖索環）']]],
  p:['模板形式：活動模板（滑模）＝模板系統（襯板、橫箍樑、軛架）＋油壓系統（千斤頂、夾具、幫浦、油管、爬升桿）＋支撐系統（圍樑、加勁樑、工作吊架、平台、欄杆、安全網）','襯板：內模 1 m × 1.05 m × 3 mm、外模 1 m × 1.2 m × 3 mm；組立下寬上窄傾斜 3–6 mm 以減摩擦','橫箍樑上下 2 道 H100 × 75 × 6 × 8；軛架 2 直柱 2 橫擔，荷重直接傳至千斤頂','單動油壓千斤頂容許 3 t、衝程 25 mm；爬升桿 ψ25 mm 實心圓棒（3 m／1.5 m）','每艙內模預組編號後依序吊裝，再組外模、調整壁厚、鎖緊圍樑螺栓，核對內外模斜度並校正水平','人員上下設備：於浮台船甲板沉箱端部組立施工爬梯框架，依第十章結構計算書組配；框架計算書需經業主核可、設安全母索、派施工架組配作業主管在場指揮（表 7-11）；隨昇模加高，出塢前拆除']},
-{t:'滑模昇模・牆身每次 40 cm 澆置',c:'大底完成後牆身每次澆置 40 cm、昇模 40 cm；模板高 1.2 m，模內約 3 層，最下層升出模板底時須已超過初凝',v:'影片：鋼筋豎筋立起後開始滑模，一次 40 公分、一次 40 公分一直往上，到預定高度結束。',fl:[0,[3]],
+{t:'滑模昇模・牆身每次 40 cm 澆置',c:'大底完成後牆身每次澆置 40 cm、昇模 40 cm；一邊澆置一邊接續豎筋、綁紮水平筋往上加高；鋼筋由岸上吊車吊至升模系統頂部的鋼筋平台堆放；最下層升出模板底時須已超過初凝',v:'影片：鋼筋豎筋立起後開始滑模，一次 40 公分、一次 40 公分一直往上，到預定高度結束。',fl:[0,[3]],
  i:[['☆★','沉箱壁體混凝土澆置','另詳表 7-5-3、7-5-10-3 混凝土品質抽查紀錄表','澆置中・現場查對・每次｜改善或重作'],
  ['☆★','滑動模板（升模中）','內壁上下模差 4 mm、外壁內模上下模差 2 mm；升模速度','澆置中・尺規量測・每次｜調整改正'],
+ ['☆','牆身鋼筋隨昇模接續加高','豎筋搭接長度及錯開、水平筋間距及綁紮、保護層，另詳表 7-5-1；頂部平台上鋼筋堆放量不得超過升模系統設計荷重','澆置中・現場查對・每次｜改善或重作｜7-5-1'],
  ['','混凝土養護','噴灑養護劑，7 日內如養護表面受損應補塗','澆置後・不定時｜噴灑養護劑']],
  r:[['7-5-10-3','沉箱昇模施工抽查紀錄表',['分大夜班、早班、夜班，先填起始高程與前一天累計方數','逐次填：交班時間、滑模高程、升模高度、叫料時間、開始澆置時間、澆置完成時間','「混凝土開始澆置至混凝土脫模時間」：模板高 1.2 m，某層混凝土自澆置起，到模板昇高 1.2 m 使該層由模板底脫出為止的時間，須超過初凝時間（不是每次 40 cm 都要等初凝）','備註 1 初凝時間依季節填記：夏季（30–33 °C）約 1–1.5 h、冬季（10–15 °C）約 4–4.5 h','備註 2 逐次確認「脫模時間是否超過初凝時間」','澆置方數、當日累計方數、累計方數；抽查人簽名']],
   ['7-5-10-1','沉箱尺寸施工抽查紀錄表',['依沉箱編號，自 EL+0.6～+2 m 起每 1 m 一段填記','四角高程 ±2 cm、整體長 +3／−1 cm、整體寬 +3／−1 cm、外牆厚 ±1 cm、隔牆厚 ±1 cm']],
   ['7-5-10-2','沉箱尺寸施工抽查位置紀錄表',['四角 A、B、C、D 量四角高程與整體長寬','量測點 1–38：外牆 1–5、16–20、21、26、27、32、33、38；隔牆 6–15、22–25、28–31、34–37']],
   ['7-5-3','混凝土工程施工抽查紀錄表',['每車／每批：溫度、坍度、氯離子、試體數量、落下高度、中斷時間，同底版']]],
- p:['混凝土初凝後即可開始昇高模板（施工計畫八（九）1）：指最下層由模板底脫出時已達初凝','檢核：出模時間 ≈ 1.2 m ÷ 昇模速度，須 ≧ 初凝時間；即昇模速度 ≦ 1.2 m ÷ 初凝時間','每升高 20–40 cm 檢查調整水平；每升高 50–100 cm 檢查高程','爬升桿每 20 cm 做水平記號、每 50 cm 做高程記號；外牆四角每 1 m 標示高程','垂直控制：外牆拉固定垂線，量上下兩處間距差','1″ 振動棒插入深度僅及本層一半，不得深入下層；最後一層留 5 cm 餘裕','預埋：進水孔、通水孔（PVC 綁牢）、C 型拖索環（保麗龍預留凹孔）、消波孔隔板箱；消波孔周邊預埋 1″ψ PVC 套管，供封口鋼板螺栓穿設（CC-39）','異常：夾模、油壓管漏油即停昇模；混凝土中斷時每 10 分鐘提昇模板一次']},
+ p:['混凝土初凝後即可開始昇高模板（施工計畫八（九）1）：指最下層由模板底脫出時已達初凝','檢核：出模時間 ≈ 1.2 m ÷ 昇模速度，須 ≧ 初凝時間；即昇模速度 ≦ 1.2 m ÷ 初凝時間','每升高 20–40 cm 檢查調整水平；每升高 50–100 cm 檢查高程','爬升桿每 20 cm 做水平記號、每 50 cm 做高程記號；外牆四角每 1 m 標示高程','垂直控制：外牆拉固定垂線，量上下兩處間距差','1″ 振動棒插入深度僅及本層一半，不得深入下層；最後一層留 5 cm 餘裕','預埋：進水孔、通水孔（PVC 綁牢）、C 型拖索環（保麗龍預留凹孔）、消波孔隔板箱；消波孔周邊預埋 1″ψ PVC 套管，供封口鋼板螺栓穿設（CC-39）','異常：夾模、油壓管漏油即停昇模；混凝土中斷時每 10 分鐘提昇模板一次','鋼筋隨澆隨加高：豎筋分段接續（搭接長度依鋼筋標準圖），水平筋於模板上方逐層綁紮，始終保持鋼筋領先混凝土面','升模系統頂部設鋼筋平台（架於軛架上方），以岸上 300 t 履帶式吊車將鋼筋束吊至平台堆放，作業人員就近取用綁紮；平台沿牆線留設澆置孔，泵送車輸送管由孔插入模內澆置']},
 {t:'拆模・沉箱完成檢查・水尺標線',c:'到頂一天後拆外模、內模；量測尺寸、檢視表面、確認水尺標線',v:'影片：沉箱製作完成並將模板拆除後，等待混凝土達設計強度。',fl:[0,[4,5]],
  i:[['☆','箱體檢查及水尺標線','壁厚 ±1 cm、高度 ±2 cm、長度與寬度 +3 cm／−1 cm','澆置後・現場查對／尺規量測・每次｜箱體修補'],
  ['☆★','拆模後表面完整度','平順無蜂巢、無冷縫、無表面龜裂；輕微以同配比修補，嚴重應提報改善方案','拆模後・目視・每次澆置'],
@@ -484,13 +538,22 @@ const pont=new T.Group();S.add(pont);
 edges(box(78,4.25,38,M(0x7a2f2a),0,2.125,0,pont),0x3a1715);
 box(78,.05,38,M(0x5c6b6e),0,4.26,0,pont);
 MK.pontoonDetail(pont,78,38,4.26);
+// 浮沉台船四角浮力塔
+[[-35.5,-15.5],[35.5,-15.5],[-35.5,15.5],[35.5,15.5]].forEach(([x,z])=>{const t=new T.Group();t.position.set(x,4.25,z);pont.add(t);edges(box(5,17,6,M(0xf1f1ee),0,8.5,0,t),0x9aa5a8);
+ box(5.2,.3,6.2,M(0x2b3a40),0,17.1,0,t);for(let y=3;y<17;y+=3)box(5.05,.12,6.05,M(0xcfd3d4),0,y,0,t);
+ box(1.2,1,1.4,M(0x2f6db3),1,17.8,1.5,t);box(.9,.9,.9,M(0x2f6db3),-1.2,17.75,-1.2,t);for(let y=1;y<17;y+=.5)box(.6,.05,.05,mDark,x>0?-2.6:2.6,y,0,t)});
 const pe=box(L+3,.03,W+3,new T.MeshStandardMaterial({color:0xf5f7f7,transparent:true,opacity:0}),0,4.3,0,pont);
 // tower crane on pontoon
-const TC=MK.towerCrane({H:32,J:46,CJ:14});const crane=TC.g;pont.add(crane);crane.position.set(-30,4.25,-14);
-TC.slew.rotation.y=-Math.atan2(14,30);const jib=TC.jib;
-const hook=MK.rope(0x222222);S.add(hook);const hookB=TC.hook;S.add(hookB);
+// 300 t 履帶式吊車（吊模板、吊鋼筋）
+const CR=MK.crawlerCrane({BL:32,sc:1.7,ang:1.1,big:true,col:0xe8701e});const crane=CR.g;S.add(crane);crane.position.set(10,3,-33);
+const hookB=CR.hook;S.add(hookB);const hook=CR.line;S.add(hook);
+// 岸上鋼筋堆置區與吊運中鋼筋束
+const mRb=M(0x8a3b1e,{roughness:.6,metalness:.3});
+function rbBundle(n=9,len=9){const g=new T.Group();for(let k=0;k<n;k++){const c=new T.Mesh(new T.CylinderGeometry(.06,.06,len,6),mRb);c.rotation.z=Math.PI/2;c.position.set(0,(k%3)*.13,(Math.floor(k/3)-1)*.13);g.add(c)}return g}
+const stock=new T.Group();S.add(stock);stock.position.set(30,3,-30);for(let k=0;k<12;k++){const b=rbBundle();b.position.set(0,.3+Math.floor(k/4)*.45,(k%4-1.5)*1.1);stock.add(b)}[-3.5,0,3.5].forEach(x=>box(.3,.2,4.8,mDark,x,.1,0,stock));
+const carry=rbBundle();S.add(carry);const slings=MK.rope(0x333333),slings2=MK.rope(0x333333);S.add(slings,slings2);
 // pump truck on quay
-const PT=MK.pumpTruck({links:[13,12,12,11]});const truck=PT.g;S.add(truck);truck.position.set(-14,3,-30);
+const PT=MK.pumpTruck({links:[13,12,12,11],hose:7});const truck=PT.g;S.add(truck);truck.position.set(-14,3,-30);
 const cyl=new T.CylinderGeometry(.35,.35,1,8);
 function seg(m,a,b){const d=b.clone().sub(a);m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())}
 
@@ -566,6 +629,24 @@ yokeAt.forEach(([x,z,r])=>{const g=new T.Group();g.position.set(x,0,z);g.rotatio
  const p1=new T.Mesh(gPost,mDark);p1.position.set(0,1.3,.55);const p2=new T.Mesh(gPost,mDark);p2.position.set(0,1.3,-.55);g.add(p1,p2);
  box(.14,.14,1.3,mDark,0,2.6,0,g);const j=new T.Mesh(gJack,mRed);j.position.y=2.85;const rod=new T.Mesh(gRod,mSteel);rod.position.y=2.4;g.add(j,rod)});
 const plat=box(L+.2,.06,W+.2,mPlat,0,2.05,0,full);
+// 頂部鋼筋平台：架於軛架上方的平台，堆放待接續之鋼筋；沿牆線留設澆置孔
+const HOLES=[];{const zo=W/2-TW/2,xo=L/2-TW/2;[-10,-5,0,5,10].forEach(x=>{HOLES.push([x,-zo],[x,zo])});[-5.5,0,5.5].forEach(z=>{HOLES.push([-xo,z],[xo,z])});XP.forEach(x=>[-2,2].forEach(z=>HOLES.push([x,z])))}
+const roof=new T.Group();full.add(roof);{const mR=M(0x4d6470,{metalness:.4,roughness:.5}),RY=4.6;
+ const px=[-L/2+.6,-L/2+L/5,-L/2+2*L/5,-L/2+3*L/5,-L/2+4*L/5,L/2-.6],pz=[-W/2+.6,-W/4,0,W/4,W/2-.6];
+ px.forEach(x=>pz.forEach(z=>MK.rod(roof,V(x,2.1,z),V(x,RY,z),.14,mR)));
+ px.forEach(x=>MK.rod(roof,V(x,RY,-W/2+.6),V(x,RY,W/2-.6),.16,mR));pz.forEach(z=>MK.rod(roof,V(-L/2+.6,RY,z),V(L/2-.6,RY,z),.16,mR));
+ // 平台踏板留設澆置孔，泵送車輸送管由孔插入模內
+ const tg=new T.BoxGeometry(.96,.05,.96),tm=new T.MeshStandardMaterial({color:0x8a8f6a,transparent:true,opacity:.6,depthWrite:false});const tiles=[];
+ for(let x=-L/2+1;x<=L/2-1;x+=1)for(let z=-W/2+1;z<=W/2-1;z+=1){if(HOLES.some(([hx,hz])=>Math.abs(hx-x)<.75&&Math.abs(hz-z)<.75))continue;tiles.push([x,z])}
+ const ti=new T.InstancedMesh(tg,tm,tiles.length);const m4=new T.Matrix4();tiles.forEach(([x,z],k)=>{m4.makeTranslation(x,RY+.1,z);ti.setMatrixAt(k,m4)});roof.add(ti);
+ const rm=M(0xe8701e);HOLES.forEach(([x,z])=>{[[0,-.75,1.5,.08],[0,.75,1.5,.08],[-.75,0,.08,1.5],[.75,0,.08,1.5]].forEach(([dx,dz,a,b])=>box(a,.18,b,rm,x+dx,RY+.16,z+dz,roof))});
+ const hr=M(0xf2c230);[[-L/2+.6,-W/2+.6,L/2-.6,-W/2+.6],[-L/2+.6,W/2-.6,L/2-.6,W/2-.6],[-L/2+.6,-W/2+.6,-L/2+.6,W/2-.6],[L/2-.6,-W/2+.6,L/2-.6,W/2-.6]].forEach(([a,b,c2,d])=>{MK.rod(roof,V(a,RY+1.1,b),V(c2,RY+1.1,d),.06,hr);MK.rod(roof,V(a,RY+.55,b),V(c2,RY+.55,d),.05,hr)});
+ px.forEach(x=>[-W/2+.6,W/2-.6].forEach(z=>MK.rod(roof,V(x,RY,z),V(x,RY+1.1,z),.06,hr)));
+ [[-7,-4.5],[0,-4.5],[7,-4.5],[-7,4.5],[3.5,4.5],[-3.5,0],[6,0]].forEach(([x,z])=>{const b=rbBundle(9,8);b.position.set(x,RY+.25,z);roof.add(b)})}
+// 水平筋（隨澆置逐層綁紮加高）
+const hoops=[];{const wl=[[-L/2+TW/2,-W/2+TW/2,L/2-TW/2,-W/2+TW/2],[-L/2+TW/2,W/2-TW/2,L/2-TW/2,W/2-TW/2],[-L/2+TW/2,-W/2+TW/2,-L/2+TW/2,W/2-TW/2],[L/2-TW/2,-W/2+TW/2,L/2-TW/2,W/2-TW/2]];XP.forEach(x=>wl.push([x,-W/2+TW,x,W/2-TW]));ZW.forEach(([z])=>wl.push([-L/2+TW,z,L/2-TW,z]));
+ const pts=[];wl.forEach(([x0,z0,x1,z1])=>{const dx=x1-x0,dz=z1-z0,n=Math.hypot(dx,dz),ox=-dz/n*.12,oz=dx/n*.12;[1,-1].forEach(s=>pts.push(x0+ox*s,0,z0+oz*s,x1+ox*s,0,z1+oz*s))});
+ for(let y=TS+.3;y<H+2.5;y+=.3){const l=segs(pts,0x9a4422);l.position.y=y;cg.add(l);hoops.push(l)}}
 box(1.6,1,1,M(0x2f6db3),-L/2+3,2.6,-W/2+2,full);
 for(const [x,z] of [[-L/2+1,-W/2+1],[L/2-1,W/2-1],[L/2-1,-W/2+1],[-L/2+1,W/2-1]]){box(.1,3,.1,mSteel,x,3.5,z,full);box(.6,.3,.3,M(0xffffff,{emissive:0xfff3c4}),x,5,z,full)}
 
@@ -614,19 +695,27 @@ mPan.opacity=s>=4&&s<5?.3:1;mPan.depthWrite=!(s>=4&&s<5);
  walls.forEach(w=>{w.visible=h>.02;w.scale.y=Math.max(.01,h)});
  {stair.visible=s>=3.15&&s<5.92;const tp=s<4?TS+3.6*E(sg(p3,.05,.4))+.01:Math.max(TS+3.61,TS+h+1.4);stM.forEach((g,k)=>g.visible=k*1.8<tp-.3)}
  {fb.visible=s>=5.12&&s<9.6;const a=s>=5?sg(p5,.12,.45):0;fbB.forEach((c,k)=>c.visible=k/17<a);fbS.visible=s>=5.42;}
- vbars.visible=s>=1.6&&s<5.2;vbars.scale.y=s<4?TS+2.5*E(sg(p1,.6,1)):TS+h+2.2;
+ vbars.visible=s>=1.6&&s<5.2;vbars.scale.y=s<4?TS+2.5*E(sg(p1,.6,1)):Math.min(H+.6,TS+2.5+3*Math.ceil(Math.max(0,h-.3)/3));
+ hoops.forEach(l=>{l.visible=s>=4&&s<5.2&&l.position.y<=TS+Math.min(H-TS,h+(s<5?1.8:0))&&l.position.y>TS+h-1.5});
  ticks.forEach(t=>t.visible=s>=4&&t.userData.y<TS+h);
  rig.visible=s>=3&&s<5.5;
  fbG=fb;rig.position.y=TS+fb+(s>=5?5*E(sg(p5,0,.5)):0);
  inner.position.y=s<4?26*(1-E(sg(p3,0,.5))):0;
  outerF.forEach(g=>{const o=s<4?8*(1-E(sg(p3,.45,.8))):0;g.position.set(g.userData.d[0]*o,0,g.userData.d[1]*o)});
  full.visible=s>=3.8;
- crane.visible=s<5.95;hook.visible=s>=3&&s<3.5;
- hookB.visible=hook.visible;
- if(hook.visible){const hp=cg.localToWorld(V(0,TS+inner.position.y+3.2,0));const lc=crane.worldToLocal(hp.clone());TC.slew.rotation.y=Math.atan2(-lc.z,lc.x);TC.setTrolley(Math.hypot(lc.x,lc.z)-1);crane.updateMatrixWorld(true);const tip=TC.trolley.localToWorld(V(0,-.5,0));setLine(hook,tip,hp);hookB.position.copy(hp)}
- else if(s<3){TC.slew.rotation.y=-Math.atan2(14,30)+.3*Math.sin(s*1.3)}
+ crane.visible=true;hook.visible=hookB.visible=crane.visible;carry.visible=slings.visible=slings2.visible=false;
+ if(crane.visible){const SW=V(30,3+1.5,-30);
+  const cyc=(t,A,B,top)=>{const up=V(A.x,top,A.z),ov=V(B.x,top,B.z);if(t<.2)return[A.clone().lerp(up,E(t/.2)),1];if(t<.55)return[up.clone().lerp(ov,E((t-.2)/.35)),1];if(t<.7)return[ov.clone().lerp(B,E((t-.55)/.15)),1];if(t<.78)return[B.clone(),0];return[B.clone().lerp(ov,E(Math.min(1,(t-.78)/.08))).lerp(up,E(Math.max(0,(t-.86)/.14))),0]};
+  let tg=null,ld=0;
+  if(s>=1&&s<2){const n=5,t=(p1*n)%1,k=Math.floor(p1*n);const B=cg.localToWorld(V(-L/2+3+(k%3)*9,TS+.6+1.7*(k%2)+3.9,-W/2+4+(k%2)*9));[tg,ld]=cyc(t,SW.clone().add(V(0,3.9,0)),B,cg.position.y+12)}
+  else if(s>=3&&s<3.5){tg=cg.localToWorld(V(0,TS+inner.position.y+3.2,0))}
+  else if(s>=4&&s<5){const n=8,t=(p4*n)%1;full.updateMatrixWorld(true);const B=full.localToWorld(V(-L/2+5+((Math.floor(p4*n))%3)*7,4.6+.6+3.9,(Math.floor(p4*n)%2?3:-3)));[tg,ld]=cyc(t,SW.clone().add(V(0,3.9,0)),B,cg.position.y+TS+h+16)}
+  if(!tg)tg=s<6?cg.localToWorld(V(0,Math.max(16,TS+h+12),-W/2-6)):V(30,14,-30);
+  CR.aimHook(tg);
+  if(ld){carry.visible=slings.visible=slings2.visible=true;const cp=tg.clone().add(V(0,-3.9,0));carry.position.copy(cp);carry.rotation.y=CR.up.rotation.y+crane.rotation.y+pont.rotation.y;const hb=tg.clone().add(V(0,-2.9,0));const ax=V(Math.cos(carry.rotation.y),0,-Math.sin(carry.rotation.y));setLine(slings,hb,cp.clone().addScaledVector(ax,2.5));setLine(slings2,hb,cp.clone().addScaledVector(ax,-2.5))}}
+
  const pump=(s>=2&&s<3)||(s>=4&&s<5);truck.visible=true;
- if(truck.visible){let e;if(pump){if(s<3){e=cg.localToWorld(V(-L/2+L*p2,TS+1.5,-W/2+W*((p2*5)%1)))}else{const t=(p4*12)%1;e=cg.localToWorld(V(-L/2+L*t,TS+h+1.2,(Math.floor(p4*12)%2?1:-1)*(W/2-.2)))};PT.aim(e)}else PT.fold()}
+ if(truck.visible){let e;if(pump){if(s<3){e=cg.localToWorld(V(-L/2+L*p2,TS+1.5,-W/2+W*((p2*5)%1)))}else{const k=Math.floor(p4*HOLES.length*3)%HOLES.length;const [hx,hz]=HOLES[k];e=cg.localToWorld(V(hx,TS+h+.6,hz))};PT.aim(e)}else PT.fold()}
  top.visible=s>=5.6;valves.forEach(v=>v.visible=s>=5.6&&s<9.86);pole.visible=s>=9.88;
  const fill=(s>=7.1&&s<7.97)||(s>=9.25&&s<9.86);mValve.emissive.setHex(fill?0x996600:0);
  const lv=c((-Y-11)/5)*(-Y-TS-.6);iw.visible=lv>.05;iw.scale.y=Math.max(.01,lv);
@@ -648,11 +737,11 @@ mPan.opacity=s>=4&&s<5?.3:1;mPan.depthWrite=!(s>=4&&s<5);
 // labels & camera
 const lw=(o,x,y,z)=>()=>o.localToWorld(V(x,y,z));
 const LB=[
- [['浮沉台船',lw(pont,25,4.3,15)],['PE 布隔離',lw(cg,8,.2,6)],['底模鋼板＋三角支撐',lw(cg,-L/2,1.2,W/2)],['塔式吊車',lw(crane,0,30,0)]],
+ [['浮沉台船',lw(pont,25,4.3,15)],['PE 布隔離',lw(cg,8,.2,6)],['底模鋼板＋三角支撐',lw(cg,-L/2,1.2,W/2)],['300 t 履帶式吊車（吊模板・鋼筋）',()=>CR.tip()],['岸上鋼筋堆置',()=>V(30,5,-30)]],
  [['底版上下層鋼筋',lw(cg,4,1,2)],['大底鋼模',lw(cg,L/2,1.2,-W/2)],['艙牆插筋',lw(cg,-L/2,3,W/2)]],
  [['泵送車',()=>V(-14,7,-30)],['分區配合隔艙・每區上下 2 層',lw(cg,0,1.2,0)]],
  [['人員上下設備：結構計算書經核可',lw(cg,-L/2-2.4,5.2,-1.9)],['內模 1.05 m（每艙預組）',()=>inner.localToWorld(V(-L/2+3,1.2,-W/2+3))],['外模 1.2 m',()=>outerF[0].localToWorld(V(-8,1.2,W/2))],['軛架＋油壓千斤頂',()=>full.localToWorld(V(-L/2+1.5,3.2,W/2-TW/2))],['爬升桿 ψ25 mm',()=>full.localToWorld(V(L/2-1.8,4.8,W/2-TW/2))],['工作吊架',()=>outerF[1].localToWorld(V(6,-1.1,-W/2-1))]],
- [['人員上下設備隨昇模加高',()=>cg.localToWorld(V(-L/2-2.4,TS+h+1.4,1.9))],['最下層出模：澆置至今須 ≧ 初凝',()=>cg.localToWorld(V(-4,TS+fbG,W/2+.1))],['外牆每 1 m 紅漆高程',()=>cg.localToWorld(V(L/2,TS+h*.5,W/2))],['工作平台・照明',()=>full.localToWorld(V(0,2.2,0))],['A',()=>cg.localToWorld(V(-L/2,TS+h+.3,-W/2))],['B',()=>cg.localToWorld(V(L/2,TS+h+.3,-W/2))],['C',()=>cg.localToWorld(V(L/2,TS+h+.3,W/2))],['D',()=>cg.localToWorld(V(-L/2,TS+h+.3,W/2))]],
+ [['頂部鋼筋平台（堆放鋼筋）',()=>full.localToWorld(V(-L/4,5.4,W/2))],['平台澆置孔：泵送管由此插入',()=>{const k=Math.floor(c(s-4)*HOLES.length*3)%HOLES.length;return full.localToWorld(V(HOLES[k][0],5.2,HOLES[k][1]))}],['豎筋接續・水平筋隨澆加高',()=>cg.localToWorld(V(L/2,TS+h+1.6,W/2))],['人員上下設備隨昇模加高',()=>cg.localToWorld(V(-L/2-2.4,TS+h+1.4,1.9))],['最下層出模：澆置至今須 ≧ 初凝',()=>cg.localToWorld(V(-4,TS+fbG,W/2+.1))],['外牆每 1 m 紅漆高程',()=>cg.localToWorld(V(L/2,TS+h*.5,W/2))],['工作平台・照明',()=>full.localToWorld(V(0,2.2,0))],['A',()=>cg.localToWorld(V(-L/2,TS+h+.3,-W/2))],['B',()=>cg.localToWorld(V(L/2,TS+h+.3,-W/2))],['C',()=>cg.localToWorld(V(L/2,TS+h+.3,W/2))],['D',()=>cg.localToWorld(V(-L/2,TS+h+.3,W/2))]],
  [['M12 化學螺栓 @150＋PL5 壓條（出塢前）',lw(cg,-6,1.1,-W/2)],['A',lw(cg,-L/2,H+.2,-W/2)],['B',lw(cg,L/2,H+.2,-W/2)],['C',lw(cg,L/2,H+.2,W/2)],['D 四角高程 ±2 cm',lw(cg,-L/2,H+.2,W/2)],['長寬 +3／−1 cm',lw(cg,0,H*.55,W/2)],['壁厚 ±1 cm',lw(cg,L/2,H,0)],['水尺標線',lw(cg,L/2,10,W/2)],['消波孔封口鋼板 PL10mm × 10 處（CC-39）',lw(cg,HX[2],HB+HH,W/2+.1)],['消波室（靠海側第一排艙）',lw(cg,-L/2+4,H,6.4)]],
  [['浮台船進水坐底',()=>pont.localToWorld(V(-25,4.25,-12))],['沉箱自然脫離浮台',lw(cg,0,H+1.5,0)],['拖船',()=>tA.localToWorld(V(0,6,0))]],
  [['6 個進水閥（箱頂統一指揮）',lw(cg,0,H+1.6,W/2-1.2)],['鄰艙水位差 ≦ 1.0 m',lw(cg,-L/2,H*.5,W/2)],['沉降 8–10 cm/min',lw(cg,L/2,2,W/2)]],
