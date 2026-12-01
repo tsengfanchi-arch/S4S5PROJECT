@@ -8,6 +8,245 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* 施工機具模型庫（three.js r128）— 單位 m，地面 y=0，前方 +x */
+const MK=(()=>{
+const T=THREE,V=(x,y,z)=>new T.Vector3(x,y,z);
+const cache={};
+const mat=(c,o={})=>{const k=c+JSON.stringify(o);return cache[k]||(cache[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.7,metalness:.15},o)))};
+const C={yel:0xf0b323,yelD:0xc98f12,org:0xe8701e,red:0xc8392b,wht:0xf2f2ef,grey:0x8a9399,dark:0x2c3134,blk:0x16181a,tire:0x1b1b1b,steel:0x9aa4aa,glass:0x7fb6cc,blue:0x2f6db3,rust:0x7a2f2a,cw:0x6c7174};
+const glass=()=>mat(0x2f4f5a,{roughness:.2,metalness:.55});
+function bx(p,w,h,d,m,x=0,y=0,z=0){const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o}
+function cy(p,r1,r2,h,m,x=0,y=0,z=0,seg=16){const o=new T.Mesh(new T.CylinderGeometry(r1,r2,h,seg),m);o.position.set(x,y,z);p.add(o);return o}
+// member between two points (box section)
+function rod(p,a,b,t,m){const d=b.clone().sub(a),L=d.length();const o=new T.Mesh(new T.BoxGeometry(t,L,t),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());p.add(o);return o}
+function tube(p,a,b,r,m,seg=8){const d=b.clone().sub(a),L=d.length();const o=new T.Mesh(new T.CylinderGeometry(r,r,L,seg),m);o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());p.add(o);return o}
+function lines(p,pts,col){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));const l=new T.LineSegments(g,new T.LineBasicMaterial({color:col}));p.add(l);return l}
+// lattice: square section along x from 0..L, width w (y,z), chords as boxes, lacing as lines
+function lattice(p,L,w,h,m,col,taper=1,bay=null){const g=new T.Group();p.add(g);bay=bay||w;const n=Math.max(1,Math.round(L/bay)),pts=[];
+ const cs=(x)=>{const k=1-(1-taper)*x/L;return [w*k/2,h*k/2]};
+ const cor=(x)=>{const [a,b]=cs(x);return [[x,-b,-a],[x,-b,a],[x,b,a],[x,b,-a]]};
+ for(let c=0;c<4;c++){const A=cor(0)[c],B=cor(L)[c];rod(g,V(...A),V(...B),Math.max(.06,w*.07),m)}
+ for(let i=0;i<n;i++){const x0=L*i/n,x1=L*(i+1)/n,P0=cor(x0),P1=cor(x1);for(let c=0;c<4;c++){const a=P0[c],b=P1[(c+1)%4];pts.push(...a,...b);pts.push(...P0[c],...P0[(c+1)%4])}}
+ const E=cor(L);for(let c=0;c<4;c++)pts.push(...E[c],...E[(c+1)%4]);
+ lines(g,pts,col);return g}
+// triangular lattice along x, base width w, height h (apex up)
+function latTri(p,L,w,h,m,col,bay=2){const g=new T.Group();p.add(g);const n=Math.round(L/bay),pts=[];const A=[[0,-w/2],[0,w/2],[h,0]];
+ A.forEach(([y,z])=>rod(g,V(0,y,z),V(L,y,z),.12,m));
+ for(let i=0;i<n;i++){const x0=L*i/n,x1=L*(i+1)/n;for(let k=0;k<3;k++){const a=A[k],b=A[(k+1)%3];pts.push(x0,a[0],a[1],x1,b[0],b[1],x0,a[0],a[1],x0,b[0],b[1])}}
+ lines(g,pts,col);return g}
+function wheel(p,r,w,x,y,z,rim=C.grey){const g=new T.Group();g.position.set(x,y,z);p.add(g);const t=cy(g,r,r,w,mat(C.tire,{roughness:.95}),0,0,0,20);t.rotation.x=Math.PI/2;const h=cy(g,r*.55,r*.55,w*1.04,mat(rim,{metalness:.5}),0,0,0,14);h.rotation.x=Math.PI/2;const n=cy(g,r*.18,r*.18,w*1.08,mat(C.dark),0,0,0,8);n.rotation.x=Math.PI/2;return g}
+function cab(p,w,h,d,col,x,y,z){const g=new T.Group();g.position.set(x,y,z);p.add(g);bx(g,w,h,d,mat(col));bx(g,w*1.01,h*.45,d*1.01,glass(),0,h*.18,0);bx(g,w*1.02,.06,d*1.02,mat(C.dark),0,h/2,0);return g}
+function track(p,L,h,w,x,y,z){const g=new T.Group();g.position.set(x,y,z);p.add(g);const s=new T.Shape();const r=h/2;s.moveTo(-L/2+r,-r);s.lineTo(L/2-r,-r);s.absarc(L/2-r,0,r,-Math.PI/2,Math.PI/2);s.lineTo(-L/2+r,r);s.absarc(-L/2+r,0,r,Math.PI/2,Math.PI*1.5);
+ const m=new T.Mesh(new T.ExtrudeGeometry(s,{depth:w,bevelEnabled:false}),mat(C.blk,{roughness:.95}));m.position.z=-w/2;g.add(m);
+ const pts=[];for(let i=0;i<=Math.round(L/.35);i++){const xx=-L/2+r+i*.35;if(xx>L/2-r)break;pts.push(xx,r+.005,-w/2,xx,r+.005,w/2,xx,-r-.005,-w/2,xx,-r-.005,w/2)}lines(g,pts,0x444444);
+ [-1,1].forEach(sx=>{const sp=cy(g,r*.8,r*.8,w*1.02,mat(C.dark),sx*(L/2-r),0,0,14);sp.rotation.x=Math.PI/2});return g}
+function hookBlock(p,s=1,col=C.yel){const g=new T.Group();p.add(g);bx(g,.9*s,1.1*s,.5*s,mat(col),0,-.55*s,0);[-1,1].forEach(k=>{const sh=cy(g,.42*s,.42*s,.08*s,mat(C.dark),0,-.45*s,k*.27*s,16);sh.rotation.x=Math.PI/2});
+ cy(g,.1*s,.1*s,.5*s,mat(C.steel,{metalness:.6}),0,-1.3*s,0,8);
+ const hk=new T.Mesh(new T.TorusGeometry(.32*s,.1*s,8,16,Math.PI*1.45),mat(C.steel,{metalness:.7,roughness:.35}));hk.position.set(.05*s,-1.85*s,0);hk.rotation.z=Math.PI*.78;g.add(hk);
+ const tip=cy(g,.1*s,.04*s,.25*s,mat(C.steel,{metalness:.7}),.3*s,-1.6*s,0,8);return g}
+function rope(col=0x222222){const g=new T.BufferGeometry().setFromPoints([V(0,0,0),V(0,1,0)]);return new T.Line(g,new T.LineBasicMaterial({color:col}))}
+function setRope(l,a,b){const p=l.geometry.attributes.position;p.setXYZ(0,a.x,a.y,a.z);p.setXYZ(1,b.x,b.y,b.z);p.needsUpdate=true;l.geometry.computeBoundingSphere()}
+function railing(p,pts,y,col=C.yel){const m=mat(col);for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];rod(p,V(a[0],y+1,a[1]),V(b[0],y+1,b[1]),.05,m);rod(p,V(a[0],y+.5,a[1]),V(b[0],y+.5,b[1]),.04,m);const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/1.8));for(let k=0;k<=n;k++){const t=k/n;rod(p,V(a[0]+(b[0]-a[0])*t,y,a[1]+(b[1]-a[1])*t),V(a[0]+(b[0]-a[0])*t,y+1,a[1]+(b[1]-a[1])*t),.04,m)}}}
+
+/* ---------- 塔式吊車 ---------- mast height H, jib length J */
+function towerCrane(o={}){const H=o.H||34,J=o.J||46,CJ=o.CJ||14,col=o.col||C.yel;const g=new T.Group();const m=mat(col);
+ bx(g,6,1.2,6,mat(C.grey),0,.6,0);[[-2.4,-2.4],[2.4,-2.4],[-2.4,2.4],[2.4,2.4]].forEach(([x,z])=>bx(g,1.2,.25,1.2,mat(C.dark),x,1.3,z));
+ const mast=lattice(g,H,1.8,1.8,m,0xb08410,1,2.2);mast.rotation.z=Math.PI/2;mast.position.y=1.2;
+ const slew=new T.Group();slew.position.y=H+1.2;g.add(slew);
+ bx(slew,2.6,.8,2.6,mat(C.dark),0,.4,0);cy(slew,1.4,1.4,.4,mat(C.grey),0,.1,0,24);
+ const jib=new T.Group();jib.position.y=.8;slew.add(jib);
+ const c=cab(jib,2,2.2,1.8,C.wht,1.2,1.1,1.7);
+ // tower head (A-frame)
+ const ap=V(0,7,0);[[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([x,z])=>rod(jib,V(x*.9,0,z*.9),ap,.18,m));
+ const jl=latTri(jib,J,1.6,1.7,m,0xb08410,2.3);jl.position.set(1,0,0);
+ const cjg=new T.Group();jib.add(cjg);cjg.rotation.y=Math.PI;const cjl=lattice(cjg,CJ,1.8,1,m,0xb08410,1,2.3);cjl.position.set(1,.5,0);
+ bx(cjg,CJ-2,.12,1.8,mat(C.grey),CJ/2+1,1.05,0);
+ for(let k=0;k<4;k++)bx(cjg,.75,2.4,2.2,mat(C.cw,{roughness:.9}),CJ-2.4+k*.78,-.4,0);
+ bx(cjg,2,1.2,1.6,mat(C.dark),CJ-6,1.7,0);
+ // pendants
+ const pend=[];[[J*.62,1.7],[0,1.7]].forEach(()=>{});rod(jib,ap,V(J*.62,1.7,0),.06,mat(C.dark));rod(jib,ap,V(-CJ+1.5,1,0),.06,mat(C.dark));
+ const trolley=new T.Group();jib.add(trolley);bx(trolley,1.6,.5,1.8,mat(C.dark),0,-.25,0);trolley.position.x=J*.75;
+ const hb=hookBlock(new T.Group(),1.1,col);
+ return {g,slew,jib,trolley,hook:hb,J,setTrolley(x){trolley.position.x=Math.max(4,Math.min(J,x))},tipLocal:()=>V(trolley.position.x,-.5,0)}}
+
+/* ---------- 混凝土泵送車（4 節折臂） ---------- */
+function pumpTruck(o={}){const g=new T.Group();const LK=o.links||[12,11,11,10];const mY=mat(o.col||C.yel),mW=mat(C.wht),mK=mat(C.dark);
+ // chassis
+ bx(g,12.5,.6,2.5,mK,0,1.3,0);
+ const ck=cab(g,2.4,2.8,2.5,o.cabCol||C.red,6.3,2.4,0);
+ bx(g,9.8,1.5,2.3,mW,-.9,2.3,0);bx(g,2.4,1.6,2.4,mat(C.grey),-5.2,2.4,0);
+ cy(g,.9,.9,1.4,mat(C.grey),-5.6,3.3,0,16).rotation.z=Math.PI/2;
+ [5.8,2.2,-.2,-2.6,-4.6].forEach(x=>[-1.15,1.15].forEach(z=>wheel(g,.55,.45,x,.55,z)));
+ // outriggers (deployed)
+ [[3.4,1],[3.4,-1],[-3.8,1],[-3.8,-1]].forEach(([x,s])=>{const a=V(x,1.6,s*1.2),b=V(x+(x>0?1.5:-1.5),1.4,s*4.2);rod(g,a,b,.32,mW);const f=V(b.x,0,b.z);rod(g,b,f.clone().setY(.25),.2,mK);bx(g,.9,.1,.9,mK,f.x,.05,f.z)});
+ const tur=new T.Group();tur.position.set(2.2,3.1,0);g.add(tur);cy(tur,1,1.1,.9,mK,0,.45,0,20);bx(tur,1.4,1.4,1.4,mY,0,1.4,0);
+ const base=V(0,2.1,0);const links=[];let parent=tur,origin=base;
+ LK.forEach((L,i)=>{const j=new T.Group();j.position.copy(i?V(LK[i-1],0,0):origin);parent.add(j);const t=.55-.08*i;bx(j,L,t,t*.8,mY,L/2,0,0);tube(j,V(0,t*.65,0),V(L,t*.65,0),.08,mK);
+  const pin=cy(j,t*.55,t*.55,t*.9,mK,0,0,0,12);pin.rotation.x=Math.PI/2;
+  // hydraulic cylinder
+  rod(j,V(.4,-t*.6,0),V(Math.min(3,L*.3),-t*.15,0),.16,mat(C.steel,{metalness:.6}));links.push(j);parent=j});
+ const endHose=new T.Group();endHose.position.x=LK[LK.length-1];links[links.length-1].add(endHose);const hose=cy(endHose,.14,.14,3,mat(C.blk),0,-1.5,0,10);
+ let ang=LK.map((_,i)=>i?-.9:1.2);
+ // 在垂直面以 CCD 求解，target 為世界座標
+ function aim(target){g.updateWorldMatrix(true,false);const tl=g.worldToLocal(target.clone());
+  const d=tl.sub(tur.position.clone().add(base));tur.rotation.y=Math.atan2(-d.z,d.x);
+  const r=Math.hypot(d.x,d.z),y=d.y+3;
+  for(let it=0;it<12;it++){for(let k=LK.length-1;k>=0;k--){// forward kinematics
+    const P=[[0,0]];let a=0;for(let i=0;i<LK.length;i++){a+=ang[i];P.push([P[i][0]+LK[i]*Math.cos(a),P[i][1]+LK[i]*Math.sin(a)])}
+    const e=P[P.length-1],j=P[k];const a1=Math.atan2(e[1]-j[1],e[0]-j[0]),a2=Math.atan2(y-j[1],r-j[0]);ang[k]+=a2-a1;
+    if(k===0)ang[0]=Math.max(.2,Math.min(1.45,ang[0]));else ang[k]=Math.max(-2.9,Math.min(2.9,ang[k]))}}
+  links.forEach((j,i)=>j.rotation.z=ang[i]);
+  let a=0;ang.forEach(v=>a+=v);endHose.rotation.z=-a}
+ function fold(){const F=[.1,-3.02,3.02,-3.02];F.forEach((v,i)=>{ang[i]=v;links[i].rotation.z=v});links.forEach((j,i)=>{if(i)j.position.y=(i%2?.45:-.45)*0});tur.rotation.y=Math.PI;endHose.rotation.z=-F.reduce((a,b)=>a+b,0)}
+ return {g,aim,fold,tipWorld:()=>endHose.localToWorld(V(0,-3,0))}}
+
+/* ---------- 拖船 ---------- 前方 +x，水線 y=0 */
+function tug(col=C.red){const g=new T.Group();const s=new T.Shape();s.moveTo(-6,-2.6);s.lineTo(2.8,-2.6);s.quadraticCurveTo(6.4,-2.1,7,0);s.quadraticCurveTo(6.4,2.1,2.8,2.6);s.lineTo(-6,2.6);s.quadraticCurveTo(-6.6,0,-6,-2.6);
+ const hull=new T.Mesh(new T.ExtrudeGeometry(s,{depth:3.4,bevelEnabled:true,bevelThickness:.25,bevelSize:.3,bevelSegments:2}),mat(col,{roughness:.55}));hull.rotation.x=-Math.PI/2;hull.position.y=-2;g.add(hull);
+ const dk=new T.Mesh(new T.ShapeGeometry(s),mat(0x6b6f68));dk.rotation.x=-Math.PI/2;dk.position.y=1.62;g.add(dk);
+ const bw=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.9,bevelEnabled:false}),mat(C.wht));bw.rotation.x=-Math.PI/2;bw.position.y=1.45;bw.scale.set(1.02,1.02,1);g.add(bw);
+ const inner=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.92,bevelEnabled:false}),mat(0x6b6f68));inner.rotation.x=-Math.PI/2;inner.position.y=1.46;inner.scale.set(.94,.9,1);g.add(inner);
+ // boot-top stripe
+ const st=new T.Mesh(new T.ExtrudeGeometry(s,{depth:.35,bevelEnabled:false}),mat(C.blk));st.rotation.x=-Math.PI/2;st.position.y=-.2;st.scale.set(1.035,1.06,1);g.add(st);
+ // superstructure
+ bx(g,5.2,2,3.4,mat(C.wht),.2,2.6,0);const wh=new T.Group();wh.position.set(1.2,4.2,0);g.add(wh);bx(wh,3,1.6,3.6,mat(C.wht));bx(wh,3.04,.65,3.64,glass(),0,.25,0);bx(wh,3.6,.12,4.2,mat(C.dark),0,.85,0);
+ rod(g,V(1,5,0),V(1,8.2,0),.14,mat(C.dark));bx(g,.08,.08,1.6,mat(C.dark),1,7.4,0);cy(g,.12,.12,.2,mat(0xffee66,{emissive:0x886600}),1,8.3,0);
+ [-1,1].forEach(z=>{const f=cy(g,.35,.4,2.2,mat(col),-1.8,3.9,z*1.1,12)});
+ // tyre fenders
+ const fm=mat(C.tire,{roughness:.95});for(let k=0;k<8;k++){const x=-5+k*1.3;[-1,1].forEach(z=>{const t=new T.Mesh(new T.TorusGeometry(.42,.18,8,14),fm);t.position.set(x,.9,z*2.85);g.add(t)})}
+ const bt=new T.Mesh(new T.TorusGeometry(1.4,.45,8,18,Math.PI),fm);bt.position.set(6.9,1.1,0);bt.rotation.set(Math.PI/2,0,-Math.PI/2);g.add(bt);
+ // towing winch & hook
+ cy(g,.5,.5,1.8,mat(C.dark),-3.8,2.2,0,14).rotation.x=Math.PI/2;bx(g,.3,1.2,.3,mat(C.dark),-5,2.2,0);
+ return g}
+
+/* ---------- 履帶式起重機 ---------- 吊桿朝 +x，BL 長，角度 a */
+function crawlerCrane(o={}){const BL=o.BL||28,ang=o.ang??1.05;const g=new T.Group();const mY=mat(o.col||C.yel);
+ [-1.9,1.9].forEach(z=>track(g,6.4,1.1,1.1,0,.55,z));bx(g,4.2,.6,3,mat(C.dark),0,1.2,0);
+ const up=new T.Group();up.position.y=1.5;g.add(up);cy(up,1.3,1.3,.35,mat(C.dark),0,.15,0,20);
+ bx(up,5.6,1.8,3.2,mY,-.6,1.3,0);bx(up,1.6,2.4,3.4,mat(C.cw,{roughness:.9}),-3.9,1.4,0);
+ const c=cab(up,1.8,2,1.3,C.wht,1.6,1.5,-1.2);
+ // gantry
+ rod(up,V(-2,2.2,1.2),V(-1.2,5.6,0),.18,mY);rod(up,V(-2,2.2,-1.2),V(-1.2,5.6,0),.18,mY);
+ const boom=new T.Group();boom.position.set(1.6,2.1,0);boom.rotation.z=ang;up.add(boom);
+ lattice(boom,BL,1.4,1.4,mY,0xb08410,.75,2.2);bx(boom,.9,.9,.9,mat(C.dark),BL,0,0);
+ const sh=cy(boom,.35,.35,.6,mat(C.dark),BL+.3,0,0,14);sh.rotation.x=Math.PI/2;
+ const tipW=new T.Vector3();
+ rod(up,V(-1.2,5.6,0),V(1.6+BL*Math.cos(ang),2.1+BL*Math.sin(ang),0),.05,mat(C.dark));
+ const hook=hookBlock(new T.Group(),.9,o.col||C.yel);const line=rope();
+ return {g,up,boom,hook,line,tip:()=>boom.localToWorld(V(BL+.4,-.3,0))}}
+
+/* ---------- 擠壓砂樁機（SCP）：履帶底盤＋導桿＋振動機＋套管 ---------- */
+function scpRig(o={}){const Hm=o.H||24;const g=new T.Group();const mY=mat(o.col||C.yel);
+ [-1.7,1.7].forEach(z=>track(g,5.6,1,1,0,.5,z));bx(g,3.8,.5,2.8,mat(C.dark),0,1.1,0);
+ const up=new T.Group();up.position.y=1.35;g.add(up);bx(up,4.8,1.6,3,mY,-1,1,0);bx(up,1.4,2,3.2,mat(C.cw),-3.6,1.2,0);cab(up,1.6,1.9,1.2,C.wht,.6,1.3,-1.3);
+ // leader
+ const ld=lattice(up,Hm,.9,.9,mat(C.org),0x9c4a12,1,1.6);ld.rotation.z=Math.PI/2;ld.position.set(2.4,.2,0);
+ rod(up,V(-1.6,1.8,0),V(2.4,Hm*.55,0),.22,mat(C.org));rod(up,V(-1.6,1.8,.8),V(2.4,Hm*.55,.3),.12,mat(C.org));
+ bx(up,1.2,.8,1.2,mat(C.dark),2.4,Hm+.6,0);
+ const vib=new T.Group();up.add(vib);vib.position.set(3.2,0,0);bx(vib,1.3,2.4,1.3,mat(C.dark),0,0,0);bx(vib,1.5,.4,1.5,mY,0,1.3,0);
+ const casing=cy(vib,.3,.3,1,mat(C.steel,{metalness:.6}),0,-1.2,0,14);
+ // sand hopper bucket on casing
+ const hop=new T.Group();vib.add(hop);hop.position.y=-3.2;cy(hop,.9,.35,1.2,mat(C.grey),0,0,0,14);
+ function setVib(h){vib.position.y=h;casing.scale.y=Math.max(.1,h+1.35);casing.position.y=-(h+1.35)/2-1.2+.6;hop.position.y=Math.min(-2,-h*.4)}
+ setVib(Hm*.55);
+ return {g,setVib,top:()=>up.localToWorld(V(2.4,Hm+1,0))}}
+
+/* ---------- 平地機 ---------- 前方 +x */
+function grader(o={}){const g=new T.Group();const mY=mat(o.col||C.yel),mK=mat(C.dark);
+ bx(g,3.2,1.4,2.2,mY,-2.6,1.6,0);bx(g,1.2,1,2,mK,-4.3,1.4,0);
+ const c=cab(g,1.8,1.9,2,C.yel,-1.4,3.2,0);
+ // gooseneck frame
+ const fr=[V(-.6,2.1,0),V(1.5,2.4,0),V(3.6,1.6,0)];rod(g,fr[0],fr[1],.5,mY);rod(g,fr[1],fr[2],.45,mY);
+ bx(g,.6,.6,2.2,mY,3.6,1.3,0);
+ [3.6].forEach(x=>[-1.1,1.1].forEach(z=>wheel(g,.68,.45,x,.68,z,C.yel)));
+ [-2.2,-3.7].forEach(x=>[-1.15,1.15].forEach(z=>wheel(g,.68,.5,x,.68,z,C.yel)));
+ // circle & moldboard
+ cy(g,.9,.9,.12,mK,.9,.9,0,24);const mb=new T.Group();mb.position.set(.9,.55,0);mb.rotation.y=.45;g.add(mb);
+ const bs=new T.Shape();bs.moveTo(0,0);bs.quadraticCurveTo(-.35,.35,0,.7);bs.lineTo(.08,.7);bs.quadraticCurveTo(-.25,.35,.08,0);bs.closePath();
+ const bl=new T.Mesh(new T.ExtrudeGeometry(bs,{depth:3.6,bevelEnabled:false}),mK);bl.position.set(0,-.35,-1.8);mb.add(bl);bx(mb,.08,.08,3.6,mat(C.steel,{metalness:.6}),.04,-.35,0);
+ rod(g,V(1.8,2.3,.7),V(.9,.9,.9),.12,mat(C.steel,{metalness:.5}));rod(g,V(1.8,2.3,-.7),V(.9,.9,-.9),.12,mat(C.steel,{metalness:.5}));
+ bx(g,.4,.12,.4,mat(0xff9b1a,{emissive:0x663300}),-1.4,4.2,0);
+ return g}
+
+/* ---------- 振動壓路機 ---------- 前方 +x（鋼輪在前） */
+function roller(o={}){const g=new T.Group();const mY=mat(o.col||C.yel),mK=mat(C.dark);
+ const d=cy(g,.8,.8,2.1,mat(0x5d6366,{metalness:.5,roughness:.45}),1.9,.8,0,24);d.rotation.x=Math.PI/2;
+ [-1.2,1.2].forEach(z=>bx(g,1.9,1.3,.12,mY,1.9,1.15,z));bx(g,1.9,.3,2.52,mY,1.9,1.9,0);
+ bx(g,.8,.7,.9,mK,.9,1.1,0);
+ bx(g,2.6,1.3,2,mY,-.9,1.35,0);bx(g,2.62,.25,2.02,mK,-.9,1.95,0);
+ [-1.05,1.05].forEach(z=>wheel(g,.75,.6,-1,.75,z));
+ const c=new T.Group();c.position.set(-.4,2.05,0);g.add(c);[[-.7,-.8],[-.7,.8],[.7,-.8],[.7,.8]].forEach(([x,z])=>rod(c,V(x,0,z),V(x,1.7,z),.08,mK));bx(c,1.7,.1,1.9,mY,0,1.75,0);bx(c,.6,.7,.6,mK,-.3,.35,0);
+ bx(g,.3,.12,.3,mat(0xff9b1a,{emissive:0x663300}),-.4,3.9,0);
+ return g}
+
+/* ---------- 抓斗浚挖船 ---------- 船長沿 x，吊桿朝 -z（海側→作業） */
+function grabDredger(o={}){const g=new T.Group();const Lh=o.L||30,Wh=o.W||12;
+ bx(g,Lh,2.6,Wh,mat(o.col||0x8a3b2a,{roughness:.6}),0,-.4,0);bx(g,Lh+.1,.25,Wh+.1,mat(C.blk),0,-.3,0);bx(g,Lh,.1,Wh,mat(0x6b6f68),0,.92,0);
+ railing(g,[[-Lh/2+.3,-Wh/2+.3],[Lh/2-.3,-Wh/2+.3]],.95,C.wht);railing(g,[[-Lh/2+.3,Wh/2-.3],[Lh/2-.3,Wh/2-.3]],.95,C.wht);
+ // accommodation
+ bx(g,6,3,6,mat(C.wht),-Lh/2+4,2.5,1);bx(g,6.05,.8,6.05,glass(),-Lh/2+4,3.2,1);bx(g,3.2,2,3.4,mat(C.wht),-Lh/2+4,5,1);bx(g,3.25,.7,3.45,glass(),-Lh/2+4,5.3,1);
+ // spuds
+ [[Lh/2-1.2,Wh/2-1.2],[Lh/2-1.2,-Wh/2+1.2],[-Lh/2+1.2,-Wh/2+1.2]].forEach(([x,z])=>{cy(g,.45,.45,16,mat(C.yel),x,4,z,12);bx(g,1.6,1.2,1.6,mat(C.dark),x,1.6,z)});
+ // crane
+ const cr=crawlerCrane({BL:22,ang:.75});cr.g.position.set(4,.95,0);cr.g.rotation.y=Math.PI/2;g.add(cr.g);cr.g.children.slice(0,2).forEach(t=>t.visible=false);
+ // clamshell grab
+ const grab=new T.Group();const gm=mat(C.dark,{metalness:.4});bx(grab,1.2,1,.8,gm,0,.9,0);
+ [-1,1].forEach(s=>{const sh=new T.Shape();sh.absarc(0,0,1.1,Math.PI,Math.PI*1.5);sh.lineTo(0,0);const h=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:2,bevelEnabled:false}),gm);h.position.set(0,.4,-1);h.scale.x=s;grab.add(h)});
+ return {g,crane:cr,grab,line:rope(),tip:cr.tip}}
+
+/* ---------- 駁船（土方開底駁船／拋石駁船） ---------- */
+function barge(o={}){const g=new T.Group();const L=o.L||28,W=o.W||12;const s=new T.Shape();s.moveTo(-L/2,-W/2);s.lineTo(L/2-2,-W/2);s.lineTo(L/2,-W/2+2);s.lineTo(L/2,W/2-2);s.lineTo(L/2-2,W/2);s.lineTo(-L/2,W/2);s.closePath();
+ const h=new T.Mesh(new T.ExtrudeGeometry(s,{depth:3,bevelEnabled:false}),mat(o.col||0x5b6770,{roughness:.6}));h.rotation.x=-Math.PI/2;h.position.y=-1.4;g.add(h);
+ bx(g,L-.2,.25,W-.2,mat(C.blk),0,-.3,0).scale.set(1.006,1,1.02);
+ if(o.hopper){const m=mat(0x4a5258);bx(g,L-6,1.6,.4,m,-.5,2.4,W/2-1.5);bx(g,L-6,1.6,.4,m,-.5,2.4,-W/2+1.5);bx(g,.4,1.6,W-3,m,L/2-3.7,2.4,0);bx(g,.4,1.6,W-3,m,-L/2+2.7,2.4,0);
+  const fill=bx(g,L-6.6,1.2,W-3.6,mat(0x8a7356,{roughness:1}),-.5,2.1,0);g.userData.fill=fill}
+ [[-L/2+1,-W/2+.8],[-L/2+1,W/2-.8],[L/2-2,-W/2+.8],[L/2-2,W/2-.8]].forEach(([x,z])=>{cy(g,.25,.3,.6,mat(C.dark),x,1.9,z,10)});
+ return g}
+
+/* ---------- 抽砂船（吸管＋泵房） ---------- */
+function sandPumpBarge(o={}){const g=new T.Group();const L=o.L||30,W=o.W||12;
+ bx(g,L,2.6,W,mat(o.col||0x2f5f8a,{roughness:.6}),0,-.4,0);bx(g,L+.1,.25,W+.1,mat(C.blk),0,-.3,0);bx(g,L,.1,W,mat(0x6b6f68),0,.92,0);
+ bx(g,8,3.2,7,mat(C.wht),-L/2+5,2.5,0);bx(g,8.05,.7,7.05,glass(),-L/2+5,3.3,0);bx(g,4,2,4,mat(C.wht),-L/2+5,5.1,0);
+ cy(g,.5,.5,4,mat(C.red),-L/2+8,5,2.5,12);
+ // suction ladder
+ const lad=new T.Group();lad.position.set(L/2-1,1,0);lad.rotation.z=-.55;g.add(lad);lattice(lad,14,1.2,1.2,mat(C.yel),0xb08410,1,2);cy(lad,1,.6,1.6,mat(C.dark),14,0,0,12).rotation.z=Math.PI/2;
+ bx(g,2,6,2,mat(C.yel),L/2-2,3.5,0);
+ // pump
+ cy(g,1.2,1.2,1.4,mat(C.grey),2,1.8,0,18).rotation.x=Math.PI/2;
+ return g}
+/* 浮管：多段浮筒 */
+function floatLine(p){const g=new T.Group();p.add(g);const segs=[];for(let k=0;k<16;k++){const s=new T.Group();g.add(s);const pp=cy(s,.35,.35,1,mat(C.dark),0,0,0,10);pp.rotation.z=Math.PI/2;const f=cy(s,.7,.7,.8,mat(0xf28c28),0,0,0,12);f.rotation.z=Math.PI/2;segs.push({s,pp,f})}
+ function set(a,b){const d=b.clone().sub(a),L=d.length();segs.forEach((o,k)=>{const t0=k/segs.length,t1=(k+1)/segs.length;const m=a.clone().addScaledVector(d,(t0+t1)/2);o.s.position.copy(m);o.s.rotation.y=Math.atan2(-d.z,d.x);o.s.rotation.z=Math.atan2(d.y,Math.hypot(d.x,d.z));o.pp.scale.y=L/segs.length;o.f.scale.y=1})}
+ return {g,set}}
+
+/* ---------- 浮台船細部 ---------- */
+function pontoonDetail(p,L,W,y){const g=new T.Group();p.add(g);const m=mat(C.dark);
+ for(let x=-L/2+3;x<=L/2-3;x+=9)[-W/2+.7,W/2-.7].forEach(z=>{bx(g,.9,.15,.9,m,x,y+.08,z);[-.22,.22].forEach(dx=>cy(g,.2,.24,.6,m,x+dx,y+.45,z,10))});
+ [-L/2+.15,L/2-.15].forEach(x=>bx(g,.3,.35,W,mat(C.yel),x,y+.18,0));[-W/2+.15,W/2-.15].forEach(z=>bx(g,L,.35,.3,mat(C.yel),0,y+.18,z));
+ for(let x=-L/2+6;x<L/2-4;x+=12)[-W/2+2,W/2-2].forEach(z=>{cy(g,.25,.25,1.4,mat(C.grey),x,y+.7,z,10);const c=cy(g,.35,.35,.3,mat(C.grey),x,y+1.5,z,10)});
+ return g}
+
+/* ---------- 特密管（漏斗＋管段） ---------- */
+function tremie(Lp=9,o={}){const g=new T.Group();const mS=mat(o.col||0x6d757b,{metalness:.5,roughness:.4});
+ cy(g,.12,.12,Lp,mS,0,Lp/2,0,12);for(let y=1.5;y<Lp;y+=1.5)cy(g,.17,.17,.12,mat(C.dark),0,y,0,12);
+ const hp=new T.Mesh(new T.CylinderGeometry(.55,.14,.8,16,1,true),mat(o.hop||0x8a9399,{metalness:.4,side:T.DoubleSide}));hp.position.y=Lp+.4;g.add(hp);
+ const rim=new T.Mesh(new T.TorusGeometry(.55,.04,6,20),mat(C.dark));rim.rotation.x=Math.PI/2;rim.position.y=Lp+.8;g.add(rim);
+ [-1,1].forEach(s=>bx(g,.06,.06,1.3,mat(C.dark),0,Lp+.65,0).rotation.y=s>0?0:Math.PI/2);
+ return g}
+/* ---------- 滑槽／漏管（料斗＋可撓管） ---------- */
+function chute(Lp=7,o={}){const g=new T.Group();const mO=mat(o.col||C.org,{roughness:.6});
+ const tp=new T.Mesh(new T.CylinderGeometry(.13,.13,Lp,12,1,true),mat(0x333333,{side:T.DoubleSide}));tp.position.y=Lp/2;g.add(tp);
+ for(let y=.4;y<Lp;y+=.45){const r=new T.Mesh(new T.TorusGeometry(.14,.025,5,14),mat(0x555555));r.rotation.x=Math.PI/2;r.position.y=y;g.add(r)}
+ const s=new T.Shape();s.moveTo(-.45,0);s.lineTo(.45,0);s.lineTo(.2,-.5);s.lineTo(-.2,-.5);s.closePath();
+ const hp=new T.Mesh(new T.CylinderGeometry(.5,.15,.7,4,1,true),mat(o.col||C.org,{side:T.DoubleSide}));hp.rotation.y=Math.PI/4;hp.position.y=Lp+.35;g.add(hp);
+ bx(g,.05,.05,1.2,mat(C.dark),0,Lp+.7,0);
+ return g}
+
+return {mat,C,bx,cy,rod,tube,lattice,wheel,cab,track,hookBlock,rope,setRope,towerCrane,pumpTruck,tug,crawlerCrane,scpRig,grader,roller,grabDredger,barge,sandPumpBarge,floatLine,pontoonDetail,tremie,chute};
+})();
+
+</script>
 <style>
 /* VOICE: 監造工程師逐步說明一處接縫怎麼做，精確、不誇張
    IDEA: ED-04 接縫平面圖的 5 支濾布筒與 4 段榫槽，依序在水下被填起來
@@ -268,7 +507,9 @@ add(grp([-8,-3,2].flatMap(y=>[1,7.5,14].map(z=>box(-.06,.06,y,y+.06,z,z+.06,M('#
 // 蓋板
 const covers=grp([0,1,2,3].map(i=>box(-.7,.7,2.5,3.0,i*3.78+.02,(i+1)*3.78-.02,M(C.cover))));
 const cov=add(covers,2,.6,.9,'drop',{h:4});
-const hook=grp([box(-.03,.03,0,12,-.03,.03,M('#333')),box(-.35,.35,-.15,0,-.1,.1,M(C.pipe))]);hook.position.set(0,3.2,7.56);scene.add(hook);
+const hook=new THREE.Group();{const hb=MK.hookBlock(hook,.55);hb.position.y=2.4;MK.cy(hook,.025,.025,12,MK.mat(0x222222),0,8.4,0,6);
+ const sm=MK.mat(0x3a3a3a);[[-.65,-5.6],[-.65,5.6],[.65,-5.6],[.65,5.6]].forEach(([x,z])=>MK.rod(hook,new THREE.Vector3(0,1.05,0),new THREE.Vector3(x,-.05,z),.035,sm));
+ MK.bx(hook,.15,.15,11.4,MK.mat(0xf0b323),0,.05,0)}hook.position.set(0,3.2,7.56);scene.add(hook);
 // 底部填縫
 add(grp([box(-.05,.05,-9.5,-8.9,0,B,M(C.uw)),box(-.2,.2,-8.9,-8.5,.36,14.76,M(C.uw))]),4,.1,.85,'grow',{tool:'tremie',tp:[0,-9.5,7.5],ty:[-9.5,-8.5]});
 // 濾布筒與填充
@@ -309,8 +550,8 @@ add(box(-XL,XL,3.0,3.5,0,B,M(C.top)),15,.65,1,'grow');
 // 海水、工具
 const wm=new THREE.MeshStandardMaterial({color:'#2a95a6',transparent:true,opacity:.18,depthWrite:false,side:THREE.DoubleSide});
 const water=new THREE.Mesh(new THREE.PlaneGeometry(2*XL,40),wm);water.rotation.x=-Math.PI/2;water.position.set(0,2.48,10);scene.add(water);
-const tremie=grp([box(-.08,.08,0,9,-.08,.08,M('#6d757b'))]);scene.add(tremie);
-const chute=grp([box(-.08,.08,0,7,-.08,.08,M(C.pipe)),box(-.3,.3,7,7.4,-.3,.3,M(C.pipe))]);scene.add(chute);
+const tremie=MK.tremie(9);scene.add(tremie);
+const chute=MK.chute(7);scene.add(chute);
 
 /* ---------- 求值 ---------- */
 const ease=t=>t<=0?0:t>=1?1:1-(1-t)**3;
