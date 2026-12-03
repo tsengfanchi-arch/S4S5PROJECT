@@ -106,7 +106,7 @@ const $=s=>document.querySelector(s);
 const cl=v=>Math.max(0,Math.min(1,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
 const L=30;
 const ST=[
-{d:5,t:'施工前測量放樣及警示浮燈標',p:'引測控制點、放樣法線，佈設警示浮燈標，並以交通測量船進行浚前水深測量。',s:['現有海床 EL.−2.00～−3.00m；硬層或岩盤 EL.−4.50～−8.20m（鑽探成果，僅供參考）','浚前水深測量成果作為浚挖及計量依據'],c:[[-38,16,40],[2,-3,0]],
+{d:5,t:'施工前測量放樣及警示浮燈標',p:'引測控制點、放樣法線，佈設警示浮燈標，並以交通測量船進行浚前水深測量。',s:['現有海床 EL.−2.00～−3.00m；硬層或岩盤 EL.−4.50～−8.20m（鑽探成果，僅供參考）','浚前水深測量成果作為浚挖及計量依據'],c:[[-60,18,34],[-16,-2,0]],
 q:{tb:'表 7-3-5 施工測量（紀錄表 7-5-5）；表 7-3-8 槽溝浚前測量（紀錄表 7-5-8）',pre:['儀器 1 年內經合格廠商校正','☆ 確認引測控制點無誤；平面、高程控制點不得誤認','現場測量樁、臨時水準基點未移動或毀損；導線點間通視'],mid:['☆★ 放樣：經緯儀角度誤差 ≦±10″、距離誤差 ≦±10mm；水準儀高程誤差 ≦±10mm','☆ 水準測量最長視距不超過 60m；扶尺保持垂直穩定','☆ 浚前測量成果、範圍確認（錘測）'],post:['☆ 放樣成果位置及高程依施工圖，無遺漏錯誤或超過許可差'],hz:'墜落、被撞、溺水',n:'警示浮燈標佈設在監造計畫列於表 7-3-15（沉箱基礎浚挖），拋石段表 7-3-8 未列，動畫中保留作示意。'}},
 {d:6,t:'護岸基槽（槽溝）浚挖',p:'PC1600 油壓抓斗浚挖平台沿法線浚挖基槽至硬層，浚挖土方裝入受泥船，由拖船拖離。',s:['基槽開挖至硬層，基底約 EL.−7.70m（示意）'],c:[[-30,10,34],[5,-5,0]],
 q:{tb:'表 7-3-8 卵塊石拋放及整平(坡)拋石段（紀錄表 7-5-8）',pre:['☆ 槽溝浚挖：浚前測量成果、範圍確認、船機進場、填區確認及迴水設施（含污染防治），錘測','☆★ 浚後水深測量（錘測或聲納）：拋石範圍及浚挖深度確認'],mid:[],post:['基槽開挖 +0cm／−30cm；不符合者不得進行拋石'],hz:'溺水；浚後測量含潛水及溺水',n:''}},
@@ -114,16 +114,16 @@ q:{tb:'表 7-3-8 卵塊石拋放及整平(坡)拋石段（紀錄表 7-5-8）',pr
 q:{tb:'表 7-3-8 卵塊石拋放及整平(坡)拋石段（紀錄表 7-5-8）',pre:['☆ 進場卵、塊石分類標示堆置'],mid:['☆★ 石料拋放整平：船機及拋石設備、施工區域標幟、禁止板車直接傾倒、卵石粒料符合、拋石面整平'],post:['☆★ 拋石面檢驗（錘測或聲納＋水下照片）：厚度符合','不同級石料界面 ±50cm；非構造物下整坡整平 ±30cm','護基方塊底面拋石基礎面整平 ±5cm','拋石堤面寬度：+ 不規定，−10cm'],hz:'墜落、物體飛落、溺水、被撞',n:'表 7-3-8 寫護基方塊拋石整平 ±5cm，但同章拋石段抽查作業流程圖寫 ±10cm（沉箱段剛好相反），建議釐清。'}},
 {d:12,t:'預鑄方塊製作及吊放',p:'11,000T 方塊吊排作業平台船載運預鑄方塊，以履帶式起重機依 A→B→C→D 分層由下而上吊放，上下層錯縫交叉排列（接縫錯開半塊），形成護岸直立壁體。',s:['A、B、C、D 四型預鑄方塊','上下層錯縫交叉排列'],c:[[0,24,50],[-8,-1,0]],
 q:{tb:'表 7-3-14 預鑄方塊、預鑄板製作及吊放（紀錄表 7-5-14；鋼模 7-5-2）',pre:['☆ 鋼模製作及進場預組立符合模板計算書','☆ 吊放區整平合格後始得吊放'],mid:['☆★ 鋼模組立及吊件安裝：模板面清潔、斷面尺寸垂直度及接合精度、繫結材、開口尺寸、吊筋吊件預埋（每塊）','☆ 混凝土澆置：坍度及氯離子檢驗、試體製作、完成面刮平、成品許可差 +2／−1cm','☆ 拆模養護及編號'],post:['☆★ 吊放完成面（每區攝影）：方塊間距 ≦3cm','法線方向偏差 ≦5cm；相鄰方塊高低差 ≦5cm'],hz:'製作：墜落、跌倒、物體飛落、被撞；吊放：墜落、物體飛落、被撞、潛水及溺水',n:''}},
-{d:7,t:'背填卵塊石及濾料（至方塊頂）',p:'PC1600 抓斗平台停於海側，以抓斗跨越方塊，自無動力受泥船取料，在方塊背側先拋填卵塊石、10～20cm 卵石及 2～5cm 濾料，填至方塊頂高程，作為冠牆施工面。',s:['背填 5～30kg 卵塊石、10～20cm 卵石、2～5cm 濾料','先填至方塊頂（約 EL.−0.50m，示意）','冠牆完成後再續填至設計高程'],c:[[26,12,32],[9,-3,0]],
+{d:7,t:'背填卵塊石及濾料（至方塊頂）',p:'PC1600 抓斗平台停於海側，以抓斗跨越方塊，自無動力受泥船取料，在方塊背側先拋填卵塊石、10～20cm 卵石及 2～5cm 濾料，填至方塊頂高程，作為冠牆施工面。',s:['背填 5～30kg 卵塊石、10～20cm 卵石、2～5cm 濾料','先填至方塊頂（約 EL.−0.50m，示意）','冠牆完成後再續填至設計高程'],c:[[28,20,42],[2,-1,0]],
 q:{tb:'表 7-3-8 卵塊石拋放及整平(坡)拋石段（紀錄表 7-5-8）',pre:['☆ 進場卵、塊石分類標示'],mid:['☆★ 石料拋放：船機及拋石設備、施工區域標幟、禁止板車直接傾倒、粒料符合、拋石面整平'],post:['☆★ 拋石面檢驗（錘測或聲納＋水下照片）：厚度符合','不同級石料界面 ±50cm；非構造物下整坡 ±30cm'],hz:'墜落、物體飛落、溺水、被撞',n:''}},
 {d:5,t:'前趾護腳拋石',p:'PC1600 抓斗平台於方塊前趾拋放 5～100kg 卵塊石護腳，保護基礎免受淘刷。',s:['5～100kg 卵塊石，坡度約 1:1','計畫水深 EL.−6.00m'],c:[[-17,0,26],[-2,-6,5]],
 q:{tb:'表 7-3-8 卵塊石拋放及整平(坡)拋石段（紀錄表 7-5-8）',pre:['☆ 進場卵、塊石分類標示'],mid:['☆★ 石料拋放整平：船機及拋石設備、施工區域標幟、禁止板車直接傾倒、粒料符合'],post:['☆★ 拋石面檢驗（錘測或聲納＋水下照片）：厚度符合','非構造物下水下整坡整平 ±30cm；不同級界面 ±50cm','堤面寬度：+ 不規定，−10cm'],hz:'墜落、物體飛落、溺水、被撞',n:''}},
 {d:7,t:'冠牆場鑄混凝土',p:'於方塊頂組立模板、排紮鋼筋，澆置 280kgf/cm² 場鑄混凝土冠牆。',s:['冠牆頂 EL.+4.00m','冠牆伸縮縫約 21m 一處（立面圖 2100 TYP.）','澆置前查鋼筋根數間距與模板尺寸；澆置中製作試體；拆模後濕治或噴養護劑'],c:[[-13,10,23],[1.5,1.5,5]]},
-{d:8,t:'續填濾料至設計高程及鋪濾布',p:'冠牆完成後，PC1600 抓斗平台於海側跨越冠牆，續填背側卵塊石及濾料至設計高程，再於濾料坡面鋪設雙層濾布，防止回填砂流失。',s:['續填卵塊石、卵石、濾料至設計高程 EL.+2.10m','濾料坡度約 1:1.5','鋪設濾布（雙層）'],c:[[24,13,30],[8,0,0]],
+{d:8,t:'續填濾料至設計高程及鋪濾布',p:'冠牆完成後，PC1600 抓斗平台於海側跨越冠牆，續填背側卵塊石及濾料至設計高程，再於濾料坡面鋪設雙層濾布，防止回填砂流失。',s:['續填卵塊石、卵石、濾料至設計高程 EL.+2.10m','濾料坡度約 1:1.5','鋪設濾布（雙層）'],c:[[28,21,42],[2,1,0]],
 q:{tb:'表 7-3-8 石料拋放（紀錄表 7-5-8）；表 7-3-7 襯墊／濾布鋪設（紀錄表 7-5-7）',pre:['☆★ 濾布材料：符合 CNS 11228，第四類不織布，作濾布時厚度 ≧4.2mm','施工計畫核定','☆ 進場石料分類標示'],mid:['☆★ 續填石料：禁止板車直接傾倒、拋石面整平','☆★ 濾布鋪設前場地整理，清除會損壞濾布之外露物','☆ 搭接至少 100cm 以上（水中攝影）','☆ 縫接：同質縫線、至少四線、縫線距離 ≧10cm；出水處縫接或熱銲接重疊 ≧10cm'],post:['☆ 石料：不同級界面 ±50cm；非構造物下整坡 ±30cm','☆★ 濾布表面平整、避免皺褶；水上及水下照片紀錄'],hz:'墜落、物體飛落、潛水及溺水',n:''}},
 {d:10,t:'回填砂及擠壓砂樁地質改良',p:'護岸後線回填砂後，以擠壓砂樁進行地質改良（模型中回填砂暫時半透明以顯示砂樁）。',s:['擠壓砂樁 ∅80cm（預鑽 ∅50cm 再擠壓），@2.7m','施作範圍 EL.+3.50～−6.50m（L=10m）','改良區平均 N 值 ≧15'],c:[[30,22,36],[14,-1,0]],
 q:{tb:'表 7-3-16 浚挖及回填（紀錄表 7-5-16）；表 7-3-18 擠壓砂樁（紀錄表 7-5-18）',pre:['☆ 回填前圍堤背填側濾層須施作完成，否則不得回填','☆ 污濁防治設施及沉澱池迴水口','☆ 砂源篩分析；地下物套繪；施工計畫審查'],mid:['☆ 回填：出水面覆蓋灑水防揚塵、不可污濁水域','☆ 機具：振動式機具（套管 40cm）、電力自動記錄器（KW 計）、投入砂量紀錄計（BM 計）、管理高程紀錄器（GL 計）','☆★ 樁位放樣 @2.7m×2.7m','☆ 投入砂量及拔（壓）管深度；打樁自動記錄紙收查'],post:['☆ 回填面高程 −0.0cm／+50.0cm','☆ 標準貫入試驗：每 500 根一組，每組 2 孔，每 1.5m 一次'],hz:'監造計畫抽查作業流程未標示此項之安衛查驗內容',n:'監造計畫寫「振動式機具（套管 40cm）」及「現地砂源篩分析」；AI-07 圖說寫預鑽 ∅50cm 擠壓至 ∅80cm、砂源採新購砂，兩者描述不同，建議以核定之施工計畫確認。'}},
-{d:6,t:'舖面及排水溝',p:'後線依序舖築碎石級配底層、基層及 AC 面層，並設置 5U 型排水溝。',s:['25cm 碎石級配底層＋60cm 碎石級配基層','15cm 厚 AC 面層','5U 型排水溝（EL.+3.70m）'],c:[[-6,17,31],[12,3,0]]},
+{d:6,t:'舖面及排水溝',p:'後線依序舖築碎石級配底層、基層及 AC 面層，並設置 5U 型排水溝。',s:['25cm 碎石級配底層＋60cm 碎石級配基層','15cm 厚 AC 面層','5U 型排水溝（EL.+3.70m）'],c:[[2,11,24],[12,3.5,0]]},
 {d:6,t:'繫船柱、防舷材安裝及完成',p:'安裝曲柱、防舷材及輪擋，永久護岸完成。',s:['35T 曲柱 @7.0m','500H×2500L 防舷材','輪擋、階梯（@42m）'],c:[[-17,12,26],[3,2,3]],
 q:{tb:'表 7-3-28 繫船柱安裝（紀錄表 7-5-28）；表 7-3-29 防舷材安裝（紀錄表 7-5-29）',pre:['繫船柱鑄鋼本體及錨定螺栓檢（審）驗合格','☆★ 繫船柱成品：鑄鋼厚度 −0～+5mm、外型 −0～+8mm；螺栓螺紋段 +8mm、直徑 ±2mm、長度 ±10mm；無砂孔裂痕；紅丹及水柏油各一度','防舷材施工計畫審查、材料規格'],mid:['☆ 繫船柱支承架位置及高程放樣','☆★ 防舷材基座清理（刮除貝殼海生物），平整度 3m 內 ±3mm、3～12m ±6mm','☆ 螺栓預埋位置及 90° 角度（冠牆澆置前）；化學錨栓查鑽孔深度、膠材滿溢、拉拔','☆ 螺帽與墊圈密合'],post:['☆★ 繫船柱：柱頂混凝土封口抹平，高度及位置 ±2cm','☆ 防舷材：法線 ±5cm、高程 ±2cm、面板前後 ±3cm'],hz:'監造計畫抽查標準表未另列此項安衛查驗內容',n:''}}];
 
@@ -203,7 +203,7 @@ const rb=[];for(let z=-L/2;z<=L/2+.01;z+=.6)for(const x of[.15,3.05])rb.push(x,-
 const rgeo=new THREE.BufferGeometry();rgeo.setAttribute('position',new THREE.Float32BufferAttribute(rb,3));const rebar=new THREE.LineSegments(rgeo,new THREE.LineBasicMaterial({color:0x8a4b2a}));scene.add(rebar);
 // 砂樁
 const piles=[],pg=new THREE.CylinderGeometry(.4,.4,1,10);pg.translate(0,-.5,0);
-for(let i=0;i<6;i++)for(let j=0;j<11;j++){const x=9.3+i*2.7,z=-L/2+1.5+j*2.7,yf=2.1-(x-7.65)*9.8/8.8,bot=Math.max(-6.5,yf+.3),m=new THREE.Mesh(pg,mat.pile);m.position.set(x,3.3,z);m.visible=false;scene.add(m);piles.push({m,len:3.3-bot})}
+for(let i=0;i<6;i++)for(let j=0;j<11;j++){const x=9.3+i*2.7,z=-L/2+1.5+j*2.7,yf=2.1-(x-7.65)*9.8/8.8,bot=Math.max(-6.5,yf+.3),m=new THREE.Mesh(pg,mat.pile);m.position.set(x,2.98,z);m.visible=false;scene.add(m);piles.push({m,len:2.98-bot})}
 // 繫靠設施
 const acc=[];
 for(const z of[-10.5,-3.5,3.5,10.5]){const g=new THREE.Group();const a=new THREE.Mesh(new THREE.CylinderGeometry(.28,.34,.55,16),mat.blk),b=new THREE.Mesh(new THREE.CylinderGeometry(.45,.3,.18,16),mat.blk);a.position.y=.28;b.position.y=.62;g.add(a,b);g.position.set(.9,4,z);scene.add(g);acc.push({g,k:'b',z})}
@@ -216,40 +216,107 @@ const waterB=new THREE.Mesh(new THREE.BoxGeometry(24,9.2,L-.2),wm);waterB.positi
 const wg=new THREE.PlaneGeometry(104,L-.2,52,15);wg.rotateX(-Math.PI/2);wg.translate(-28,0,0);const wtop=new THREE.Mesh(wg,tm);wtop.position.y=1.5;scene.add(wtop);const wpos=wg.attributes.position;
 const wg2=new THREE.PlaneGeometry(80,L-.2,40,15);wg2.rotateX(-Math.PI/2);wg2.translate(-40,0,0);const wtop2=new THREE.Mesh(wg2,tm);wtop2.position.y=1.5;scene.add(wtop2);
 // 船機（依現場配置，各以一艘代表）
-Object.assign(mat,{rust:M({color:0x6b3a26}),teal:M({color:0x1f9e93,roughness:.5}),green:M({color:0x2e4a3c}),blue:M({color:0x1f4fa0,roughness:.6}),mud:M({color:0x4a4237})});
+Object.assign(mat,{rust:M({color:0x6b3a26,roughness:.85}),teal:M({color:0x1f9e93,roughness:.45,metalness:.25}),green:M({color:0x2c4a3b,roughness:.8}),blue:M({color:0x1e4f9e,roughness:.55}),mud:M({color:0x4a4237}),steel:M({color:0xa7b0b5,roughness:.3,metalness:.8}),glass:M({color:0x16313b,roughness:.08,metalness:.6}),red:M({color:0xb3261e,roughness:.6}),gray:M({color:0x6d7275,roughness:.6,metalness:.3}),plate:M({color:0x7c7f80,roughness:.9})});
+const grT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');g.fillStyle='#262829';g.fillRect(0,0,64,16);g.fillStyle='#4b4f52';for(let x=0;x<64;x+=8)g.fillRect(x,0,4,16);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 const box=(w,h,d,m,x,y,z,g)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
-const tire=(g,x,y,z)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.42,.18,6,12),mat.blk);t.position.set(x,y,z);t.rotation.y=Math.PI/2;g.add(t)};
+const cyl=(r,h,m,x,y,z,g,rx=0,rz=0,n=14)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,n),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=true;g.add(o);return o};
+const tire=(g,x,y,z,ry=Math.PI/2)=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.42,.2,8,14),mat.blk);t.position.set(x,y,z);t.rotation.y=ry;t.castShadow=true;g.add(t)};
 function seg(m,a,b){const d=new THREE.Vector3().subVectors(b,a);m.position.copy(a).addScaledVector(d,.5);m.scale.set(1,d.length(),1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize())}
-const line=c=>{const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:c}));scene.add(l);return l};
-// 11,000T 方塊吊排作業平台船＋履帶式起重機
-const crB=new THREE.Group();crB.position.set(-21,0,0);scene.add(crB);
-box(16,3,50,mat.rust,0,1.6,0,crB);box(16,.15,50,mat.deck,0,3.15,0,crB);
-const crT=box(5,1.2,6,mat.dark,5.5,3.8,0,crB);
-const crH=new THREE.Group();crH.position.set(5.5,4.4,0);crB.add(crH);box(5.6,2.6,4,mat.teal,-1,1.3,0,crH);box(1.8,2,1.8,mat.white,1.6,1.6,1.3,crH);box(1.6,3.2,3,mat.dark,-3.4,1.6,0,crH);
-const lboom=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,1,4,24,true),new THREE.MeshBasicMaterial({color:0x1f9e93,wireframe:true}));scene.add(lboom);
-const lcore=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1,6),mat.teal);scene.add(lcore);
-const cable=line(0x222222),pend=line(0x335555);
-const hookM=box(.6,.8,.6,mat.dark,0,0,0,scene);
-// PC1600 油壓抓斗浚挖平台
-const exP=new THREE.Group();scene.add(exP);box(10,2,24,mat.green,0,1.5,0,exP);box(10,.12,24,mat.deck,0,2.56,0,exP);
-for(let z=-10;z<=10;z+=4){tire(exP,-5.15,1.7,z);tire(exP,5.15,1.7,z)}
-box(4.5,1.2,5.4,mat.dark,0,3.2,0,exP);
-const exH=new THREE.Group();exH.position.y=3.8;exP.add(exH);box(4.6,2.2,3.6,mat.yel,-.7,1.1,0,exH);box(1.6,1.9,1.6,mat.yel,1.3,1.1,1.2,exH);box(1.5,.8,1.62,mat.dark,1.35,1.5,1.2,exH);
-const exB1=new THREE.Mesh(new THREE.CylinderGeometry(.3,.42,1,8),mat.yel),exB2=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,1,8),mat.yel);[exB1,exB2].forEach(o=>{o.castShadow=true;scene.add(o)});
-const bucket=box(1.6,1.3,1.6,mat.dark,0,0,0,scene);
-// 受泥船／無動力受泥船
-const hb=new THREE.Group();scene.add(hb);box(7,2.2,18,mat.blk,0,1.5,0,hb);box(7.2,.35,.4,mat.hull,0,2.75,9,hb);box(7.2,.35,.4,mat.hull,0,2.75,-9,hb);
-const cargo=box(6.2,1,16.4,mat.mud,0,2.6,0,hb);
-// 拖船
-const tug=new THREE.Group();scene.add(tug);box(4,1.8,9,mat.blue,0,1.4,0,tug);box(3.2,1.8,3.6,mat.white,0,3.2,-.8,tug);box(2.6,1.1,2.4,mat.white,0,4.6,-.4,tug);box(2.62,.4,2.42,mat.dark,0,4.7,-.4,tug);box(.15,2.4,.15,mat.dark,0,6.3,-.4,tug);
-for(let z=-3;z<=3;z+=2){tire(tug,-2.05,1.4,z);tire(tug,2.05,1.4,z)}
-// 交通測量船
-const boat=new THREE.Group();box(2.4,1.1,6.4,mat.blue,0,1.7,0,boat);box(2,1.3,3,mat.white,0,2.9,-.4,boat);box(2.02,.45,3.02,mat.dark,0,3.1,-.4,boat);scene.add(boat);
-const sonar=new THREE.Mesh(new THREE.ConeGeometry(2.6,4,24,1,true),new THREE.MeshBasicMaterial({color:0xf2b705,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));sonar.position.y=-.8;boat.add(sonar);
-const buoys=[];for(const [x,z] of[[-14,-14],[-14,14],[-24,-6],[-24,6]]){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.5,.6,1.6,12),mat.yel);const l=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0xffe066}));l.position.y=1.1;g.add(p,l);g.position.set(x,1.6,z);scene.add(g);buoys.push({g,l})}
+const UP=new THREE.Vector3(0,1,0);function orient(g,a,b){g.position.copy(a);g.quaternion.setFromUnitVectors(UP,new THREE.Vector3().subVectors(b,a).normalize())}
+const line=(c,n=2)=>{const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(Array.from({length:n},()=>new THREE.Vector3())),new THREE.LineBasicMaterial({color:c}));scene.add(l);return l};
+// 平底駁船（兩端斜艏）：沿 z 長 len、寬 beam、高 h
+function barge(len,beam,h,rake,m){const s=new THREE.Shape([[-len/2+rake,0],[len/2-rake,0],[len/2,h],[-len/2,h]].map(p=>new THREE.Vector2(...p)));const g=new THREE.ExtrudeGeometry(s,{depth:beam,bevelEnabled:false});g.rotateY(Math.PI/2);g.translate(-beam/2,0,0);const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o}
+// 船殼平面形（艏朝 +z）
+function hull(len,beam,bow,st,h,m){const b=beam/2,l=len/2,s=new THREE.Shape();s.moveTo(-b,-l+st);s.quadraticCurveTo(-b,-l,-b+st,-l);s.lineTo(b-st,-l);s.quadraticCurveTo(b,-l,b,-l+st);s.lineTo(b,l-bow);s.quadraticCurveTo(b*.85,l-bow*.15,0,l);s.quadraticCurveTo(-b*.85,l-bow*.15,-b,l-bow);s.closePath();
+const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:2,curveSegments:10});g.rotateX(Math.PI/2);g.translate(0,h,0);const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o}
+// 履帶（沿 x 長 len）
+function crawler(len,w,h,g,x,y,z){const t=grT.clone();t.needsUpdate=true;t.repeat.set(len*1.2,1);const m=new THREE.MeshStandardMaterial({map:t,roughness:.8});box(len-h,h,w,m,x,y,z,g);for(const s of[-1,1])cyl(h/2,w,m,x+s*(len-h)/2,y,z,g,Math.PI/2);box(len-h*1.2,h*.55,w+.08,mat.gray,x,y,z,g)}
+// 格構式吊桿（沿 +y，長 len）
+function truss(len,w,col){const g=new THREE.Group(),cm=M({color:col,roughness:.45,metalness:.3}),C=[[-1,-1],[1,-1],[1,1],[-1,1]],hw=w/2,f=y=>y<len*.12?.45+.55*y/(len*.12):y>len*.92?1-.5*(y-len*.92)/(len*.08):1;
+const pts=[],n=Math.round(len/1.3);for(let i=0;i<n;i++){const y0=i*len/n,y1=(i+1)*len/n,a0=hw*f(y0),a1=hw*f(y1);for(let k=0;k<4;k++){const p=C[k],q=C[(k+1)%4];pts.push(p[0]*a0,y0,p[1]*a0,p[0]*a1,y1,p[1]*a1);const [u,v]=i%2?[p,q]:[q,p];pts.push(u[0]*a0,y0,u[1]*a0,v[0]*a1,y1,v[1]*a1)}}
+const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));g.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:col})));
+for(const [x,z] of C){const s=[];for(let i=0;i<=n;i++){const y=i*len/n;s.push(new THREE.Vector3(x*hw*f(y),y,z*hw*f(y)))}const tg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(s),n,.09,5);const o=new THREE.Mesh(tg,cm);o.castShadow=true;g.add(o)}
+cyl(.55,1.3,mat.steel,0,len+.1,0,g,0,Math.PI/2);return g}
+
+// ── 11,000T 方塊吊排作業平台船＋履帶式起重機
+const crB=new THREE.Group();crB.position.set(-21,-.1,0);scene.add(crB);
+crB.add(barge(54,18,3.2,3,mat.rust));box(17.6,.1,47,mat.plate,0,3.25,0,crB);
+for(const z of[-24,-12,0,12,24])for(const s of[-1,1]){cyl(.25,.6,mat.blk,s*8.2,3.6,z,crB);cyl(.25,.6,mat.blk,s*8.2,3.6,z+.9,crB)}
+for(let z=-22;z<=22;z+=4.4){tire(crB,-9.15,2.2,z);tire(crB,9.15,2.2,z)}
+const dh=new THREE.Group();dh.position.set(-5,3.3,-24.5);crB.add(dh);box(6,2.6,3.4,mat.white,0,1.3,0,dh);box(6.04,.6,3.44,mat.glass,0,1.9,0,dh);cyl(.08,4,mat.gray,1.8,4.6,0,dh);
+const crane=new THREE.Group();crane.position.set(6,3.3,0);crB.add(crane);
+const ctr=new THREE.Group();crane.add(ctr);ctr.rotation.y=Math.PI/2;
+crawler(9,1.3,1.4,ctr,0,.7,2.6);crawler(9,1.3,1.4,ctr,0,.7,-2.6);
+box(3.4,1,3.4,mat.gray,0,1.6,0,crane);
+const crH=new THREE.Group();crH.position.y=2.2;crane.add(crH);
+cyl(1.8,.4,mat.gray,0,.2,0,crH,0,0,24);box(6.2,2.8,4.4,mat.teal,-1.2,1.8,0,crH);box(2.4,2.6,5,mat.gray,-5.3,1.6,0,crH);box(2.4,.5,5.2,mat.blk,-5.3,3.1,0,crH);
+box(1.9,2.2,1.7,mat.white,2.6,1.6,1.9,crH);box(1.94,.9,1.74,mat.glass,2.62,2,1.9,crH);
+for(const z of[-1.6,1.6]){const a=box(.3,3.4,.3,mat.teal,-2.2,4.6,z,crH);a.rotation.z=.35;const b=box(.3,3.2,.3,mat.teal,-.9,4.5,z,crH);b.rotation.z=-.25}box(.3,.3,3.5,mat.teal,-1.6,6.1,0,crH);
+cyl(.5,4.2,mat.steel,-.4,3.6,0,crH,Math.PI/2);
+const cBoom=truss(34,1.8,0x1f9e93);scene.add(cBoom);
+const hoist=line(0x1d1d1d,4),pend=line(0x2f5050,4);
+const hookB=new THREE.Group();box(1,1.3,.7,mat.red,0,0,0,hookB);cyl(.45,.75,mat.steel,0,.55,0,hookB,Math.PI/2);const hk=new THREE.Mesh(new THREE.TorusGeometry(.32,.09,6,12,4.4),mat.steel);hk.position.y=-.95;hookB.add(hk);scene.add(hookB);
+// ── PC1600 油壓抓斗浚挖平台（附定位樁）
+const exP=new THREE.Group();scene.add(exP);
+exP.add(barge(26,12,2.4,1.2,mat.green));exP.children[0].position.y=.3;box(11.6,.1,23.4,mat.plate,0,2.75,0,exP);
+for(let z=-10;z<=10;z+=3.3){tire(exP,-6.1,1.8,z);tire(exP,6.1,1.8,z)}
+for(const [x,z] of[[-4.6,-11.6],[-4.6,11.6],[4.6,-11.6]]){cyl(.45,22,mat.yel,x,7,z,exP);box(1.6,1.6,1.6,mat.gray,x,3.6,z,exP)}
+for(const s of[-1,1]){box(.08,.9,23,mat.steel,s*5.7,3.25,0,exP)}
+box(2.2,1.4,1.8,mat.gray,-3.5,3.4,0,exP);cyl(.7,1.8,mat.red,-3.5,4.4,0,exP,0,Math.PI/2);
+const exBase=new THREE.Group();exBase.position.set(2,2.8,0);exP.add(exBase);
+crawler(7.3,1.2,1.5,exBase,0,.75,2.3);crawler(7.3,1.2,1.5,exBase,0,.75,-2.3);box(3.2,1,3.4,mat.gray,0,1,0,exBase);
+const exH=new THREE.Group();exH.position.y=1.5;exBase.add(exH);
+cyl(1.6,.35,mat.gray,0,.15,0,exH,0,0,24);box(5.6,2.4,4.4,mat.yel,-1.1,1.55,0,exH);box(1.7,2.3,4.6,mat.gray,-4.6,1.45,0,exH);
+box(2.2,2.3,1.9,mat.yel,1.9,1.6,1.4,exH);box(2.24,1.1,1.94,mat.glass,1.95,2,1.4,exH);box(2.5,.12,2.2,mat.gray,1.9,2.8,1.4,exH);
+box(3.2,.12,.12,mat.steel,-1.6,3.05,2.1,exH);box(3.2,.12,.12,mat.steel,-1.6,3.05,-2.1,exH);cyl(.16,1.2,mat.blk,-2.8,3.2,-1.2,exH);
+box(2.6,.06,2.8,mat.dark,-2.2,2.78,-.2,exH);
+const exB1=new THREE.Mesh(new THREE.BoxGeometry(1.1,1,1.5),mat.yel),exB2=new THREE.Mesh(new THREE.BoxGeometry(.8,1,1),mat.yel),cyB=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,1,10),mat.steel),cyA=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,1,10),mat.steel);
+[exB1,exB2,cyB,cyA].forEach(o=>{o.castShadow=true;scene.add(o)});
+const grab=new THREE.Group();scene.add(grab);box(1.3,.9,1.3,mat.dark,0,-.2,0,grab);cyl(.15,1.2,mat.steel,0,-.75,0,grab);
+const jaw=s=>{const g=new THREE.Group();g.position.y=-.8;const m=new THREE.Mesh(new THREE.BoxGeometry(2,1.5,1),mat.gray);m.geometry.translate(0,-.75,s*.5);m.castShadow=true;g.add(m);const e=new THREE.Mesh(new THREE.BoxGeometry(2.04,.2,.2),mat.steel);e.position.set(0,-1.45,s*.05);g.add(e);grab.add(g);return g};
+const jA=jaw(1),jB=jaw(-1);
+// ── 受泥船／無動力受泥船
+const hb=new THREE.Group();scene.add(hb);hb.add(barge(22,8,3,2.2,mat.blk));
+box(6.8,.5,.3,mat.red,0,3.25,7.6,hb);box(6.8,.5,.3,mat.red,0,3.25,-7.6,hb);box(.3,.5,15.2,mat.red,3.4,3.25,0,hb);box(.3,.5,15.2,mat.red,-3.4,3.25,0,hb);
+box(5,2,2.6,mat.white,0,4,9.2,hb);box(5.04,.5,2.64,mat.glass,0,4.4,9.2,hb);
+const cargo=box(6.4,1,15,mat.mud,0,2.6,0,hb);
+// ── 拖船
+const tug=new THREE.Group();scene.add(tug);const th=hull(16,6.2,5,1.3,2.4,mat.blue);th.position.y=.2;tug.add(th);box(6.3,.25,1,mat.red,0,.75,0,tug).scale.set(1,1,1);
+box(4.6,2,6.5,mat.white,0,3.6,1,tug);box(4.2,1.7,3.6,mat.white,0,5.4,2,tug);box(4.24,.65,3.64,mat.glass,0,5.6,2,tug);box(5.6,.15,1.2,mat.white,0,6.3,3.3,tug);
+cyl(.1,4,mat.white,0,8.2,1.4,tug);box(1.6,.2,.3,mat.blk,0,9.4,1.4,tug);cyl(.55,1.8,mat.red,0,5.4,-1.8,tug);cyl(.57,.4,mat.blk,0,6.4,-1.8,tug);
+box(1.4,.8,1,mat.gray,0,3,-5,tug);cyl(.3,1.4,mat.blk,0,3,-6.4,tug,0,Math.PI/2);
+for(let z=-6;z<=4;z+=2){tire(tug,-3.25,2.2,z);tire(tug,3.25,2.2,z)}for(const x of[-1.2,0,1.2])tire(tug,x,2.2,8.1,0);
+// ── 交通測量船
+const boat=new THREE.Group();scene.add(boat);const bhu=hull(9,3,2.6,.7,1.4,mat.blue);bhu.position.y=1;boat.add(bhu);
+box(2.4,1.5,3.4,mat.white,0,3.1,-.5,boat);box(2.44,.55,3.44,mat.glass,0,3.35,-.5,boat);box(2.6,.1,3.8,mat.white,0,3.9,-.5,boat);
+cyl(.05,1.6,mat.steel,0,4.7,-1,boat);cyl(.25,.1,mat.white,0,5.5,-1,boat);box(.8,.12,.25,mat.blk,0,4.2,0,boat);cyl(.06,2.6,mat.steel,1.55,1.4,1.5,boat);
+const sonar=new THREE.Mesh(new THREE.ConeGeometry(2.6,4,24,1,true),new THREE.MeshBasicMaterial({color:0xf2b705,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false}));sonar.position.set(1.55,-1.8,1.5);boat.add(sonar);
+const buoys=[];for(const [x,z] of[[-44,-13],[-44,-4.5],[-44,4.5],[-44,13]]){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.CylinderGeometry(.5,.6,1.6,12),mat.yel);const l=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0xffe066}));l.position.y=1.1;g.add(p,l);g.position.set(x,1.6,z);scene.add(g);buoys.push({g,l})}
 // 陸上機具
 const rig=new THREE.Group();const rb1=new THREE.Mesh(new THREE.BoxGeometry(3,1.2,4),mat.yel);rb1.position.y=.6;const ms=new THREE.Mesh(new THREE.BoxGeometry(.45,14,.45),mat.yel);ms.position.set(0,7,1.4);const tr=new THREE.Mesh(new THREE.BoxGeometry(3.4,.6,4.4),mat.dark);tr.position.y=.1;rig.add(tr,rb1,ms);rig.traverse(o=>o.castShadow=true);scene.add(rig);
-const pavers=[-10,0,10].map(z=>{const g=new THREE.Group();const a=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.6,5.6),mat.yel);a.position.y=.8;const b=new THREE.Mesh(new THREE.BoxGeometry(1.2,1,1.2),mat.dark);b.position.set(0,2.1,1.6);g.add(a,b);g.position.z=z;g.traverse(o=>o.castShadow=true);scene.add(g);return g});
+// 壓路機：單鋼輪振動壓路機（級配層）、雙鋼輪壓路機（AC面層）；前進方向 +x
+const drumM=M({color:0x3a3d40,roughness:.35,metalness:.6});
+function drum(r,w,g,x,y){const sp=new THREE.Group();sp.position.set(x,y,0);g.add(sp);const d=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,28),drumM);d.rotation.x=Math.PI/2;d.castShadow=true;sp.add(d);
+for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,.06,20),mat.yel);h.rotation.x=Math.PI/2;h.position.z=s*(w/2+.03);sp.add(h);for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(r*1.7,.1,.05),mat.dark);b.rotation.z=k*Math.PI/4;b.position.z=s*(w/2+.06);sp.add(b)}}return{sp,r}}
+function wheel(r,w,g,x,y,z){const sp=new THREE.Group();sp.position.set(x,y,z);g.add(sp);const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,24),mat.blk);t.rotation.x=Math.PI/2;t.castShadow=true;sp.add(t);const tr=new THREE.Mesh(new THREE.TorusGeometry(r,.06,4,24),mat.dark);tr.position.z=0;
+for(let k=0;k<12;k++){const lug=new THREE.Mesh(new THREE.BoxGeometry(.12,.08,w*.9),mat.dark);const a=k/12*Math.PI*2;lug.position.set(Math.cos(a)*r,Math.sin(a)*r,0);lug.rotation.z=a;sp.add(lug)}
+const rim=new THREE.Mesh(new THREE.CylinderGeometry(r*.55,r*.55,w+.04,16),mat.yel);rim.rotation.x=Math.PI/2;sp.add(rim);return{sp,r}}
+function cabin(g,x,y,w,d,h){box(w,.15,d+.2,mat.yel,x,y+h,0,g);for(const [a,b] of[[-1,-1],[1,-1],[1,1],[-1,1]])box(.1,h,.1,mat.dark,x+a*w/2,y+h/2,b*d/2,g);const gl=box(w-.05,h*.7,d-.05,mat.glass,x,y+h*.55,0,g);gl.material=gl.material.clone();gl.material.transparent=true;gl.material.opacity=.55;
+box(.35,.12,.12,mat.orange||mat.red,x,y+h+.14,0,g);box(.5,.5,.5,mat.dark,x-.1,y+.35,0,g)}
+function singleRoller(){const g=new THREE.Group(),rot=[];
+rot.push(drum(.75,2.1,g,1.95,.75));for(const s of[-1,1])box(1.9,1,.14,mat.yel,1.95,1.05,s*1.15,g);box(.7,.35,2.44,mat.yel,1.95,1.65,0,g);box(.5,.25,2.3,mat.dark,2.95,.9,0,g);
+box(1.1,.7,1,mat.yel,.75,1.25,0,g);cyl(.22,.5,mat.dark,.2,1.25,0,g);
+box(2.6,1,2,mat.yel,-1.35,1.35,0,g);box(1.9,.95,1.9,mat.yel,-1.75,2.3,0,g);box(.06,.7,1.4,mat.blk,-2.71,2.25,0,g);box(1.6,.06,1.5,mat.dark,-1.8,2.8,0,g);
+for(const s of[-1,1])rot.push(wheel(.78,.6,g,-1.6,.78,s*1.05));
+cabin(g,-.25,1.85,1.5,1.6,1.7);cyl(.08,.9,mat.blk,-1.1,3.2,.65,g);box(.9,.06,.25,mat.yel,-.2,1.9,1.15,g);
+g.traverse(o=>o.castShadow=true);scene.add(g);return{g,rot}}
+function tandemRoller(){const g=new THREE.Group(),rot=[];
+for(const x of[1.6,-1.6]){rot.push(drum(.6,1.9,g,x,.6));for(const s of[-1,1])box(1.4,.8,.12,mat.yel,x,.9,s*1.03,g);box(1.3,.3,2.2,mat.yel,x,1.35,0,g)}
+box(2.2,.9,1.8,mat.yel,0,1.55,0,g);box(1.6,.6,1.6,mat.yel,-.6,2.25,0,g);box(.06,.45,1.2,mat.blk,-1.41,2.2,0,g);
+box(1,.5,1.9,mat.white,.9,2.05,0,g);cabin(g,.15,2,1.4,1.5,1.5);
+for(const x of[1.6,-1.6])for(const s of[-1,1])box(.05,.05,1.8,mat.steel,x+.65*Math.sign(x),1.1,s*.2,g);
+g.traverse(o=>o.castShadow=true);scene.add(g);return{g,rot}}
+const rollers=[-8,0,8].map((z,k)=>({z,k,s:singleRoller(),t:tandemRoller()}));
 // 標註
 const LB=[['現有海床 約EL.−2.5m',[-30,-2.5,15.2],0],['硬層或岩盤',[-30,-9.5,15.2],0],['臨時砂腸圍堤',[27,3.7,15.2],0],['M.H.W.L.+2.48m／M.L.W.L.+0.55m',[-26,1.6,15.2],0],['基礎拋石 5～100kg',[4,-6.6,15.3],2],['預鑄方塊 A～D',[1.6,-3.2,15.3],3],['背填卵塊石・濾料',[9,-3,15.3],4],['濾布（雙層）',[11.5,0,15.3],7],['前趾護腳石',[-2,-6.2,15.3],5],['冠牆 280kgf/cm²',[1.6,3.5,15.3],6],['擠壓砂樁 ∅80cm @2.7m',[17,1,15.3],8],['AC面層＋碎石級配',[16,4,15.3],9],['35T 曲柱',[.9,4.8,10.5],10],['防舷材 500H×2500L',[-.3,3.9,12],10]].map(([t,p,s])=>{const e=document.createElement('div');e.className='lb';e.textContent=t;$('#labels').appendChild(e);return{e,v:new THREE.Vector3(...p),s}});
 
@@ -258,29 +325,35 @@ const i=cur();
 for(const l of layers){const q=prog(l.st,l.a,l.b);let c;if(l.sp){const q2=prog(l.sp.st,l.sp.a,l.sp.b);c=q2>0?lerp(l.sp.y,l.v1,q2):lerp(l.v0,l.sp.y,q)}else c=lerp(l.v0,l.v1,l.rev?1-q:q);l.me.visible=c>l.v0+.001;l.P.constant=c}
 // 方塊：由吊排平台船甲板吊起、迴轉、沉放
 const bp=prog(3,0,.95),N=blocks.length;let hook=null;
-crB.visible=lboom.visible=lcore.visible=cable.visible=pend.visible=hookM.visible=i===3;
-blocks.forEach((b,k)=>{const s=bp*N-k,idx=Math.floor(k/2),sg=k%2?1:-1,Dx=-24,Dy=4.05+(3-Math.floor(idx/4))*1.5,Dz=sg*(7+(idx%4)*5),Y=11;let x=b.x,y=b.y,z=b.z;
+crB.visible=cBoom.visible=hoist.visible=pend.visible=hookB.visible=i===3;
+blocks.forEach((b,k)=>{const s=bp*N-k,idx=Math.floor(k/2),sg=k%2?1:-1,Dx=-26,Dy=4.1+(3-Math.floor(idx/4))*1.5,Dz=sg*(6+(idx%4)*5),Y=11;let x=b.x,y=b.y,z=b.z;
 if(s<=0){b.m.visible=i===3;x=Dx;y=Dy;z=Dz}else{b.m.visible=true;if(s<.2){x=Dx;z=Dz;y=lerp(Dy,Y,ease(s/.2))}else if(s<.55){const e=ease((s-.2)/.35);x=lerp(Dx,b.x,e);z=lerp(Dz,b.z,e);y=Y}else if(s<.85)y=lerp(Y,b.y,ease((s-.55)/.3))}
 b.m.position.set(x,y,z);if(i===3&&s>0&&s<=1.0001)hook={x,y:y+.75+(s>.85?(s-.85)/.15*4:0),z}});
-if(i===3&&hook){const P=new THREE.Vector3(-15.5,7.2,0),tip=new THREE.Vector3(hook.x,Math.max(hook.y+7,17),hook.z);crH.rotation.y=Math.atan2(-(tip.z-P.z),tip.x-P.x);
-const yw=crH.rotation.y,Pb=new THREE.Vector3(-15.5+Math.cos(yw)*1.6,7.2,-Math.sin(yw)*1.6);seg(lboom,Pb,tip);seg(lcore,Pb,tip);
-cable.geometry.setFromPoints([tip,new THREE.Vector3(hook.x,hook.y+.4,hook.z)]);pend.geometry.setFromPoints([new THREE.Vector3(-15.5-Math.cos(yw)*3,9.5,Math.sin(yw)*3),tip]);hookM.position.set(hook.x,hook.y+.4,hook.z)}
-// PC1600 抓斗平台：浚挖／拋石
+if(i===3&&hook){const C0=new THREE.Vector3(-15,5.6,0),yw=Math.atan2(-(hook.z-C0.z),hook.x-C0.x);crH.rotation.y=yw;
+const cs=Math.cos(yw),sn=Math.sin(yw),P=new THREE.Vector3(C0.x+cs*3,C0.y+1.6,C0.z-sn*3),Lb=34;let dx=hook.x-P.x,dz=hook.z-P.z,r=Math.hypot(dx,dz);const rr=Math.min(r,Lb-3);
+const tip=new THREE.Vector3(P.x+dx/r*rr,P.y+Math.sqrt(Lb*Lb-rr*rr),P.z+dz/r*rr);orient(cBoom,P,tip);
+const hy=hook.y+1.6,AF=new THREE.Vector3(C0.x-cs*1.6,C0.y+6.3,C0.z+sn*1.6),o=new THREE.Vector3(-sn*.25,0,-cs*.25);
+hoist.geometry.setFromPoints([tip.clone().add(o),new THREE.Vector3(hook.x,hy,hook.z).add(o),tip.clone().sub(o),new THREE.Vector3(hook.x,hy,hook.z).sub(o)]);
+pend.geometry.setFromPoints([AF.clone().add(o),tip.clone().add(o),AF.clone().sub(o),tip.clone().sub(o)]);hookB.position.set(hook.x,hy,hook.z);hookB.rotation.y=yw}
+// PC1600 抓斗平台：浚挖／拋石（僅於海側）
 let ex=null;
-if(i===1)ex={l:prog(1),n:12,x0:-8,x1:9,yb:-6.8,sea:1,load:1};
-else if(i===2)ex={l:prog(2),n:12,x0:-1,x1:8,yb:-5.2,sea:1};
-else if(i===4)ex={l:prog(4),n:12,x0:3.5,x1:10,yb:-3,sea:1,px:-10};
-else if(i===5)ex={l:prog(5),n:8,x0:-3.5,x1:-1,yb:-5.5,sea:1};
-else if(i===7&&prog(7)<.75)ex={l:prog(7)/.75,n:10,x0:4,x1:9,yb:.5,sea:1,px:-10,th:8};
-exP.visible=exB1.visible=exB2.visible=bucket.visible=!!ex;hb.visible=tug.visible=!!(ex&&ex.sea);
+if(i===1)ex={l:prog(1),n:12,x0:-8,x1:9,yb:-6.8,load:1};
+else if(i===2)ex={l:prog(2),n:12,x0:-1,x1:8,yb:-5.2};
+else if(i===4)ex={l:prog(4),n:12,x0:3.5,x1:10,yb:-3,px:-10};
+else if(i===5)ex={l:prog(5),n:8,x0:-3.5,x1:-1,yb:-5.5};
+else if(i===7&&prog(7)<.75)ex={l:prog(7)/.75,n:10,x0:4,x1:9,yb:.5,px:-10,th:8};
+exP.visible=hb.visible=tug.visible=exB1.visible=exB2.visible=cyB.visible=cyA.visible=grab.visible=!!ex;
 if(ex){const l=ex.l,Wx=lerp(ex.x0,ex.x1,.5-.5*Math.cos(l*Math.PI*3)),Wz=11*Math.sin(l*Math.PI*4),pz=Wz*.5,px=ex.px||-15;exP.position.set(px,0,pz);
-const B=ex.sea?new THREE.Vector3(px-10,5.5,pz):new THREE.Vector3(26.5,6,pz);if(ex.sea){hb.position.set(px-10,0,pz);tug.position.set(px-17.5,0,pz+5);cargo.material=ex.load?mat.mud:mat.rock2;const f=ex.load?.2+l*1.3:1.5-l*1.3;cargo.scale.y=f;cargo.position.y=2.1+f/2}
-const th=ex.th||5,c=(l*ex.n)%1,W5=new THREE.Vector3(Wx,th,Wz);let Q;if(ex.th)B.y=th;
+hb.position.set(px-11,0,pz);tug.position.set(px-19,0,pz+6);tug.rotation.y=.25;cargo.material=ex.load?mat.mud:mat.rock2;const f=ex.load?.2+l*1.6:1.8-l*1.6;cargo.scale.y=f;cargo.position.y=1.3+f/2;
+const th=ex.th||6,B=new THREE.Vector3(px-11,th,pz),c=(l*ex.n)%1,W5=new THREE.Vector3(Wx,th,Wz);let Q;
 if(c<.4)Q=new THREE.Vector3(Wx,lerp(th,ex.yb,Math.sin(c/.4*Math.PI)),Wz);else if(c<.7)Q=W5.clone().lerp(B,ease((c-.4)/.3));else Q=B.clone().lerp(W5,ease((c-.7)/.3));
-const yw=Math.atan2(-(Q.z-pz),Q.x-px);exH.rotation.y=yw;const P=new THREE.Vector3(px+Math.cos(yw)*1.6,6.4,pz-Math.sin(yw)*1.6);
-const l1=14,l2=11,v=new THREE.Vector3().subVectors(Q,P);let D=v.length();D=Math.min(l1+l2-.05,Math.max(Math.abs(l1-l2)+.05,D));const u=v.normalize();Q=P.clone().addScaledVector(u,D);
+const bx=px+2,yw=Math.atan2(-(Q.z-pz),Q.x-bx);exH.rotation.y=yw;const cs=Math.cos(yw),sn=Math.sin(yw),P=new THREE.Vector3(bx+cs*2.4,6.6,pz-sn*2.4);
+const l1=14,l2=11,v=new THREE.Vector3().subVectors(Q,P);let D=Math.min(l1+l2-.05,Math.max(Math.abs(l1-l2)+.05,v.length()));const u=v.normalize();Q=P.clone().addScaledVector(u,D);
 const ca=(l1*l1+D*D-l2*l2)/(2*l1*D),sa=Math.sqrt(Math.max(0,1-ca*ca)),w=new THREE.Vector3(0,1,0).addScaledVector(u,-u.y).normalize(),E=P.clone().addScaledVector(u,l1*ca).addScaledVector(w,l1*sa);
-seg(exB1,P,E);seg(exB2,E,Q);bucket.position.copy(Q).add(new THREE.Vector3(0,-.6,0));bucket.rotation.y=yw}
+seg(exB1,P,E);const tail=E.clone().add(E.clone().sub(Q).normalize().multiplyScalar(1.6));seg(exB2,tail,Q);
+seg(cyB,new THREE.Vector3(bx+cs*2.6,5.1,pz-sn*2.6),P.clone().lerp(E,.42).addScaledVector(w,-.5));seg(cyA,P.clone().lerp(E,.72).addScaledVector(w,.9),tail);
+const op=c<.2?.75:c<.55?0:c<.72?.75:0;
+grab.position.copy(Q);grab.rotation.y=yw;jA.rotation.x=-cl(op);jB.rotation.x=cl(op)}
 // 測量船、浮燈標
 boat.visible=i===0;const sl=prog(0);boat.position.set(-5+Math.sin(sl*Math.PI)*-3,0,-13+26*(.5-.5*Math.cos(sl*Math.PI*2)));
 buoys.forEach((b,k)=>{b.g.visible=i<=5;b.l.material.color.setHex(Math.sin(time*4+k)>0?0xffe066:0x6b5a1c);b.g.position.y=1.6+Math.sin(time*1.5+k)*.12});
@@ -292,7 +365,8 @@ const l7=prog(8);let op=1;if(i===8){op=l7<.33?1:l7<.38?1-(l7-.33)/.05*.62:l7<.94
 const sm=sandMe.material,tr2=op<.999;if(sm.transparent!==tr2){sm.transparent=tr2;sm.depthWrite=!tr2;sm.needsUpdate=true}sm.opacity=op;
 rig.visible=i===8&&l7>.34&&l7<.97;{const k=Math.min(PN-1,Math.floor(pp*PN));rig.position.set(piles[k].m.position.x+1.8,3,piles[k].m.position.z)}
 // 舖面機
-const l8=prog(9);pavers.forEach(g=>{g.visible=i===9&&l8<.9;const ll=(l8%.3)/.3;g.position.x=lerp(3.2,26.6,l8<.9?ll:1)+1.3;g.position.y=l8<.3?3.25:l8<.6?3.85:4});
+const l8=prog(9);for(const r of rollers){const ll=(l8%.3)/.3,x=lerp(3.2,26.6,l8<.9?ll:1)-3.2-r.k*1.8+Math.sin(time*.9+r.k)*.6,act=i===9&&l8<.9&&x>6.3,ac=l8>=.6,y=l8<.3?3.25:l8<.6?3.85:4;
+for(const [u,on] of[[r.s,act&&!ac],[r.t,act&&ac]]){u.g.visible=on;if(!on)continue;u.g.position.set(x,y,r.z);for(const d of u.rot)d.sp.rotation.z=-u.g.position.x/d.r}}
 drain.visible=T>=start[9]+ST[9].d*.88;
 // 繫靠設施
 const l9=T>=tot?1:i===10?prog(10):i>10?1:0;
