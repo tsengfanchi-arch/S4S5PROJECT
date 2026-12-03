@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>繫船柱安裝規範動畫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 監造教育訓練，精確、冷靜，像現場查驗表
+   IDEA: 一張會動的施工圖：逐步組立繫船柱，每一步亮出對應的契約條文
+   PICTURE: 3D 繫船柱在剖開的混凝土基座上組立，標籤指出查驗部位
+   COLOUR and TYPE: 海港青 #0e5f68 主色、紅丹 #b4442b 強調、混凝土灰底；Noto Sans TC + Space Grotesk 數字
+   LAYOUT: 頂部標題與柱型切換，主畫面 3D + 右側規範卡，下方步驟列、四型比較表、待確認事項 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ecebe7,#12171a);--card:light-dark(#ffffff,#1b2226);--ink:light-dark(#1a1f22,#e7eaec);
+--mut:light-dark(#5a6268,#9aa4aa);--line:light-dark(#d4d2cc,#2c3539);--sea:light-dark(#0e5f68,#3fa3ae);
+--red:light-dark(#b4442b,#e0745a);--fig:light-dark(#dfe3e2,#0d1214)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1280px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:0 0 12px}
+.sub{color:var(--mut);margin:0;max-width:70ch}
+.num{font-family:"Space Grotesk",sans-serif}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.tabs button,.ctl button,.steps button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;min-height:44px;padding:0 14px}
+.tabs button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--fig);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.fig{position:relative;height:clamp(360px,58vh,600px)}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.lbl{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;font-size:13px;font-weight:500;
+background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--red);padding:3px 8px;border-radius:4px;transition:opacity .3s}
+.lbl::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:18px;background:var(--red)}
+.lbl{margin-top:-18px}
+.badge{position:absolute;left:14px;top:12px;font-size:13px;color:var(--mut)}
+.badge b{color:var(--ink);font-size:20px;display:block}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-top:1px solid var(--line);background:var(--card)}
+.steps{display:flex;gap:6px;overflow-x:auto;flex:1;scroll-snap-type:x mandatory}
+.steps button{flex:none;scroll-snap-align:start;font-size:14px;padding:0 10px}
+.steps button[aria-current=true]{border-color:var(--red);color:var(--red);font-weight:700}
+.steps button.done{color:var(--mut)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.kick{font-size:13px;color:var(--red);font-weight:700}
+.panel h2{margin:0;font-size:24px;line-height:1.2}
+.spec{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.spec li{border-top:1px solid var(--line);padding-top:10px}
+.spec b{display:block;font-weight:500}
+.spec small{color:var(--mut);font-size:13px}
+.spec li.warn b::before{content:"待確認 ";color:var(--red);font-weight:700}
+.spec li.safe b::before{content:"安衛 ";color:var(--sea);font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--sea);color:#fff;font-weight:500}
+td.r{text-align:right;white-space:nowrap}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.note{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--red);border-radius:8px;padding:14px 16px}
+.note p{margin:6px 0 0;color:var(--mut);font-size:15px}
+.src{color:var(--mut);font-size:13px}
+.lbl.dim{border-left:0;border:1px solid var(--sea);color:var(--sea);margin-top:0;transform:translate(-50%,-50%);font-family:"Space Grotesk","Noto Sans TC",sans-serif}
+.lbl.dim::after{display:none}
+.tol{width:100%;font-size:14px;border-radius:8px}
+.tol th{font-size:13px;padding:6px 8px}.tol td{padding:6px 8px}
+.rng{color:var(--red);font-weight:700;white-space:nowrap}
+.panel h3{font-size:15px;margin:6px 0 0;color:var(--sea)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<h1>繫船柱安裝與契約規範：直柱、曲柱、雙曲柱</h1>
+<p class="sub">臺北港南碼頭 C 填區公共設施及永久護岸暨 S04～S05 碼頭工程。選擇柱型，逐步看基座、錨碇、吊放、鎖固、封口、塗裝到繫纜受力，右側列出每一步的契約要求與出處。</p>
+<div class="tabs" id="tabs" role="group" aria-label="柱型"></div>
+
+<div class="main">
+ <div class="stage">
+  <div class="fig" id="fig"><div class="loading" id="loading">3D 模型載入中…</div><div class="badge" id="badge"></div></div>
+  <div class="ctl">
+   <button id="prev" aria-label="上一步">◀</button>
+   <button id="play" aria-label="自動播放">▶ 播放</button>
+   <button id="next" aria-label="下一步">▶</button>
+   <div class="steps" id="steps"></div>
+  </div>
+ </div>
+ <aside class="panel" aria-live="polite">
+  <div class="kick" id="kick"></div>
+  <h2 id="stitle"></h2>
+  <ul class="spec" id="spec"></ul>
+ </aside>
+</div>
+<p class="src">拖曳旋轉、滾輪縮放。模型為示意比例，尺寸以契約圖說為準。</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2 id="tolTitle">尺寸與容許誤差</h2>
+<p class="sub">設計值讀自契約圖說；容許誤差依施工說明書 02394 §2.1.1(4)（本體厚度 −0～+5 mm、外型 −0～+8 mm；螺栓直徑 ±2 mm、長度 ±10 mm、螺紋段 +8 mm）及監造計畫表 7-3-28（安裝高度及位置 ±2 cm）。負 0 表示不得小於設計值。</p>
+<div class="scroll" style="margin-top:12px"><table class="stack" id="tolAll"><thead><tr><th>階段</th><th>項目</th><th>設計值</th><th>容許誤差</th><th>驗收範圍</th><th>出處</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>四型比較</h2>
+<table class="stack"><thead><tr><th>柱型</th><th>本體</th><th>錨碇螺栓</th><th>基座混凝土</th><th>塗裝（圖說）</th><th>進場數量</th><th>圖號</th></tr></thead><tbody id="cmp"></tbody></table>
+<p class="src">進場數量取自監造計畫修訂七版第五章材料抽驗管制表（繫船柱）。</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>規範與圖說不一致，建議請設計單位或工程司確認</h2>
+<div class="notes">
+ <div class="note"><b>防銹塗裝層數</b><p>施工說明書 02394 §2.1.1(6) 規定鑄件塗防銹紅丹與水柏油各 1 度；AF-09、AF-10、CE-02、DG-04 標示防銹漆兩底兩度；DG-05（70T 雙曲柱）標示一底兩度。</p></div>
+ <div class="note"><b>70T 雙曲柱基座強度</b><p>DG-05 詳圖標示 245 kg/cm² 混凝土，DE-05 護岸末端基座說明則為 fc'≧280 kgf/cm²（Ⅱ型水泥）。</p></div>
+ <div class="note"><b>鑄鋼材質標示</b><p>圖說本體為 SC450，監造計畫抽驗母材記為 SU450 鋼片；施工說明書要求符合 CNS 2906 G3052 或圖示相應 CNS。抽驗報告宜註明對應等級。</p></div>
+</div>
+<p class="src">出處：施工說明書（定稿）第 02394 章碼頭附屬設施 §2.1.1；監造計畫修訂七版 表 7-3-28 繫船柱安裝施工抽查標準表及第七章（二十八）作業流程；第四次變更圖說 AF-09、AF-10、DE-05、DG-04、DG-05、DG-06、CE-02。</p>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const STEPS=['基座','錨碇','吊放','鎖固','封口','塗裝','受力'];
+const S='施工說明書 02394 §2.1.1',T='監造計畫 表7-3-28';
+const COMMON={
+ 1:[{b:'螺栓尺度許可差：螺紋段長度 +8 mm、直徑 ±2 mm、長度 ±10 mm',s:S+'(4)'}],
+ 2:[{b:'本體鑄鋼，化學成分與機械性能符合 CNS 2906 G3052 或圖示相應 CNS',s:S+'(2)'},
+    {b:'每次開爐前作鋼液分析；每一柱體附一體成型試片供抽驗',s:S+'(3)'},
+    {b:'本體許可差：厚度 −0～+5 mm、外型 −0～+8 mm',s:S+'(4)'},
+    {b:'不得有砂孔、裂痕及有害品質之傷痕；鑄件應回火',s:S+'(5)(6)'},
+    {b:'吊放作業：物體飛落',s:'監造計畫 第七章（二十八）',c:'safe'}],
+ 3:[{b:'安裝完成每座量測：高度及位置許可差 ±2 cm',s:T}],
+ 4:[{b:'柱頂混凝土封口及抹平（每座查驗）',s:T}],
+ 5:[{b:'鑄件表面平滑，塗防銹紅丹與水柏油各 1 度',s:S+'(6)'},
+    {b:'油漆顏色及圖樣由現場工程司決定',s:'各詳圖說明'}],
+ 6:[{b:'材料進場：不同規格各抽驗一次（母材鋼片、SS400 鋼棒）',s:'監造計畫 第五章'},
+    {b:'碼頭邊作業：墜落、跌倒、被撞、溺水',s:'監造計畫 第七章（二十八）',c:'safe'}]
+};
+const TYPES=[
+ {id:'t35',name:'35T 曲柱',kind:'curve',cap:35,qty:119,dwg:'AF-09／DG-06',where:'永久護岸 110@7.0 m、護岸末端 6@7.0 m',
+  body:'SC450，約 440 kg',bolt:'M42 L=850 ×6（SS400）',conc:'280 kgf/cm²',paint:'兩底兩度',
+  block:[1.5,1.0,1.5],bolts:{n:6,r:.33,d:.042,L:.85},dims:{w:.81,d:.72,h:.69},
+  s:{0:[{b:'曲柱基座混凝土 fc′≧280 kgf/cm²，Ⅱ型波特蘭水泥',s:'AF-09、DE-05'},{b:'鋼筋保護層 10 cm；基座及輪擋露面油漆兩底兩度',s:'DE-05 說明 2、3'}],
+     1:[{b:'M42 錨碇螺栓 L=850 mm ×6、錨碇板 SS400 ×6',s:'AF-09 重量表'},{b:'螺栓孔擴大孔徑 80∮',s:'AF-09'}],
+     2:[{b:'曲柱本體 SC450，單座約 440 kg（重量表僅供參考）',s:'AF-09 說明 2'}],
+     3:[{b:'六角螺帽 ×12（SC450 或 SS400）、華司 ×6（SS400）',s:'AF-09 重量表'}],
+     4:[],
+     5:[{b:'曲柱鋼料露面部份塗防銹漆兩底兩度',s:'AF-09 說明 3',c:'warn'}],
+     6:[{b:'設計繫纜力 35 t；本案進場 119 座',s:'圖名／監造計畫'}]}},
+ {id:'t50',name:'50T 直柱',kind:'straight',cap:50,qty:19,dwg:'AF-10',where:'永久護岸（50T 直柱 TYP.）',
+  body:'SC450，約 360 kg',bolt:'M56 L=1150 ×6（SS400）',conc:'280 kgf/cm²（打底 140）',paint:'兩底兩度',
+  block:[1.9,1.2,1.9],bolts:{n:6,r:.35,d:.056,L:1.15},dims:{w:.84,d:.84,h:.613},
+  s:{0:[{b:'直柱混凝土 fc′≧280 kgf/cm²，Ⅱ型水泥',s:'AF-10 說明 4'},{b:'打底 PC fc′≧140 kgf/cm²，Ⅰ型水泥；下鋪碎石級配',s:'AF-10 說明 4'},{b:'基礎 #5@20 上、下層筋，保護層 10 cm',s:'AF-10 說明 5'}],
+     1:[{b:'M56 錨碇螺栓 L=1150 mm ×6（SS400）',s:'AF-10 重量表'},{b:'錨碇板 SS400 或 SC450 ×6',s:'AF-10 重量表'}],
+     2:[{b:'直柱本體 SC450，單座約 360 kg（重量表僅供參考）',s:'AF-10 說明 2'}],
+     3:[{b:'六角螺帽 ×12、華司 ×6（SS400）',s:'AF-10 重量表'}],
+     4:[],
+     5:[{b:'直柱露面部份塗防銹漆兩底兩度',s:'AF-10 說明 3',c:'warn'}],
+     6:[{b:'設計繫纜力 50 t；本案進場 19 座',s:'圖名／監造計畫'}]}},
+ {id:'t70',name:'70T 雙曲柱',kind:'double',cap:70,qty:2,dwg:'DG-05、DE-05',where:'永久護岸末端（S01 側）',
+  body:'SC450，約 1,086 kg',bolt:'M45 L=1.0 m ×16',conc:'245（DG-05）／280（DE-05）',paint:'一底兩度',
+  L:1.5,W:.5,H:.68,hr:.1,fl:.08,xs:[.675,.55,.425,.30],zr:.175,block:[2.5,1.1,1.5],bolts:{n:16,d:.045,L:1.0},dims:{w:1.5,d:.5,h:.68},
+  s:{0:[{b:'基座混凝土 DG-05 標 245 kg/cm²；DE-05 說明 fc′≧280 kgf/cm²',s:'DG-05、DE-05',c:'warn'},{b:'基座配筋 12-#7@15、2-#7、7-#4',s:'DG-05 E-E、F-F 斷面'}],
+     1:[{b:'M45 螺栓 L=1.0 m ×16，兩只六角螺帽',s:'DG-05'},{b:'基座鋼板 PL 525×500×22 mm、L125×75×13 mm，SS400',s:'DG-05 說明 3'}],
+     2:[{b:'雙曲柱本體 SC450，約 1,086 kg（重量表僅供參考）',s:'DG-05 說明 1'}],
+     3:[{b:'六角螺帽 ×32、華司 ×16（SS400）',s:'DG-05 重量表'}],
+     4:[],
+     5:[{b:'露面部份塗防銹漆一底兩度（與其他柱型不同）',s:'DG-05 說明 2',c:'warn'}],
+     6:[{b:'設計繫纜力 70 t；本案進場 2 座（另南一碼頭 70T 一組）',s:'監造計畫 第五章'}]}},
+ {id:'t150',name:'150T 雙曲柱',kind:'double',cap:150,qty:26,dwg:'CE-02、DG-04',where:'S04～S05 沉箱碼頭、S04 減壓式沉箱碼頭',
+  body:'SC450',bolt:'M60 L=100 cm（依圖示）',conc:'280 kgf/cm²',paint:'兩底兩度',
+  L:2.0,W:1.0,H:1.0,hr:.15,fl:.18,xs:[.85,.67,.49,.31],zr:.38,block:[3.0,1.2,2.0],bolts:{n:16,d:.06,L:1.0},dims:{w:2.0,d:1.0,h:1.0},
+  s:{0:[{b:'基座 280 kgf/cm² 混凝土；碼頭面 EL.+5.00 m、柱頂 EL.+5.30 m',s:'CE-02／DG-04'},{b:'配筋 11-#8@20 E.F.、4-#8 E.F.、4-#4',s:'CE-02 E-E 斷面'}],
+     1:[{b:'M60 螺栓 L=100 cm，孔徑 66 mm∮',s:'CE-02'},{b:'PL 36×750×950 mm、L200×90×15 mm，A36 或 SS400 或同級品',s:'CE-02 說明 1'}],
+     2:[{b:'雙曲柱本體 SC450',s:'CE-02 說明 1'}],
+     3:[{b:'M60 螺栓配六角螺帽鎖固',s:'CE-02'}],
+     4:[{b:'M60 螺栓孔應以 EPOXY 填補',s:'CE-02 說明 3'}],
+     5:[{b:'露面部份塗防銹漆兩底兩度',s:'CE-02 說明 2',c:'warn'}],
+     6:[{b:'設計繫纜力 150 t；本案進場 26 座',s:'監造計畫 第五章'}]}}
+];
+const B='§2.1.1(4)',I=T;
+// [階段, 項目, 設計值, 容許誤差, 驗收範圍, 出處]
+const TOL={
+ t35:[[0,'基座','依 DE-05 基座詳圖','—','—','DE-05'],
+  [1,'M42 錨碇螺栓直徑','42 mm','±2 mm','40～44 mm',B],
+  [1,'錨碇螺栓長度','850 mm','±10 mm','840～860 mm',B],
+  [1,'螺紋段長度','100 mm','+8 mm','100～108 mm',B+'、AF-09'],
+  [1,'錨碇板','168×168×35 mm，孔 45∮','未規定','—','AF-09'],
+  [2,'本體平面外型','810×720 mm','−0～+8 mm','810～818 × 720～728 mm',B],
+  [2,'本體總高','690 mm','−0～+8 mm','690～698 mm',B],
+  [2,'柱頭長度','600 mm','−0～+8 mm','600～608 mm',B],
+  [2,'柱身外徑','300∮ mm','−0～+8 mm','300～308 mm',B],
+  [2,'鑄鋼壁厚','25 mm','−0～+5 mm','25～30 mm',B],
+  [2,'底板厚度','65 mm','−0～+5 mm','65～70 mm',B],
+  [3,'華司／六角螺帽','華司 78∮×6 mm；螺帽對邊 63、高 32 mm','未規定','—','AF-09'],
+  [3,'安裝位置及高程','設計座標、碼頭面高程','±2 cm','±20 mm',I]],
+ t50:[[0,'直柱基礎','640×640×200 cm，PC 10 cm','—','—','AF-10 A-A'],
+  [0,'鋼筋保護層','10 cm','—','≧10 cm','AF-10 說明 5'],
+  [1,'M56 錨碇螺栓直徑','56 mm','±2 mm','54～58 mm',B],
+  [1,'錨碇螺栓長度','1,150 mm','±10 mm','1,140～1,160 mm',B],
+  [1,'螺紋段長度','120 mm','+8 mm','120～128 mm',B+'、AF-10'],
+  [1,'錨碇板','225×225×45 mm，孔 61∮','未規定','—','AF-10'],
+  [2,'底座外徑','840∮ mm','−0～+8 mm','840～848 mm',B],
+  [2,'本體總高','613 mm','−0～+8 mm','613～621 mm',B],
+  [2,'柱頭外徑','560∮ mm','−0～+8 mm','560～568 mm',B],
+  [2,'柱身外徑','350∮ mm','−0～+8 mm','350～358 mm',B],
+  [2,'鑄鋼壁厚','27 mm','−0～+5 mm','27～32 mm',B],
+  [2,'螺栓孔','66∮，沉頭 125∮','未規定','—','AF-10'],
+  [3,'華司／六角螺帽','華司 105∮×9 mm；螺帽對邊 85、高 45 mm','未規定','—','AF-10'],
+  [3,'安裝位置及高程','設計座標、碼頭面高程','±2 cm','±20 mm',I]],
+ t70:[[0,'雙曲柱基座','250×150 cm','—','—','DG-05 F-F'],
+  [1,'M45 螺栓直徑','45 mm','±2 mm','43～47 mm',B],
+  [1,'螺栓長度','1,000 mm','±10 mm','990～1,010 mm',B],
+  [1,'螺紋段長度','圖未標示','+8 mm','依製作圖',B],
+  [1,'基座鋼板','PL 525×500×22 mm','未規定','—','DG-05'],
+  [2,'本體平面外型','1,500×500 mm','−0～+8 mm','1,500～1,508 × 500～508 mm',B],
+  [2,'本體總高','680 mm','−0～+8 mm','680～688 mm',B],
+  [2,'底板厚度','80 mm','−0～+5 mm','80～85 mm',B],
+  [2,'螺栓孔','50∮，沉頭 98∮','未規定','—','DG-05 C-C'],
+  [3,'螺栓排列','每列 8 支 ×2 列，間距 12.5／30 cm','未規定','—','DG-05'],
+  [3,'安裝位置及高程','設計座標、碼頭面 EL.+4.50 m','±2 cm','±20 mm',I]],
+ t150:[[0,'基座','碼頭面 EL.+5.00 m','—','—','CE-02 E-E'],
+  [1,'M60 螺栓直徑','60 mm','±2 mm','58～62 mm',B],
+  [1,'螺栓長度','1,000 mm','±10 mm','990～1,010 mm',B],
+  [1,'螺紋段長度','圖未標示','+8 mm','依製作圖',B],
+  [1,'基座鋼板','PL 36×750×950 mm','未規定','—','CE-02'],
+  [2,'本體平面外型','2,000×1,000 mm','−0～+8 mm','2,000～2,008 × 1,000～1,008 mm',B],
+  [2,'本體總高','1,000 mm','−0～+8 mm','1,000～1,008 mm',B],
+  [2,'柱頭跨距（A-A 斷面）','1,500 mm','−0～+8 mm','1,500～1,508 mm',B],
+  [2,'底板厚度','180 mm','−0～+5 mm','180～185 mm',B],
+  [2,'螺栓孔','66∮，沉頭 120∮ 深 55 mm','未規定','—','CE-02 C-C'],
+  [3,'螺栓排列','每列 8 支 ×2 列，間距 18／31 cm','未規定','—','CE-02'],
+  [3,'安裝位置及高程','設計座標、柱頂 EL.+5.30 m','±2 cm','±20 mm',I]]
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('cmp').innerHTML=TYPES.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td>${esc(t.body)}</td><td>${esc(t.bolt)}</td><td>${esc(t.conc)}</td><td>${esc(t.paint)}</td><td class="r num">${t.qty} 座</td><td>${esc(t.dwg)}</td></tr>`).join('');
+
+let cur=0,step=0,playing=false,p=1,timer=null;
+const tabs=document.getElementById('tabs'),stepsEl=document.getElementById('steps');
+tabs.innerHTML=TYPES.map((t,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${esc(t.name)}</button>`).join('');
+stepsEl.innerHTML=STEPS.map((s,i)=>`<button data-s="${i}">${i+1}. ${s}</button>`).join('');
+
+function renderPanel(){
+ const t=TYPES[cur];
+ document.getElementById('kick').textContent=`${t.name}｜步驟 ${step+1}／${STEPS.length}`;
+ document.getElementById('stitle').textContent=['混凝土基座與鋼筋','錨碇螺栓與錨碇板定位','本體吊放就位','華司與螺帽鎖固','封口與抹平','防銹塗裝','繫纜受力與進場數量'][step];
+ const items=[...(t.s[step]||[]),...(COMMON[step]||[])];
+ const tr=TOL[t.id].filter(r=>r[0]===step);
+ document.getElementById('spec').innerHTML=items.map(x=>`<li class="${x.c||''}"><b>${esc(x.b)}</b><small>${esc(x.s)}</small></li>`).join('')
+  +(tr.length?`<li><h3>尺寸與容許誤差</h3><table class="tol"><thead><tr><th>項目</th><th>設計值</th><th>驗收範圍</th></tr></thead><tbody>${tr.map(r=>`<tr><td>${esc(r[1])}</td><td>${esc(r[2])}<br><small>${esc(r[3])}</small></td><td class="rng">${esc(r[4])}</td></tr>`).join('')}</tbody></table></li>`:'');
+ document.getElementById('tolTitle').textContent=`尺寸與容許誤差：${t.name}`;
+ document.querySelector('#tolAll tbody').innerHTML=TOL[t.id].map(r=>`<tr><td>${r[0]+1}. ${STEPS[r[0]]}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td class="rng">${esc(r[4])}</td><td>${esc(r[5])}</td></tr>`).join('');
+ document.getElementById('badge').innerHTML=`<b class="num">${t.cap} t</b>${esc(t.where)}`;
+ [...stepsEl.children].forEach((b,i)=>{b.setAttribute('aria-current',i===step);b.classList.toggle('done',i<step)});
+ stepsEl.children[step].scrollIntoView({block:'nearest',inline:'nearest'});
+ [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+}
+function go(s){step=Math.max(0,Math.min(STEPS.length-1,s));p=0;renderPanel()}
+tabs.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=+b.dataset.i;build();go(0)};
+stepsEl.onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.s)};
+document.getElementById('prev').onclick=()=>go(step-1);
+document.getElementById('next').onclick=()=>go(step+1);
+const playBtn=document.getElementById('play');
+function setPlay(v){playing=v;playBtn.textContent=v?'❚❚ 暫停':'▶ 播放';clearInterval(timer);if(v){if(step===STEPS.length-1)go(0);timer=setInterval(()=>{if(step>=STEPS.length-1){setPlay(false)}else go(step+1)},3200)}}
+playBtn.onclick=()=>setPlay(!playing);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(step+1);if(e.key==='ArrowLeft')go(step-1)});
+renderPanel();
+
+if(!window.THREE){document.getElementById('loading').textContent='3D 函式庫無法載入，請重新整理。';}
+else{
+const fig=document.getElementById('fig');
+document.getElementById('loading').remove();
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));fig.prepend(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.05,60);
+const ctrl=new THREE.OrbitControls(cam,R.domElement);ctrl.enableDamping=true;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;ctrl.autoRotate=!reduce;ctrl.autoRotateSpeed=.6;
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8f90,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(3,5,4);scene.add(sun);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.3},o||{}));
+const sea=new THREE.Mesh(new THREE.PlaneGeometry(40,40),M(0x2d7d86,{transparent:true,opacity:.35,roughness:.3}));sea.rotation.x=-Math.PI/2;sea.position.set(0,-1.6,-21);scene.add(sea);
+let G=null,parts={},labels=[],dims=[];
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const lathe=(pts,m)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(a=>new THREE.Vector2(a[0],a[1])),48),m);
+function horn(g,x,dir,H,r,m){
+ const c=new THREE.CubicBezierCurve3(V(x,.06,0),V(x,H*.55,0),V(x,H*.85,0),V(x+dir*r*1.6,H,0));
+ g.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,r,24,false),m));
+ const cap=new THREE.Mesh(new THREE.SphereGeometry(r*1.25,24,16),m);cap.scale.set(1,.7,1);cap.position.copy(c.getPoint(1));g.add(cap);
+}
+function build(){
+ if(G){scene.remove(G)}
+ G=new THREE.Group();scene.add(G);parts={};dims=[];labels.forEach(l=>l.el.remove());labels=[];
+ const t=TYPES[cur],[bx,by,bz]=t.block;
+ // 0 base block + deck + rebar
+ const base=new THREE.Group();
+ const blk=new THREE.Mesh(new THREE.BoxGeometry(bx,by,bz),M(0xb3b0a8,{transparent:true,opacity:.3,roughness:.9,metalness:0,depthWrite:false}));blk.position.y=-by/2;base.add(blk);
+ const ed=new THREE.LineSegments(new THREE.EdgesGeometry(blk.geometry),new THREE.LineBasicMaterial({color:0x6f6c66}));ed.position.copy(blk.position);base.add(ed);
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(bx*2.2,.02,bz*2.2),M(0x8f8c85,{roughness:1,metalness:0,transparent:true,opacity:.55}));deck.position.y=-.011;base.add(deck);
+ const rm=M(0x9c4a2a,{metalness:.5}),n=Math.round(bx/.25);
+ [-.12,-by+.12].forEach(y=>{for(let i=0;i<=n;i++){const a=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,bz-.2,6),rm);a.rotation.x=Math.PI/2;a.position.set(-bx/2+.1+i*(bx-.2)/n,y,0);base.add(a)}
+  const m2=Math.round(bz/.25);for(let i=0;i<=m2;i++){const a=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,bx-.2,6),rm);a.rotation.z=Math.PI/2;a.position.set(0,y-.025,-bz/2+.1+i*(bz-.2)/m2);base.add(a)}});
+ G.add(base);parts[0]=base;
+ // bolt positions
+ const b=t.bolts,pos=[];
+ if(t.kind==='double'){for(let r of[-1,1])for(const sx of[-1,1])t.xs.forEach(x=>pos.push([sx*x,r*t.zr]))}
+ else for(let i=0;i<b.n;i++){const a=i/b.n*Math.PI*2+Math.PI/6;pos.push([Math.cos(a)*b.r,Math.sin(a)*b.r])}
+ const fl=t.kind==='double'?t.fl:t.kind==='curve'?.065:.07;
+ const bolts=new THREE.Group(),bm=M(0x8a8f94,{metalness:.8,roughness:.35}),rad=Math.max(b.d*.75,.025);
+ pos.forEach(([x,z])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,b.L,12),bm);c.position.set(x,fl+.06-b.L/2,z);bolts.add(c);
+  const pl=new THREE.Mesh(new THREE.BoxGeometry(.11,.02,.11),bm);pl.position.set(x,fl+.06-b.L+.04,z);bolts.add(pl)});
+ G.add(bolts);parts[1]=bolts;
+ // 2 body
+ const body=new THREE.Group(),steel=M(0x8d9399,{metalness:.55,roughness:.45});
+ if(t.kind==='straight'){body.add(lathe([[0,0],[.42,0],[.42,.07],[.3,.1],[.2,.175],[.175,.29],[.175,.43],[.22,.47],[.28,.5],[.28,.58],[.2,.613],[0,.613]],steel))}
+ else if(t.kind==='curve'){body.add(lathe([[0,0],[.39,0],[.39,.065],[.28,.09],[.17,.16],[.15,.2],[0,.2]],steel));horn(body,-.06,1,.6,.15,steel)}
+ else{const pl=new THREE.Mesh(new THREE.BoxGeometry(t.L,fl,t.W),steel);pl.position.y=fl/2;body.add(pl);
+  const web=new THREE.Mesh(new THREE.BoxGeometry(t.L*.55,t.H*.32,t.W*.35),steel);web.position.y=fl+t.H*.16;body.add(web);
+  horn(body,-t.L*.27,-1,t.H,t.hr,steel);horn(body,t.L*.27,1,t.H,t.hr,steel)}
+ G.add(body);parts[2]=body;parts.steel=steel;
+ // 3 nuts
+ const nuts=new THREE.Group(),nm=M(0x5d6266,{metalness:.8,roughness:.3});
+ pos.forEach(([x,z])=>{const h=new THREE.Mesh(new THREE.CylinderGeometry(rad*1.9,rad*1.9,.04,6),nm);h.position.set(x,fl+.03,z);nuts.add(h)});
+ G.add(nuts);parts[3]=nuts;
+ // 4 seal
+ const seal=new THREE.Group(),sm=M(0xc9c6bd,{metalness:0,roughness:1});
+ pos.forEach(([x,z])=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(rad*2.3,rad*2.3,.05,16),sm);c.position.set(x,fl+.06,z);seal.add(c)});
+ G.add(seal);parts[4]=seal;
+ // 6 rope
+ const topY=t.kind==='straight'?.36:t.kind==='curve'?.4:t.H*.55,hx=t.kind==='double'?t.L*.27:0;
+ const rc=new THREE.CatmullRomCurve3([V(hx,topY,.0),V(hx+.1,topY-.05,-.8),V(hx+.3,topY-.4,-3),V(hx+.5,-.8,-6)]);
+ const rope=new THREE.Group();rope.add(new THREE.Mesh(new THREE.TubeGeometry(rc,60,.035,10,false),M(0xd8c27e,{metalness:0,roughness:.9})));
+ const ar=new THREE.Mesh(new THREE.ConeGeometry(.09,.25,16),M(0xb4442b,{metalness:0}));ar.rotation.x=-Math.PI/2;ar.position.copy(rc.getPoint(.25)).add(V(0,.25,0));rope.add(ar);parts.arrow=ar;
+ G.add(rope);parts[6]=rope;
+ // labels
+ const bodyTop=t.kind==='straight'?.62:t.kind==='curve'?.72:t.H+.05;
+ const L=(st,txt,v)=>{const el=document.createElement('div');el.className='lbl';el.textContent=txt;fig.appendChild(el);labels.push({st,el,v})};
+ L(0,`基座 ${t.conc.split('（')[0]}`,V(bx/2,-by*.3,bz/2));
+ L(1,t.bolt.split('（')[0],V(pos[pos.length-1][0],fl-.3,pos[pos.length-1][1]));
+ L(2,`本體 SC450`,V(0,bodyTop,0));
+ L(3,'華司＋六角螺帽',V(pos[1][0],fl+.05,pos[1][1]));
+ L(4,cur===3?'螺栓孔 EPOXY 填補':'柱頂封口抹平',V(pos[2][0],fl+.08,pos[2][1]));
+ L(5,`防銹漆（圖說：${t.paint}）`,V(0,bodyTop*.6,0));
+ L(6,`繫纜力 ${t.cap} t`,ar.position.clone());
+ const dm=new THREE.LineBasicMaterial({color:0x0e5f68});
+ const D=(sts,a,b,txt,tick)=>{const g=new THREE.Group();const geo=new THREE.BufferGeometry().setFromPoints([a,b,a,a.clone().add(tick),b,b.clone().add(tick)]);
+  g.add(new THREE.LineSegments(geo,dm));G.add(g);dims.push({sts,g});
+  const el=document.createElement('div');el.className='lbl dim';el.textContent=txt;fig.appendChild(el);labels.push({st:sts,el,v:a.clone().add(b).multiplyScalar(.5),dim:1})};
+ const dd=t.dims,o=.12,hw=dd.w/2,hd=dd.d/2;
+ D([2,3],V(-hw,0,hd+o),V(hw,0,hd+o),`${Math.round(dd.w*1000)} mm（−0～+8）`,V(0,0,-.05));
+ D([2,3],V(hw+o,0,-hd),V(hw+o,0,hd),`${Math.round(dd.d*1000)} mm（−0～+8）`,V(-.05,0,0));
+ D([2,3],V(-hw-o,0,0),V(-hw-o,dd.h,0),`H ${Math.round(dd.h*1000)} mm（−0～+8）`,V(.05,0,0));
+ const bx0=pos[0][0],bz0=pos[0][1],top=fl+.06;
+ D([1],V(bx0+.12,top,bz0),V(bx0+.12,top-b.L,bz0),`L ${Math.round(b.L*1000)} ±10 mm`,V(-.04,0,0));
+ L(3,'位置／高程 ±2 cm',V(0,dd.h+.05,0));
+ const d=Math.max(bx,bz)*1.6+1.2;cam.position.set(d*.75,d*.55,d*.85);ctrl.target.set(0,-.1,0);ctrl.update();
+}
+const raw=new THREE.Color(0x8d9399),red=new THREE.Color(0xb4442b),fin=new THREE.Color(0x2a2f33);
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function apply(){
+ const e=ease(p),t=TYPES[cur];
+ for(let s=0;s<=6;s++){if(s===5)continue;const g=parts[s];if(!g)continue;g.visible=s<=step;}
+ const k=s=>s<step?1:s===step?e:0;
+ parts[0].scale.y=Math.max(.001,k(0));parts[0].position.y=0;
+ parts[1].position.y=(1-k(1))*-1.4;
+ parts[2].position.y=(1-k(2))*1.8;
+ parts[3].position.y=(1-k(3))*.5;parts[3].children.forEach(n=>n.rotation.y=(1-k(3))*8);
+ parts[4].scale.set(1,Math.max(.001,k(4)),1);
+ const c=k(5);parts.steel.color.copy(step<5?raw:c<.5?raw.clone().lerp(red,c*2):red.clone().lerp(fin,(c-.5)*2));
+ dims.forEach(d=>d.g.visible=d.sts.includes(step));
+ if(parts.arrow)parts.arrow.scale.setScalar(1+.25*Math.sin(performance.now()/250)*(step===6?1:0));
+}
+function size(){const w=fig.clientWidth,h=fig.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(fig);
+let last=performance.now();
+function loop(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ p=reduce?1:Math.min(1,p+dt/1.4);
+ apply();ctrl.update();R.render(scene,cam);
+ const W=fig.clientWidth,H=fig.clientHeight;
+ labels.forEach(l=>{const v=l.v.clone();G.localToWorld(v);v.project(cam);const on=(Array.isArray(l.st)?l.st.includes(step):l.st===step)&&p>.6&&v.z<1;
+  l.el.style.opacity=on?1:0;l.el.style.left=Math.max(70,Math.min(W-70,(v.x+1)/2*W))+'px';l.el.style.top=Math.max(40,(1-v.y)/2*H)+'px'});
+ requestAnimationFrame(loop);
+}
+build();size();requestAnimationFrame(loop);
+R.domElement.addEventListener('pointerdown',()=>{ctrl.autoRotate=false});
+}
+}
+</script>
+</body>
+</html>
