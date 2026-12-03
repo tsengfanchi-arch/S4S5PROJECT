@@ -504,7 +504,7 @@ plane(810, 27.6, M({map: tex(128, 128, (g, w, h) => noise(g, w, h, '#45464a', .1
 // 35T 曲柱 @7 m、500H 防舷材（每 21 m 一組 3 座 @4 m）、階梯 17 處 @42 m
 {
   const bol = [], st = [];
-  for(let x = -834; x <= -55; x += 7) bol.push(x);
+  for(let x = -836.5; x <= -55; x += 7) bol.push(x);
   for(let k = 0; k < 17; k++) st.push(-840 + 21 + k * 42);
   const o = new THREE.Object3D();
   const bm = new THREE.InstancedMesh(new THREE.CylinderGeometry(.22, .3, .55, 12), mSteel, bol.length);
@@ -512,18 +512,19 @@ plane(810, 27.6, M({map: tex(128, 128, (g, w, h) => noise(g, w, h, '#45464a', .1
   // 永久護岸防舷材（防舷材 3D 分解附件／審查第五版）：SX500H×2500L 196 座 @約 4 m（EL+0.725～+3.475，長邊垂直）、
   // 階梯旁 SX500H×1750L（19 座）、排水箱涵出口兩側 SX400H×2500L（4 座，位置示意）
   const f25 = [], f17 = [], f40 = [], culv = [-610, -310, -154.5];
-  for(let x = -834; x <= -56; x += 4){
-    if(st.some(c => x > c - 3.0 && x < c + 4.4)) continue;                 // 階梯段改設 1750L
-    if(culv.some(c => Math.abs(x - c) < 3.2)) continue;
-    f25.push(x);
-  }
-  const f17u = [...st.map(c => c + 2.4), -838, -52];                       // 17 處階梯旁＋兩端，共 19 座
+  // AF-04 標準單元：防舷材 @4.0 m，階梯旁曲柱下設 2500L（B），階梯段間距 6.0 m，中間 B+2.0 m 設 1750L
+  const f17u = [...st.map(c => c - 3.5 + 2), -838, -52];                    // 17 處階梯旁＋兩端，共 19 座
+  { const xs = []; const B0 = st[0] - 3.5, BL = st[st.length - 1] - 3.5;
+    for(let x = B0 - 4; x > -839.5; x -= 4) xs.push(x);
+    for(const c of st){ const B = c - 3.5; for(const d of [0, 6, 10, 14, 18, 22, 26, 30, 34, 38]) xs.push(B + d); }
+    for(let x = BL + 42; x < -51.5; x += 4) xs.push(x);
+    for(const x of xs){ if(culv.some(c => Math.abs(x - c) < 3.2)) continue; if(f17u.some(c => Math.abs(x - c) < 1.5)) continue; f25.push(x); } }
   for(const c of culv.slice(0, 2)) f40.push(c - 1.9, c + 1.9);
   const put = (geo, xs, y0) => { const im = new THREE.InstancedMesh(geo, mRub, xs.length); xs.forEach((x, i) => { o.position.set(x, y0, 800); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = true; scene.add(im); };
   const g25 = sxGeoD(500, 1000, 400, 2500, 2750, 45); g25.rotateY(Math.PI);
   const g17 = sxGeoD(500, 1000, 400, 1750, 2000, 45); g17.rotateY(Math.PI);
   const g40 = sxGeoD(400, 800, 320, 2500, 2700, 40); g40.rotateY(Math.PI);
-  put(g25, f25, EL(.725)); put(g17, f17u, EL(1.475)); put(g40, f40, EL(.775));
+  put(g25, f25, EL(.725)); put(g17, f17u, EL(.725)); put(g40, f40, EL(.775));
   bm.castShadow = true; scene.add(bm);
   // 階梯（依現場照片）：凹入冠牆前緣 1.00 m、沿護岸方向長 3.60 m，底部踏台 1.92 m＋踏階 0.24 m×7 階（EL+1.50～+4.00）
   const recess = M({color: 0x4a4844, roughness: 1});
@@ -1278,8 +1279,8 @@ document.getElementById('load').remove();
       // 500H 防舷材（V 型，1750L；階梯兩側 2500L）
       // SX500H×2500L @4.0 m（EL+0.725～+3.475，長邊垂直）；階梯旁 SX500H×1750L（附件：防舷材 3D 分解）
       const mF = mat(0x141414, {roughness: .9});
-      for(const [z, L, Lb] of [[-9.5, 2500, 2750], [-5.5, 2500, 2750], [-1.5, 2500, 2750], [6.9, 1750, 2000], [10.0, 2500, 2750]]){ if(z - .5 < z0 || z + .5 > z1) continue;
-        const ge = sxGeoD(500, 1000, 400, L, Lb, 45); ge.rotateY(Math.PI / 2); const f = new THREE.Mesh(ge, mF); f.position.set(0, L === 2500 ? .725 : 1.475, z); f.castShadow = true; top.add(f); }
+      for(const [z, L, Lb] of [[-8, 2500, 2750], [-4, 2500, 2750], [0, 2500, 2750], [2, 1750, 2000], [6, 2500, 2750], [10, 2500, 2750]]){ if(z - .5 < z0 || z + .5 > z1) continue;
+        const ge = sxGeoD(500, 1000, 400, L, Lb, 45); ge.rotateY(Math.PI / 2); const f = new THREE.Mesh(ge, mF); f.position.set(0, .725, z); f.castShadow = true; top.add(f); }
     }
     // 基礎、背填及開挖（依 AE-07 立面高程；斷面寬度依契約數量推估）
     if(state.sea){
