@@ -610,7 +610,7 @@ const roller=MK.roller();S.add(roller);
 const grader=MK.grader();S.add(grader);
 const spread=(m,f)=>{m.visible=f>.003;m.scale.x=Math.max(.001,f);m.position.x=X0+(XB-X0)*f/2};
 const pave2=box(XB-X0,.06,ZF-3-ZS,M(0xd2d0c9),(X0+XB)/2,4.32,(ZF-3+ZS)/2);
-const drains=[box(XB-X0,.1,.6,mDark,(X0+XB)/2,4.36,-8),box(XB-X0,.1,.7,mDark,(X0+XB)/2,4.36,ZS+.6)];
+const drains=[];{/* EE-04 5U 型排水溝：混凝土頂版＋50×50 cm 鑄鋼蓋 @5.0 m；EE-07 6U 型排水暗溝：場鑄溝蓋＋進水格柵 @2.0 m（灰色有蓋） */const ct=f=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');f(g);return new T.CanvasTexture(c)};const tG5=ct(g=>{g.fillStyle='#3d4044';g.fillRect(0,0,128,128);g.fillStyle='#16181a';for(let k=0;k<8;k++)for(let m=0;m<8;m++)g.fillRect(6+k*15.5,6+m*15.5,9,9)}),tG6=ct(g=>{g.fillStyle='#16181a';g.fillRect(0,0,128,128);g.fillStyle='#4a4d51';for(let y=0;y<128;y+=10)g.fillRect(0,y,128,4);g.fillRect(0,0,6,128);g.fillRect(122,0,6,128)});const mTop=M(0xa9a7a2,{roughness:.9}),mG5=M(0xffffff,{map:tG5,metalness:.4,roughness:.6}),mG6=M(0xffffff,{map:tG6,metalness:.4,roughness:.6});for(const[z,W,gx,gz,step,mG]of[[-8,.9,.5,.5,5.0,mG5],[ZS+.6,1.0,.8,.7,2.0,mG6]]){drains.push(box(XB-X0,.04,W,mTop,(X0+XB)/2,4.32,z));for(let x=X0+step/2;x<XB-gx/2;x+=step)drains.push(box(gx,.012,gz,mG,x,4.345,z))}}
 const wheel=box(XB-X0,.3,.35,M(0xe8c440),(X0+XB)/2,4.65,ZF-.4);
 const bollards=[],fenders=[];
 for(let i=0;i<N;i++){for(const dx of [-5,5]){const b=new T.Group();b.position.set(xi(i)+dx,4.5,ZF-1.6);S.add(b);box(1.2,.2,1.2,mDark,0,.1,0,b);const c=new T.Mesh(new T.CylinderGeometry(.25,.32,.8,12),mDark);c.position.set(-.3,.6,0);b.add(c);const c2=c.clone();c2.position.x=.3;b.add(c2);bollards.push(b)}

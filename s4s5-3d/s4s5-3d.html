@@ -1186,7 +1186,7 @@ document.getElementById('load').remove();
       B(grp, .6, 3.70 - 1.55, zl, mCast, .3, (3.70 + 1.55) / 2, zc);
       B(grp, .9, 3.70 - 3.0, zl, mCast, 4.95, 3.35, zc);
       // 法線後 5.40～18.50 m：回填砂 EL+3.00～+4.00、50 cm 碎石級配基層、25 cm 碎石級配底層、25 cm RC 面層（頂 EL+5.00）
-      const X0 = 5.4, X1 = 18.5, XW2 = X1 - X0, XC = (X0 + X1) / 2;
+      const X0 = 5.4, X1 = state.sea ? 62 : 18.5, XW2 = X1 - X0, XC = (X0 + X1) / 2;
       const LG = state.ex ? 1.6 : 0;                     // 分開展示時各層間距
       B(grp, XW2, 1.0, zl, mBf, XC, 3.5, zc);
       B(grp, XW2, .5, zl, mBase, XC, 4.25 + LG, zc);
@@ -1231,7 +1231,10 @@ document.getElementById('load').remove();
       for(const [[ax, ay], [bx, by]] of [[[29.5, -18.45], [34.15, -16.68]], [[18, -14.45], [22.5, -14.45]], [[22.5, -14.45], [29.5, -18.45]]]){
         const L = Math.hypot(bx - ax, by - ay), f = new THREE.Mesh(new THREE.BoxGeometry(L, .06, zl), mat(0x2a2c2e)); f.position.set((ax + bx) / 2, (ay + by) / 2, zc); f.rotation.z = Math.atan2(by - ay, bx - ax); grp.add(f); }
       // 回填砂（地質改良）至 EL+2.50
-      poly([[18, -13.5], [34.15, -16.73], [39, -13.5], [51, -9.5], [62, -9.5], [62, 2.5], [18, 2.5]], mat(0xd9c48c, {roughness: 1}), .45);
+      poly([[18, -13.5], [34.15, -16.73], [39, -13.5], [51, -9.5], [62, -9.5], [62, 4.0], [18.5, 4.0], [18.5, 3.0], [18, 3.0]], mat(0xd9c48c, {roughness: 1}), .55);
+      { const lo = [[18, -13.5], [34.15, -16.73], [39, -13.5], [51, -9.5], [62, -9.5]], bot = x => { for(let i = 0; i < lo.length - 1; i++){ const [a, p] = lo[i], [b, q] = lo[i + 1]; if(x >= a && x <= b) return p + (q - p) * (x - a) / (b - a); } return lo[lo.length - 1][1]; };  // 80cmψ 擠壓砂樁 @2.7 m×2.7 m
+        const mS = mat(0x8a6d3b, {roughness: 1}), gS = new THREE.CylinderGeometry(.4, .4, 1, 16);
+        for(let x = 19.75; x <= 61.5; x += 2.7) for(let z = z0 + 1.35; z < z1 - .4; z += 2.7){ const t = 3.9, b = Math.max(-11, bot(x) + .2); if(t - b < .5) continue; const m = new THREE.Mesh(gS, mS); m.scale.y = t - b; m.position.set(x, (t + b) / 2, z); grp.add(m); } }
       const w = new THREE.Mesh(new THREE.BoxGeometry(32, 2.48 + 18.5, zl), mW); w.position.set(-16, (2.48 - 18.5) / 2, zc); grp.add(w);
     }
     labels = [['280 kgf/cm² 場鑄混凝土（5.40 m）', 2.7, 5.4 + (state.ex ? 10 : 0), zF], ['25 cm RC 面層（頂 EL+5.00）', 18.5, 5.0 + (state.ex ? 1.6 : 0) * 3 + (state.ex ? 10 : 0), zF], ['25 cm 碎石級配底層', 18.5, 4.75 + (state.ex ? 1.6 : 0) * 2 + (state.ex ? 10 : 0), zF], ['50 cm 碎石級配基層', 18.5, 4.5 + (state.ex ? 1.6 : 0) + (state.ex ? 10 : 0), zF], ['回填砂 EL+3.00～+4.00', 18.5, 4.0 + (state.ex ? 10 : 0), zF], ['SA01 沉箱 24.9×18.0×20.0 m', 9, 2.6, -12.45], ['EL+2.50 沉箱頂', 15, 2.6, zF], ['消波室', 2.55, -1.5, zF], ['消波孔', -.2, 0, zF - 2], ...(state.fill ? [['回填砂', 11, -7, zF]] : [['空艙（未回填）', 11, -7, zF]]), ...(state.fill ? [['水中混凝土封頂', 2.55, -5.6, zF]] : []), ['EL−17.50 沉箱底', 9, -17.6, zF],
@@ -1243,7 +1246,7 @@ document.getElementById('load').remove();
   }
 
   /* ---- 永久護岸（方塊式）：依 AE-07 永久護岸立面圖、AF-01 方塊排列平面圖、契約及第一次變更數量計算 ---- */
-  const RVL = 10.5;                                                         // 冠牆一單元 21.0 m（冠牆伸縮縫 B）
+  const RVL = 21;                                                         // 一個標準單元 42.0 m（階梯 1 處、水電供應站 1 處；AF-04、AE-04）
   const BLK = [['A', -6.5, 1.5, 7.5, 0x9aa3ad], ['B', -5.0, 1.5, 7.0, 0xa9b1b9], ['C', -3.5, 1.5, 6.0, 0xb7bdc3], ['D', -2.0, 1.5, 5.0, 0xc4c9cd], ['E', -0.5, 2.0, 3.2, 0xd2d5d7]];
   const BF = .2;                                                            // 方塊前緣退法線 0.20 m（AF-01）
   const rowsRV = [['構造型式', '五層預鑄混凝土方塊重力式護岸＋場鑄冠牆'], ['頂高／水深', '冠牆頂 EL+4.00 m；計畫水深 EL−6.00 m；M.H.W.L.+2.48、M.L.W.L.+0.55 m'],
@@ -1272,14 +1275,32 @@ document.getElementById('load').remove();
       // 前緣護角、輪擋（黃黑斜紋，0.30～0.40×0.30）
       B(top, .12, .12, zl, mat(0x4b4f54, {metalness: .6}), .06, 3.94, zc);
       const stripe = tex(256, 32, (g, w, h) => { g.fillStyle = '#f2c21a'; g.fillRect(0, 0, w, h); g.fillStyle = '#151515'; for(let x = -32; x < w + 32; x += 32){ g.beginPath(); g.moveTo(x, h); g.lineTo(x + 16, h); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); } });
-      for(const [a, b] of [[-RVL + .3, -7.9], [-6.1, -.9], [.9, 1.6], [5.4, 6.1], [7.9, RVL - .3]]){ const qa = Math.max(a, z0), qb = Math.min(b, z1); if(qb - qa > .1){ const mm = mat(0xffffff, {map: stripe.clone()}); mm.map.wrapS = THREE.RepeatWrapping; mm.map.repeat.set((qb - qa) / 2, 1); mm.map.needsUpdate = true; B(top, .35, .3, qb - qa, mm, .45, 4.15, (qa + qb) / 2); } }
+      const BOLZ = [-21, -14, -7, 0, 7, 14, 21], WS = []; { const cuts = [...BOLZ.map(z => [z - .9, z + .9]), [1.6, 5.4]].sort((p, q) => p[0] - q[0]); let a = -RVL + .3; for(const [c, d] of cuts){ if(c > a) WS.push([a, Math.min(c, RVL - .3)]); a = Math.max(a, d); } if(a < RVL - .3) WS.push([a, RVL - .3]); }
+      for(const [a, b] of WS){ const qa = Math.max(a, z0), qb = Math.min(b, z1); if(qb - qa > .1){ const mm = mat(0xffffff, {map: stripe.clone()}); mm.map.wrapS = THREE.RepeatWrapping; mm.map.repeat.set((qb - qa) / 2, 1); mm.map.needsUpdate = true; B(top, .35, .3, qb - qa, mm, .45, 4.15, (qa + qb) / 2); } }
       // 35T 曲柱 @7.0 m（基座 1.4×1.2）
-      for(const z of [-7, 0, 7].filter(z => z >= z0 && z <= z1)){ B(top, 1.2, .3, 1.4, mCw, .8, 4.15, z); const b = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .55, 16), mat(0x1c1c1d, {metalness: .5})); b.position.set(.8, 4.57, z); top.add(b);
+      for(const z of BOLZ.filter(z => z >= z0 + .7 && z <= z1 - .7)){ B(top, 1.2, .3, 1.4, mCw, .8, 4.15, z); const b = new THREE.Mesh(new THREE.CylinderGeometry(.2, .26, .55, 16), mat(0x1c1c1d, {metalness: .5})); b.position.set(.8, 4.57, z); top.add(b);
         const hd = new THREE.Mesh(new THREE.SphereGeometry(.27, 16, 8, 0, 6.3, 0, 1.6), b.material); hd.scale.y = .5; hd.position.set(.8, 4.84, z); hd.rotation.z = -.35; top.add(hd); }
+      // 水電供應站（AF-04／AF-13：@84 m，位於標準單元中點後、冠牆頂後方；190×200 cm 混凝土櫃體、鍍鋅方管框架、膠合玻璃屋頂、4"不銹鋼銜掛管、兩側救生圈）
+      { const zS = 17.45; if(zS - 1.2 > z0 && zS + 1.2 < z1){ const g = new THREE.Group(); g.position.set(0, 0, zS); top.add(g);
+        const mC2 = mat(0xd8d5ce), mG = mat(0x9aa3a8, {metalness: .6, roughness: .4}), mSS = mat(0xe3e6e8, {metalness: .8, roughness: .25});
+        const X0 = .95, XD = 2.0, ZW = 1.9, Y0 = 4.0, HC = 1.3;
+        B(g, XD, .2, ZW, mC2, X0 + XD / 2, Y0 + .1, 0);                                   // 底版
+        B(g, XD, HC, .2, mC2, X0 + XD / 2, Y0 + HC / 2, -ZW / 2 + .1); B(g, XD, HC, .2, mC2, X0 + XD / 2, Y0 + HC / 2, ZW / 2 - .1);   // 側牆
+        B(g, .2, HC, ZW, mC2, X0 + .1, Y0 + HC / 2, 0);                                   // 海側牆
+        const PH = 2.6; for(const [x, z] of [[X0 + .05, -ZW / 2 + .05], [X0 + .05, ZW / 2 - .05], [X0 + XD - .05, -ZW / 2 + .05], [X0 + XD - .05, ZW / 2 - .05]]) B(g, .1, PH - HC, .1, mG, x, Y0 + HC + (PH - HC) / 2, z);
+        B(g, XD + .1, .1, ZW + .1, mG, X0 + XD / 2, Y0 + PH, 0);
+        const gl = new THREE.Mesh(new THREE.BoxGeometry(XD + .2, .03, ZW + .2), new THREE.MeshStandardMaterial({color: 0x9fd4e8, transparent: true, opacity: .55, roughness: .1})); gl.position.set(X0 + XD / 2, Y0 + PH + .07, 0); g.add(gl);
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(.03, HC - .25, ZW - .5), new THREE.MeshStandardMaterial({color: 0x8c949a, transparent: true, opacity: .7, metalness: .5})); mesh.position.set(X0 + XD - .03, Y0 + .2 + (HC - .25) / 2, 0); g.add(mesh);   // 鍍鋅點銲鋼絲網門
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(.057, .057, 2.2, 14), mSS); p.position.set(X0 + .45, Y0 + 1.1 + .2, 0); g.add(p);   // 4"ψ 不銹鋼銜掛管
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .7, 10), mSS); arm.rotation.z = Math.PI / 2; arm.position.set(X0 + .15, Y0 + 2.3, 0); g.add(arm);
+        const mR = mat(0xf26a1b), mW = mat(0xf4f4f4);
+        for(const sgn of [-1, 1]){ const r = new THREE.Mesh(new THREE.TorusGeometry(.33, .07, 10, 28), mR); r.position.set(X0 + .9, Y0 + 1.0, sgn * (ZW / 2 + .09)); g.add(r);
+          for(let k = 0; k < 4; k++){ const w = new THREE.Mesh(new THREE.TorusGeometry(.33, .072, 10, 4, .25), mW); w.rotation.z = k * Math.PI / 2 + .3; w.position.copy(r.position); g.add(w); } }
+      } }
       // 500H 防舷材（V 型，1750L；階梯兩側 2500L）
       // SX500H×2500L @4.0 m（EL+0.725～+3.475，長邊垂直）；階梯旁 SX500H×1750L（附件：防舷材 3D 分解）
       const mF = mat(0x141414, {roughness: .9});
-      for(const [z, L, Lb] of [[-8, 2500, 2750], [-4, 2500, 2750], [0, 2500, 2750], [2, 1750, 2000], [6, 2500, 2750], [10, 2500, 2750]]){ if(z - .5 < z0 || z + .5 > z1) continue;
+      for(const [z, L, Lb] of [[-20, 2500, 2750], [-16, 2500, 2750], [-12, 2500, 2750], [-8, 2500, 2750], [-4, 2500, 2750], [0, 2500, 2750], [2, 1750, 2000], [6, 2500, 2750], [10, 2500, 2750], [14, 2500, 2750], [18, 2500, 2750]]){ if(z - .5 < z0 || z + .5 > z1) continue;
         const ge = sxGeoD(500, 1000, 400, L, Lb, 45); ge.rotateY(Math.PI / 2); const f = new THREE.Mesh(ge, mF); f.position.set(0, .725, z); f.castShadow = true; top.add(f); }
     }
     // 基礎、背填及開挖（依 AE-07 立面高程；斷面寬度依契約數量推估）
@@ -1295,16 +1316,19 @@ document.getElementById('load').remove();
     }
     if(state.fill){
       poly([[1.68 + 0.05, 3.0], [2.4, 1.5], [7.2, 1.5], [16.4, -7.57], [27.1, -4.0], [40, -4.0], [40, 3.0]], mat(0xd9c48c, {roughness: 1}), .5);
+      { const lo = [[2.4, 1.5], [7.2, 1.5], [16.4, -7.57], [27.1, -4.0], [40, -4.0]], bot = x => { for(let i = 0; i < lo.length - 1; i++){ const [a, p] = lo[i], [b, q] = lo[i + 1]; if(x >= a && x <= b) return p + (q - p) * (x - a) / (b - a); } return lo[lo.length - 1][1]; };  // 80cmψ 擠壓砂樁 @2.7 m×2.7 m
+        const mS = mat(0x8a6d3b, {roughness: 1}), gS = new THREE.CylinderGeometry(.4, .4, 1, 16);
+        for(let x = 8.55; x <= 22.1; x += 2.7) for(let z = z0 + 1.35; z < z1 - .4; z += 2.7){ const t = 2.9, b = Math.max(-6.5, bot(x) + .2); if(t - b < .5) continue; const m = new THREE.Mesh(gS, mS); m.scale.y = t - b; m.position.set(x, (t + b) / 2, z); grp.add(m); } }
       poly([[1.68, 3.0], [40, 3.0], [40, 3.6], [1.39, 3.6]], mat(0x6f6b66, {roughness: 1}));
       poly([[1.39, 3.6], [40, 3.6], [40, 3.85], [1.27, 3.85]], mat(0x8e8a84, {roughness: 1}));
       poly([[1.27, 3.85], [40, 3.85], [40, 4.0], [1.2, 4.0]], mat(0x2f3134, {roughness: .9}));
     }
     const eT = state.ex ? 5 * LG + 1.5 : 0;
     labels = [...BLK.map(([t, y0, h, w], i) => [`${t} 型方塊 寬 ${w.toFixed(2)} m（EL${(y0 + h) >= 0 ? '+' : '−'}${Math.abs(y0 + h).toFixed(2)}～${y0 >= 0 ? '+' : '−'}${Math.abs(y0).toFixed(2)}）`, BF + w / 2, y0 + h / 2 + i * LG, zF]),
-      ['冠牆 280 kgf/cm²（EL+1.50～+4.00）', 1.0, 4.2 + eT, zF], ['35T 曲柱 @7.0 m', .8, 5.3 + eT, -7], ['SX500H×2500L 防舷材 @4.0 m', -.5, 3.6 + eT, -9.5], ['階梯 @42 m（凹入冠牆、順護岸方向）', .5, 4.4 + eT, 3.5],
+      ['冠牆 280 kgf/cm²（EL+1.50～+4.00）', 1.0, 4.2 + eT, zF], ['35T 曲柱 @7.0 m', .8, 5.3 + eT, -7], ['SX500H×2500L 防舷材 @4.0 m', -.5, 3.6 + eT, -9.5], ['階梯 @42 m（凹入冠牆、順護岸方向）', .5, 4.4 + eT, 3.5], ['水電供應站 @84 m（AF-13）', 1.9, 7.0 + eT, 17.45], ['80 cmψ 擠壓砂樁 @2.7 m（AI-07）', 14, 1.0, -RVL + 1.35],
       ['M.H.W.L.+2.48', -15, 2.6, zF], ['計畫水深 EL−6.00', -15, -5.9, zF], ['5～100 kg 卵塊石基礎', 4, -7.5, zF], ['5～30 kg 整平', -.6, -6.9, zF], ['背填 5～100 kg 卵塊石', 9.5, -4.3, zF], ['10～20 cmψ 卵石', 10.6, -1.2, zF], ['2～5 cmψ 濾料＋濾布', 13.8, -2.6, zF], ['開挖線（現有硬層）', 22, -6.3, zF], ['EL−7.70', -4.5, -7.6, zF],
       ['回填砂', 26, 0, zF], ['AC 15＋底層 25＋基層 60 cm', 20, 4.1, zF]];
-    if(!state.top) labels = labels.filter(l => !/冠牆|曲柱|防舷材|階梯/.test(l[0]));
+    if(!state.top) labels = labels.filter(l => !/冠牆|曲柱|防舷材|階梯|水電/.test(l[0]));
     if(!state.sea) labels = labels.filter(l => !/W\.L|水深|卵塊石|整平|卵石|濾料|開挖|EL−7/.test(l[0]));
     if(!state.fill) labels = labels.filter(l => !/回填砂|AC/.test(l[0]));
     lbBox.innerHTML = labels.map(([t]) => `<div class="lb">${t}</div>`).join('');
@@ -1330,7 +1354,7 @@ document.getElementById('load').remove();
     // 艙角隅補強（117／110 斜角，示意）
     for(const [xa, xb] of CX) for(const [za, zb] of CZ){ for(const [x, z] of [[xa, za], [xb, za], [xa, zb], [xb, zb]]){ if(z < z0 - .01 || z > z1 + .01) continue; const f = new THREE.Mesh(new THREE.BoxGeometry(.4, WT - WB, .4), mCin); f.position.set(x, (WT + WB) / 2, z); f.rotation.y = Math.PI / 4; f.scale.set(.75, 1, .75); grp.add(f); } }
     // 25/30 cmψ 進水孔（前牆，底版上 3.00 m）
-    for(const z of [-9.58, 9.58].filter(z => z >= z0 && z <= z1)){ const h = new THREE.Mesh(new THREE.CircleGeometry(.15, 16), mat(0x222426)); h.rotation.y = -Math.PI / 2; h.position.set(.44, -6.5, z); grp.add(h); }
+    // （出圖版不繪進水孔）
     if(state.cut) B(grp, 15.12, .02, .02, mCin, 8.01, 2.5, 0);
     if(state.fill) for(const [xa, xb] of CX) for(const [za, zb] of CZ){ const w = xb - xa, x = (xa + xb) / 2;
       Bz(grp, w, 1.2 - WB, za, zb, mSand, x, (1.2 + WB) / 2); Bz(grp, w, .3, za, zb, mRk, x, 1.35); Bz(grp, w, .5, za, zb, mCap, x, 1.75); Bz(grp, w, .5, za, zb, mat(0xb8b4ab), x, 2.25); }
@@ -1344,7 +1368,13 @@ document.getElementById('load').remove();
       B(top, 2.5, 1.0, zl, mCast, 4.25, 3.0, zc);                                           // 場鑄 3.00～5.50 m，EL+2.50～+3.50
       B(top, 10.07, .9, zl, mBf, 10.535, 2.95, zc);                                         // 沉箱頂回填 EL+2.50～+3.40
       B(top, 27, .5, zl, mBase, 16.5, 3.75 + LG, zc); B(top, 27, .25, zl, mSub, 16.5, 4.125 + LG * 2, zc); B(top, 27, .25, zl, mRC, 16.5, 4.375 + LG * 3, zc);
-      for(const x of [15.75, 29.6]) B(top, .9, .6, zl, mat(0x55585b), x, 4.2 + LG * 3, zc);   // 5U、6U 型排水溝
+      { const Y = 4.5 + LG * 3, mTop = mat(0xa9a7a2, {roughness: .9});   // EE-04 5U 型排水溝（混凝土頂版＋50×50 鑄鋼蓋 @5.0 m）、EE-07 6U 型排水暗溝（場鑄溝蓋＋進水格柵 @2.0 m）
+        const gt = tex(128, 128, (g, w, h) => { g.fillStyle = '#3d4044'; g.fillRect(0, 0, w, h); g.fillStyle = '#16181a'; for(let k = 0; k < 8; k++) for(let m = 0; m < 8; m++) g.fillRect(6 + k * 15.5, 6 + m * 15.5, 9, 9); });
+        const bars = tex(128, 128, (g, w, h) => { g.fillStyle = '#16181a'; g.fillRect(0, 0, w, h); g.fillStyle = '#4a4d51'; for(let x = 0; x < w; x += 10) g.fillRect(x, 0, 4, h); g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6); });
+        const mG5 = mat(0xffffff, {map: gt, metalness: .4, roughness: .6}), mG6 = mat(0xffffff, {map: bars, metalness: .4, roughness: .6});
+        for(const [x, W, gw, gl, step, mG] of [[15.75, .9, .5, .5, 5.0, mG5], [29.5, 1.0, .7, .8, 2.0, mG6]]){
+          B(top, W, .6, zl, mTop, x, Y - .29, zc);                                     // 溝身＋混凝土頂（與鋪面齊平）
+          for(let z = z0 + step / 2; z < z1 - gl / 2; z += step) B(top, gw, .012, gl, mG, x, Y + .02, z); } }
       { const s = tex(256, 32, (g, w, h) => { g.fillStyle = '#f2c21a'; g.fillRect(0, 0, w, h); g.fillStyle = '#151515'; for(let x = -32; x < w + 32; x += 32){ g.beginPath(); g.moveTo(x, h); g.lineTo(x + 16, h); g.lineTo(x + 32, 0); g.lineTo(x + 16, 0); g.fill(); } });
         const mm = mat(0xffffff, {map: s}); mm.map.wrapS = THREE.RepeatWrapping; mm.map.repeat.set(zl / 2, 1); B(top, .3, .25, zl, mm, .25, 4.625, zc); }
       for(const z of [-6.25, 6.25].filter(z => z >= z0 && z <= z1)){ const b = new THREE.Mesh(new THREE.CylinderGeometry(.32, .4, .6, 20), mat(0x1c1c1d, {metalness: .5})); b.position.set(1.0, 4.8, z); top.add(b);
@@ -1361,12 +1391,15 @@ document.getElementById('load').remove();
       poly([[15.57, -8.5], [18.57, -8.5], [22.8, -11.0], [25.0, -11.0], [19.6, -7.5], [15.57, -7.5]], mat(0x8a929b, {roughness: 1}));     // F1
       poly([[15.57, -7.5], [19.6, -7.5], [25.0, -11.0], [26.2, -10.2], [18.57, -6.9], [15.57, -6.5]], mat(0xb9a57a, {roughness: 1}));     // 粗砂（頂 1:5）
       for(const [[ax, ay], [bx, by]] of [[[18.6, -6.85], [26.2, -10.15]], [[15.6, -8.4], [18.0, -8.4]]]){ const L = Math.hypot(bx - ax, by - ay), f = new THREE.Mesh(new THREE.BoxGeometry(L, .06, zl), mat(0x2a2c2e)); f.position.set((ax + bx) / 2, (ay + by) / 2, zc); f.rotation.z = Math.atan2(by - ay, bx - ax); grp.add(f); }
-      poly([[15.57, -6.5], [18.57, -6.9], [26.2, -10.2], [30, -4.7], [30, 2.5], [15.57, 2.5]], mat(0xd9c48c, {roughness: 1}), .45);      // 回填料（地質改良）
+      poly([[15.57, -6.5], [18.57, -6.9], [26.2, -10.2], [30, -4.7], [30, 3.5], [15.57, 3.5]], mat(0xd9c48c, {roughness: 1}), .55);
+      { const lo = [[15.57, -6.5], [18.57, -6.9], [26.2, -10.2], [30, -4.7]], bot = x => { for(let i = 0; i < lo.length - 1; i++){ const [a, p] = lo[i], [b, q] = lo[i + 1]; if(x >= a && x <= b) return p + (q - p) * (x - a) / (b - a); } return lo[lo.length - 1][1]; };  // 80cmψ 擠壓砂樁 @2.7 m×2.7 m
+        const mS = mat(0x8a6d3b, {roughness: 1}), gS = new THREE.CylinderGeometry(.4, .4, 1, 16);
+        for(let x = 17.12; x <= 29.5; x += 2.7) for(let z = z0 + 1.35; z < z1 - .4; z += 2.7){ const t = 3.4, b = Math.max(-11, bot(x) + .2); if(t - b < .5) continue; const m = new THREE.Mesh(gS, mS); m.scale.y = t - b; m.position.set(x, (t + b) / 2, z); grp.add(m); } }      // 回填料（地質改良）
       B(grp, .25, 17, zl, mat(0x3c4046, {metalness: .5}), 30.1, -5.5, zc);                                  // 臨時擋土板樁
       const w = new THREE.Mesh(new THREE.BoxGeometry(30, 2.48 + 11, zl), mW); w.position.set(-15, (2.48 - 11) / 2, zc); grp.add(w);
     }
     labels = [['280 kgf/cm² 場鑄混凝土（EL+4.50）', 1.5, 4.6 + EX, zF], ['25 cm RC 鋪面', 22, 4.5 + LG * 3 + EX, zF], ['25 cm 碎石級配底層', 22, 4.25 + LG * 2 + EX, zF], ['50 cm 碎石級配基層', 22, 4.0 + LG + EX, zF], ['5U 型排水溝', 15.75, 4.6 + LG * 3 + EX, zF], ['6U 型排水溝', 29.6, 4.6 + LG * 3 + EX, zF], ['70T 雙曲柱', 1.0, 5.7 + EX, -6.25], ['600H×3500L 防舷材', -.7, 4.2 + EX, -9.45], ['非分離混凝土 EL±0.00', -.2, .2 + EX, zF],
-      ['SC03 沉箱 15.12×25.0×12.0 m', 8, 2.6, -12.5], ['EL+2.50 沉箱頂', 13, 2.6, zF], ['進水孔 25/30 cmψ', .3, -6.2, -9.58], ...(state.fill ? [['回填砂', 8, -4, zF], ['封頂／堤面混凝土', 8, 2.0, zF]] : [['空艙（未回填）', 8, -4, zF]]), ['EL−9.50 沉箱底', 8, -9.6, zF],
+      ['SC03 沉箱 15.12×25.0×12.0 m', 8, 2.6, -12.5], ['EL+2.50 沉箱頂', 13, 2.6, zF], ...(state.fill ? [['回填砂', 8, -4, zF], ['封頂／堤面混凝土', 8, 2.0, zF]] : [['空艙（未回填）', 8, -4, zF]]), ['EL−9.50 沉箱底', 8, -9.6, zF],
       ['M.H.W.L.+2.48', -15, 2.6, zF], ['計畫水深 EL−9.00', -15, -8.9, zF], ['10～100 kg 卵塊石', 8, -10.6, zF], ['5～100 kg 卵塊石', -3.2, -9.9, zF], ['F2 濾料', 19, -9.6, zF], ['F1 濾料', 20.5, -8.4, zF], ['粗砂 EL−6.50', 18.5, -7.0, zF], ['濾布', 24, -8.8, zF], ['回填料（地質改良）', 24, -1, zF], ['開挖坡 1:1.5', 27, -7.5, zF], ['臨時擋土板樁', 30.1, 3.2, zF], ['EL−11.00', -4.5, -10.9, zF]];
     if(!state.top) labels = labels.filter(l => !/場鑄|RC|級配|排水溝|雙曲柱|防舷材|非分離/.test(l[0]));
     else if(!state.ex){ labels = labels.filter(l => !/^(25 cm|50 cm)/.test(l[0])); labels.push(['鋪面：RC 25＋底層 25＋基層 50 cm', 22, 4.6, zF]); }
@@ -1387,7 +1420,7 @@ document.getElementById('load').remove();
       const w = cv.clientWidth, h = cv.clientHeight, els = lbBox.children;
       labels.forEach(([, x, y, z], i) => { v.set(x, y, z).project(C); const e = els[i]; if(!e) return; const ok = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; e.style.display = ok ? '' : 'none'; if(ok) e.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h - 12}px) translate(-50%,-100%)`; e.style.left = e.style.top = '0'; }); });
   }
-  function fit(){ if(mode === 'N1'){ CT.target.set(8, -1, 0); C.position.set(-42, 22, -60); } else if(mode === 'RV'){ CT.target.set(5, -1.5, 0); C.position.set(-24, 14, -30); } else { CT.target.set(9, 0, 0); C.position.set(-46, 32, -62); } CT.update(); }
+  function fit(){ if(mode === 'N1'){ CT.target.set(8, -1, 0); C.position.set(-42, 22, -60); } else if(mode === 'RV'){ CT.target.set(6, -1.5, 0); C.position.set(-44, 25, -50); } else { CT.target.set(9, 0, 0); C.position.set(-46, 32, -62); } CT.update(); }
   const BTN = {CS: {csCut: '剖切顯示艙格', csSea: '海水及拋石基礎', csTop: '上部結構', csEx: '上部／沉箱分開', csFill: '艙內回填'}, N1: {csCut: '剖切顯示艙格', csSea: '海水及拋石基礎', csTop: '上部結構', csEx: '上部／沉箱分開', csFill: '艙內回填'}, RV: {csCut: '半段剖切', csSea: '基礎及背填', csTop: '冠牆及附屬', csEx: '方塊分層展開', csFill: '回填砂及鋪面'}};
   const KEY = {csCut: 'cut', csSea: 'sea', csTop: 'top', csEx: 'ex', csFill: 'fill'};
   function open(k){
@@ -1395,7 +1428,7 @@ document.getElementById('load').remove();
     for(const [id, t] of Object.entries(BTN[mode])){ const b = document.getElementById(id); b.textContent = t; b.setAttribute('aria-pressed', state[KEY[id]]); }
     if(mode === 'N1'){ document.getElementById('csT').textContent = '南一碼頭 · SC03 沉箱 3D'; document.getElementById('csSub').textContent = 'S01（南一）碼頭 長 271.4 m · SC03 沉箱 #1～#9 · EB-03 A-A 斷面、EC-01';
       document.getElementById('csTab').innerHTML = rowsN1.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''); }
-    else if(mode === 'RV'){ document.getElementById('csT').textContent = '永久護岸 · 方塊式護岸 3D'; document.getElementById('csSub').textContent = 'F0k+000～F0k+789（長 789 m）· 圖示冠牆一單元 21.0 m（含階梯）· AE-07／AF-01';
+    else if(mode === 'RV'){ document.getElementById('csT').textContent = '永久護岸 · 方塊式護岸 3D'; document.getElementById('csSub').textContent = 'F0k+000～F0k+789（長 789 m）· 圖示標準單元 42.0 m（含階梯、水電供應站）· AE-07／AF-01／AF-04／AF-13';
       document.getElementById('csTab').innerHTML = rowsRV.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''); }
     else { const I = INFO[k]; document.getElementById('csT').textContent = `${I.name} · SA01 沉箱 3D`; document.getElementById('csSub').textContent = I.sub;
       document.getElementById('csTab').innerHTML = rows.concat([['備註', I.note]]).map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join(''); }
