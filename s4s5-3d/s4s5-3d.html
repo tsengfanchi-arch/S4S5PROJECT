@@ -89,7 +89,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <tr><td>永久護岸</td><td>方塊式，新建 840 m（C區 789 m＋S01段 51 m）</td></tr>
     <tr class="cs" data-cs="RV" tabindex="0" role="button"><td>護岸構造</td><td>五層預鑄方塊 EL−6.5～+1.5 m＋冠牆，頂高 EL+4.0 m，計畫水深 EL−6.0 m</td></tr>
     <tr><td>護岸附屬</td><td>35T 曲柱 @7 m、SX500H×2500L 防舷材 196 座 @約 4 m（階梯旁 SX500H×1750L 19 座、SX400H×2500L 4 座）、階梯 17 處；末端 F0k+756～840 為 SX600H×3000L 防舷材 @約 13 m（EB-01）</td></tr>
-    <tr><td>護岸岸電</td><td>S6-2、S5-2、S4-2 岸電變電站 3 處（貨櫃式 13.2×5.2×3.1 m），水電供應站 P1～P10 @約 84 m（BH4-01、AJ-02、BH8-01）</td></tr>
+    <tr><td>護岸岸電</td><td>S6-2、S5-2、S4-2 岸電變電站 3 處（貨櫃式 13.2×5.2×3.1 m），水電供應站 P1～P10 @約 84 m（位置 BH4-01、AJ-02；190×200 cm 混凝土櫃體＋膠合玻璃屋頂，AF-13）</td></tr>
     <tr><td>護岸照明</td><td>8 m 雙臂燈桿 150W LED×2 @42 m、50T 直柱 @42 m（AJ-02）</td></tr>
     <tr><td>RS20-3</td><td>I0k+000～I0k+560，S04–S05 後線</td></tr>
     <tr><td>RD20-12／13</td><td>G0k+000～+365、H0k+000～+355，S01–S03 後線</td></tr>
@@ -926,7 +926,7 @@ function regionalTerrain(hAt){
 
 
 
-/* ---------- 永久護岸後線：岸電變電站 3 處、水電供應站 P1～P10（BH4-01 第一次變更） ---------- */
+/* ---------- 永久護岸後線：岸電變電站 3 處、水電供應站 P1～P10（位置 BH4-01；造型 AF-13） ---------- */
 {
   const pnl = tex(512, 128, (g, w, h) => {
     g.fillStyle = '#d9dcd8'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2;
@@ -948,14 +948,23 @@ function regionalTerrain(hAt){
     box(13.4, .1, 5.5, M({color: 0xd7dad7, metalness: .3}), x, y + 3.45, z);
     for(const dx of [-5, -3, 1.5, 4.2]) box(.9, .5, .7, M({color: 0xb4b8bb, metalness: .4}), x + dx, y + 3.75, z - 1.5);
   }
-  const ss316 = M({color: 0xc7ccd0, metalness: .75, roughness: .3});
+  // 水電供應站（AF-13）：190×200 cm 混凝土櫃體、100×100 鍍鋅方管框架、膠合玻璃屋頂、陸側鍍鋅點銲鋼絲網門、4"ψ 不銹鋼銜掛管，兩側救生圈；位置 P1～P10 依 BH4-01
+  const mC2 = M({color: 0xd8d5ce}), mG = M({color: 0x9aa3a8, metalness: .6, roughness: .4}), mSS = M({color: 0xe3e6e8, metalness: .8, roughness: .25});
+  const mGl = new THREE.MeshStandardMaterial({color: 0x9fd4e8, transparent: true, opacity: .55, roughness: .1}), mMesh = new THREE.MeshStandardMaterial({color: 0x8c949a, transparent: true, opacity: .7, metalness: .5});
+  const mR = M({color: 0xf26a1b}), mW = M({color: 0xf4f4f4});
   for(const x of [-818.6, -735.3, -653.7, -570.1, -486.9, -405.3, -322.1, -240.1, -151.9, -73.6]){
-    const z = 797.0, y = CREST;
-    // 水電供應站盤體（BH8-01）：不銹鋼屋外型 W0.8×D0.6×H1.5 m，置於 EL+4.60，面海側開門
-    box(1.6, .6, 1.2, M({color: 0xc9c6bf}), x, y + .3, z, false);
-    box(.8, 1.5, .6, ss316, x, EL(4.6) + .85, z);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(.95, .12, .75), ss316); cap.position.set(x, EL(4.6) + 1.68, z); cap.rotation.x = -.08; scene.add(cap);
-    box(.25, .45, .02, M({color: 0x1b2730, roughness: .1}), x, EL(4.6) + 1.15, z + .31, false);
+    const y = CREST, ZS = 800 - .95, D = 2.0, W = 1.9, HC = 1.3, PH = 2.6, zc = ZS - D / 2;   // 法線後 0.95～2.95 m
+    box(W, .2, D, mC2, x, y + .1, zc);                                                        // 底版
+    box(.2, HC, D, mC2, x - W / 2 + .1, y + HC / 2, zc); box(.2, HC, D, mC2, x + W / 2 - .1, y + HC / 2, zc);   // 側牆
+    box(W, HC, .2, mC2, x, y + HC / 2, ZS - .1);                                              // 海側牆
+    for(const [dx, z] of [[-W / 2 + .05, ZS - .05], [W / 2 - .05, ZS - .05], [-W / 2 + .05, ZS - D + .05], [W / 2 - .05, ZS - D + .05]]) box(.1, PH - HC, .1, mG, x + dx, y + HC + (PH - HC) / 2, z);
+    box(W + .1, .1, D + .1, mG, x, y + PH, zc);
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(W + .2, .03, D + .2), mGl); gl.position.set(x, y + PH + .07, zc); scene.add(gl);
+    const ms = new THREE.Mesh(new THREE.BoxGeometry(W - .5, HC - .25, .03), mMesh); ms.position.set(x, y + .2 + (HC - .25) / 2, ZS - D + .03); scene.add(ms);
+    const pp = new THREE.Mesh(new THREE.CylinderGeometry(.057, .057, 2.2, 14), mSS); pp.position.set(x, y + 1.3, ZS - .45); scene.add(pp);
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .7, 10), mSS); arm.rotation.x = Math.PI / 2; arm.position.set(x, y + 2.3, ZS - .15); scene.add(arm);
+    for(const sg of [-1, 1]){ const r = new THREE.Mesh(new THREE.TorusGeometry(.33, .07, 10, 28), mR); r.rotation.y = Math.PI / 2; r.position.set(x + sg * (W / 2 + .09), y + 1.0, ZS - .9); scene.add(r);
+      for(let k = 0; k < 4; k++){ const w = new THREE.Mesh(new THREE.TorusGeometry(.33, .072, 10, 4, .25), mW); w.rotation.set(0, Math.PI / 2, k * Math.PI / 2 + .3); w.position.copy(r.position); scene.add(w); } }
   }
 }
 
@@ -964,6 +973,8 @@ function regionalTerrain(hAt){
 {
   const L = [], B = [];
   for(let x = -840 + 13.5; x < -45; x += 42){ L.push(x); B.push(x + 4.5); }
+  { const ST = [-818.6, -735.3, -653.7, -570.1, -486.9, -405.3, -322.1, -240.1, -151.9, -73.6];   // 燈桿避開水電供應站櫃體（示意位置）
+    for(let k = 0; k < L.length; k++){ const s0 = ST.find(v => Math.abs(v - L[k]) < 1.6); if(s0 !== undefined) L[k] = s0 + (L[k] < s0 ? -1.6 : 1.6); } }
   for(const x of L){
     box(.6, .4, .6, mConc, x, CREST + .2, 797.6, false);
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(.08, .14, 8, 10), mSteel); pole.position.set(x, CREST + 4, 797.6); pole.castShadow = true; scene.add(pole);
