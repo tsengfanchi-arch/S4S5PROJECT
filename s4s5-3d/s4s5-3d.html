@@ -648,20 +648,42 @@ function building(x0, x1, z0, z1, H, wallMat, roof = 'pv'){
   b.castShadow = b.receiveShadow = true; scene.add(b); if(roof === 'pv') orthoRoof(x0, x1, z0, z1, DECK + H + .05);
 }
 {
-  // 車輛物流中心（藍白方格立面，S5-1）
-  const facade = tex(512, 128, (g, w, h) => {
-    g.fillStyle = '#eef1f4'; g.fillRect(0, 0, w, h);
-    const cs = ['#1d5cc0', '#3d8ae2', '#9fc9f1', '#eef1f4', '#1d5cc0', '#0e3d98'];
-    for(let r = 0; r < 4; r++) for(let c = 0; c < 8; c++){ g.fillStyle = cs[(r * 3 + c * 5 + (c * r) % 3) % cs.length]; g.fillRect(c * 64, r * 32, 64, 32); }
-    g.strokeStyle = 'rgba(255,255,255,.35)'; for(let c = 0; c <= 8; c++){ g.beginPath(); g.moveTo(c * 64, 0); g.lineTo(c * 64, h); g.stroke(); }
+  // 車輛物流中心（東立物流，S5-1）：藍色立面＋白色頂帶，斜向坡道飾帶（依 2026/11 空拍照）
+  const facade = tex(512, 256, (g, w, h) => {
+    g.fillStyle = '#1f6bd6'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#f2f4f6'; g.fillRect(0, 0, w, h * .26);                         // 頂部白帶
+    g.fillStyle = '#e9eef4'; for(let k = 0; k < 3; k++){ g.beginPath(); const y = h * (.34 + k * .2); g.moveTo(0, y + 46); g.lineTo(w, y - 30); g.lineTo(w, y - 22); g.lineTo(0, y + 54); g.fill(); }   // 斜向坡道白帶
+    g.fillStyle = 'rgba(10,30,70,.55)'; for(let x = 16; x < w; x += 40) g.fillRect(x, h * .08, 22, h * .1);   // 頂帶開口
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, h * .9, w, h * .1);
   });
-  const fm = (rx) => { const m = M({map: facade.clone(), roughness: .55}); m.map.repeat.set(rx, 1); m.map.needsUpdate = true; return m; };
+  const fm = (rx) => { const m = M({map: facade.clone(), roughness: .5}); m.map.repeat.set(rx, 1); m.map.needsUpdate = true; return m; };
   const roofSide = M({color: 0xd9dcdf});
-  building(-540, -264, 176, 286, 28, [fm(110 / 36), fm(110 / 36), roofSide, roofSide, fm(276 / 36), fm(276 / 36)]);
-  // 倉儲中心（白色牆面、藍色腰帶，屋頂太陽能，S5-2）
-  const wall2 = tex(256, 64, (g, w, h) => { noise(g, w, h, '#f1f2f2', .05, 2000); g.fillStyle = '#2d6fd0'; g.fillRect(0, h * .72, w, h * .28); g.fillStyle = 'rgba(60,70,80,.55)'; for(let x = 10; x < w; x += 42) g.fillRect(x, h * .42, 26, h * .3); });
-  const wm = (rx) => { const m = M({map: wall2.clone(), roughness: .6}); m.map.repeat.set(rx, 1); m.map.needsUpdate = true; return m; };
-  building(-545, -210, 510, 650, 14, [wm(107 / 30), wm(107 / 30), roofSide, roofSide, wm(316 / 30), wm(316 / 30)]);
+  building(-540, -264, 176, 286, 28, [fm(110 / 55), fm(110 / 55), roofSide, roofSide, fm(276 / 55), fm(276 / 55)]);
+  for(const x of [-540, -264]) for(const z of [176, 286]) box(9, 30, 9, M({color: 0x1f6bd6, roughness: .5}), x + (x < -400 ? 4.5 : -4.5), DECK + 15, z + (z < 200 ? 4.5 : -4.5));   // 角落梯間
+  // 車輛整備中心（PDI，S5-2）：白牆藍腰帶，鋸齒狀太陽能屋頂，南側裝卸雨庇
+  { const X0 = -545, X1 = -210, Z0 = 520, Z1 = 640, H = 13;
+    const wall2 = tex(256, 128, (g, w, h) => { noise(g, w, h, '#eef0f1', .04, 2000); g.fillStyle = '#2a73d4'; g.fillRect(0, h * .45, w, h * .2); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 3; for(let x = 0; x < w; x += 32){ g.beginPath(); g.moveTo(x, h * .65); g.lineTo(x + 24, h * .45); g.stroke(); } g.fillStyle = 'rgba(60,70,80,.45)'; g.fillRect(0, h * .72, w, h * .28); });
+    const wm = (rx) => { const m = M({map: wall2.clone(), roughness: .6}); m.map.repeat.set(rx, 1); m.map.needsUpdate = true; return m; };
+    building(X0, X1, Z0, Z1, H, [wm((Z1 - Z0) / 30), wm((Z1 - Z0) / 30), roofSide, roofSide, wm((X1 - X0) / 30), wm((X1 - X0) / 30)], 'flat');
+    const bay = 13.4, n = Math.round((X1 - X0) / bay), bw = (X1 - X0) / n, pv = M({map: pvTex, roughness: .3, metalness: .3, side: THREE.DoubleSide});
+    pv.map = pvTex.clone(); pv.map.wrapS = pv.map.wrapT = THREE.RepeatWrapping; pv.map.repeat.set(1, (Z1 - Z0) / 25); pv.map.needsUpdate = true;
+    for(let i = 0; i < n; i++){                                   // 每跨一道折板（山形），形成鋸齒屋面
+      const cx = X0 + bw * (i + .5), sh = new THREE.Shape(); sh.moveTo(-bw / 2, 0); sh.lineTo(bw / 2, 0); sh.lineTo(bw * .1, 2.6); sh.lineTo(-bw / 2, 0);
+      const rg = new THREE.ExtrudeGeometry(sh, {depth: Z1 - Z0, bevelEnabled: false}); rg.translate(0, 0, -(Z1 - Z0) / 2);
+      const rm = new THREE.Mesh(rg, [roofSide, pv]); rm.position.set(cx, DECK + H, (Z0 + Z1) / 2); rm.castShadow = rm.receiveShadow = true; scene.add(rm);
+    }
+    box(X1 - X0 + 6, .6, 14, M({color: 0xc9cdd1, roughness: .5, metalness: .3}), (X0 + X1) / 2, DECK + 7.5, Z1 + 7);   // 南側雨庇
+    for(let x = X0; x <= X1; x += 12) box(.5, 7.4, .5, M({color: 0x9aa1a7, metalness: .5}), x, DECK + 3.7, Z1 + 13.5, false);
+    box(14, 20, 12, M({color: 0xf2f3f2, roughness: .5}), X1 - 7, DECK + 10, Z0 + 10);                                   // 東端白色梯塔
+    // 東側車棚（白色鋼構遮棚，6 列）
+    for(let k = 0; k < 6; k++){ const z = 612 + k * 13; box(78, .35, 7, M({color: 0xf4f5f4, roughness: .45}), -160, DECK + 3.2, z); for(let x = -196; x <= -124; x += 12) box(.25, 3, .25, M({color: 0x9aa1a7}), x, DECK + 1.5, z - 2.6, false); }
+  }
+  // 護岸側植栽帶行道樹
+  { const tr = [], cr = []; for(let x = -560; x <= -62; x += 9) for(const z of [720, 734]){ tr.push([x + (z === 734 ? 4.5 : 0), z]); }
+    for(let z = 596; z <= 700; z += 10) for(const x of [-104, -78]) tr.push([x, z]);
+    const tm = new THREE.InstancedMesh(new THREE.CylinderGeometry(.12, .16, 2.4, 6), M({color: 0x6b5a45}), tr.length), cm = new THREE.InstancedMesh(new THREE.SphereGeometry(1.5, 8, 6), M({color: 0x4f7d3a, roughness: .9}), tr.length), o = new THREE.Object3D();
+    tr.forEach(([x, z], i) => { o.position.set(x, DECK + 1.2, z); o.scale.set(1, 1, 1); o.updateMatrix(); tm.setMatrixAt(i, o.matrix); o.position.y = DECK + 3.2; const s = .8 + rnd() * .4; o.scale.set(s, s * 1.1, s); o.updateMatrix(); cm.setMatrixAt(i, o.matrix); });
+    cm.castShadow = true; scene.add(tm, cm); }
   // C填區高壓總變電站（BH6-01 標示位置，平屋頂白色建物）
   const wall3 = M({color: 0xf2f2ef, roughness: .7});
   box(14.4, .3, 6.4, M({color: 0xc9c6bf}), -579, DECK + .15, 460, false); box(5.2, 3.1, 13.2, M({color: 0xc9ccc8, metalness: .3, roughness: .45}), -579, DECK + 1.85, 460); box(5.5, .1, 13.4, M({color: 0xd7dad7, metalness: .3}), -579, DECK + 3.45, 460);
@@ -689,8 +711,6 @@ function building(x0, x1, z0, z1, H, wallMat, roof = 'pv'){
   building(-1210, -1160, 540, 700, 12, white, 'flat');
   building(-1090, -940, 460, 710, 22, [wm(250 / 30), wm(250 / 30), roofG, roofG, wm(150 / 30), wm(150 / 30)]);
   building(-830, -650, 320, 375, 10, white, 'flat');
-  building(-170, -92, 76, 194, 12, white, 'flat');                 // C填區東北側白色倉棚
-  building(-255, -222, 222, 274, 6, M({color: 0xe7c33a}), 'flat');
   // 鋼構組立廠（施工中，鋼架）
   { const fr = new THREE.Mesh(new THREE.BoxGeometry(240, 46, 170, 24, 6, 17), new THREE.MeshStandardMaterial({color: 0xb9c0c6, wireframe: true, metalness: .6}));
     fr.position.set(-740, DECK + 23, 485); scene.add(fr);
@@ -743,7 +763,7 @@ function building(x0, x1, z0, z1, H, wallMat, roof = 'pv'){
   building(740, 850, 570, 700, 18, white, 'flat');
   building(490, 560, 30, 120, 12, white, 'flat');
   // 車輛儲放區（依正射影像車輛分布範圍）
-  const yards = [[-580, -280, 50, 72], [-595, -170, 90, 132], [-600, -550, 140, 270], [-260, -110, 200, 280], [-595, -280, 290, 390], [-900, -630, 205, 295], [-1190, -930, 90, 370], [-880, -620, 130, 190]];
+  const yards = [[-580, -280, 50, 72], [-595, -205, 90, 132], [-600, -550, 140, 270], [-255, -70, 230, 300], [-595, -280, 300, 400], [-250, -70, 330, 440], [-470, -330, 664, 704], [-545, -280, 415, 490], [-245, -125, 462, 585], [-900, -630, 205, 295], [-1190, -930, 90, 370], [-880, -620, 130, 190]];
   const cars = [], carCols = [0xf3f3f1, 0xf3f3f1, 0xf3f3f1, 0xe6e7e8, 0x1d1e20, 0x1d1e20, 0x5d6166, 0x9fa3a7, 0x8a1d22, 0x1f3d7a];
   for(const [x0, x1, z0, z1] of yards) for(let x = x0 + 2; x < x1 - 2; x += 2.45){ let row = 0; for(let z = z0 + 3; z < z1 - 3; z += 5.2){ if(++row % 5 === 0){ z += 3; continue; } if(rnd() < .8) cars.push([x, z]); } }
   { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.85, 1.45, 4.6), M({roughness: .25, metalness: .55}), cars.length), o = new THREE.Object3D(), col = new THREE.Color();
