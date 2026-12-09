@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工期甘特圖 — S04–S05 DMS</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frappe-gantt@1.0.4/dist/frappe-gantt.css">
+<style>
+:root{
+  --navy:#003087;--navy2:#004aad;--cyan:#00a0e9;--bg:#f4f6fa;--border:#dde3ee;
+  --text:#1a2233;--text-sub:#5a6478;--text-hint:#9aa3b5;--red:#d94f2b;--green:#1e9e6a;
+  --radius:6px;--font:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);}
+header{background:var(--navy);color:#fff;padding:22px 32px 18px;position:relative;}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--navy2),var(--cyan));}
+.tag{display:inline-block;background:var(--cyan);font-size:11px;font-weight:700;letter-spacing:2px;padding:3px 12px;margin-bottom:10px;}
+header h1{font-size:1.25rem;letter-spacing:1px;}
+header h2{font-size:.95rem;font-weight:500;opacity:.85;margin-top:4px;}
+.back{position:absolute;right:32px;top:24px;color:#fff;text-decoration:none;font-size:13px;border:1.5px solid rgba(255,255,255,.5);padding:6px 14px;border-radius:var(--radius);}
+.back:hover{background:#fff;color:var(--navy);}
+.wrap{padding:20px 32px 40px;max-width:1800px;margin:0 auto;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:8px;}
+.stat{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;}
+.stat .k{font-size:12px;color:var(--text-sub);font-weight:600;}
+.stat .v{font-size:1.25rem;font-weight:800;color:var(--navy);margin-top:4px;font-family:var(--mono);}
+.stat .s{font-size:11px;color:var(--text-hint);margin-top:2px;}
+.stat.ok .v{color:var(--green);}
+.src{font-size:11.5px;color:var(--text-hint);margin:4px 0 16px;}
+.bar-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;}
+.chip{padding:6px 13px;border:1.5px solid var(--border);background:#fff;border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;font-family:var(--font);}
+.chip.active,.chip:hover{background:var(--navy);border-color:var(--navy);color:#fff;}
+.sep{width:1px;height:24px;background:var(--border);margin:0 6px;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-sub);margin-left:auto;}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;}
+#gantt-box{background:#fff;border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.note{font-size:12px;color:var(--text-sub);line-height:1.8;margin-top:14px;background:#fff;border-left:4px solid var(--cyan);padding:10px 14px;}
+
+/* ── 甘特圖配色 ── */
+.gantt .bar-wrapper .bar{fill:#9db4d6;}
+.gantt .bar-wrapper[class*="g0_"] .bar{fill:#9aa3b5;}
+.gantt .bar-wrapper[class*="gA_"] .bar{fill:#4f86d9;}
+.gantt .bar-wrapper[class*="gB_"] .bar{fill:#00a0e9;}
+.gantt .bar-wrapper[class*="gC_"] .bar{fill:#1e9e6a;}
+.gantt .bar-wrapper[class*="gX_"] .bar{fill:#e8a33d;}
+.gantt .bar-wrapper[class*="_summary"] .bar{opacity:.55;}
+.gantt .bar-wrapper[class*="_group"] .bar{fill:var(--navy) !important;}
+.gantt .bar-wrapper[class*="_group"] .bar-label{font-weight:800;fill:#fff;}
+.gantt .bar-wrapper[class*="_group"] .bar-label.big{fill:var(--navy);}
+.gantt .bar-wrapper[class*="_done"] .bar{opacity:.38;}
+.gantt .bar-wrapper .bar-label{font-family:var(--font);font-size:12px;}
+.gantt .bar-wrapper .bar-label.big{fill:var(--text);}
+.gantt .bar-progress{display:none;}
+.gantt-container .popup-wrapper .title{font-family:var(--font);}
+.gantt-container .popup-wrapper .details{font-family:var(--font);line-height:1.7;}
+.gantt-container{font-family:var(--font);}
+@media(max-width:768px){.wrap,header{padding-left:14px;padding-right:14px;}.back{position:static;display:inline-block;margin-top:10px;}.legend{margin-left:0;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="tag">工期管理 · 預定進度</div>
+  <h1>臺北港南碼頭C填區公共設施及永久護岸暨 S04–S05 碼頭工程（含南一碼頭）</h1>
+  <h2>預定工期甘特圖（依進度桿狀圖及網狀圖 修訂六版－定稿）</h2>
+  <a class="back" href="../index.html">← 回 DMS 首頁</a>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><div class="k">開工日期</div><div class="v">111/07/21</div></div>
+    <div class="stat"><div class="k">契約工期</div><div class="v">1,870 日</div><div class="s">累計工期 1,479 日</div></div>
+    <div class="stat"><div class="k">不計工期</div><div class="v">124 日</div></div>
+    <div class="stat"><div class="k">預定完工日期</div><div class="v">117/01/15</div><div class="s">修訂六版網圖：116/12/30</div></div>
+    <div class="stat"><div class="k">預定進度</div><div class="v">83.35%</div></div>
+    <div class="stat ok"><div class="k">實際累計進度</div><div class="v">86.85%</div><div class="s">超前 3.50%</div></div>
+  </div>
+  <div class="src">進度數字取自 115/12/09 監造報表；各工項期程取自「台北港S04_S05進度桿狀圖及網狀圖 修訂六版－定稿」，日曆天已依桿狀圖的月份欄（含免計工期）換算為日期。</div>
+
+  <div class="bar-tools">
+    <button class="chip active" data-g="all">全部</button>
+    <button class="chip" data-g="gA">甲 南碼頭公設及護岸</button>
+    <button class="chip" data-g="gB">乙 S04–S05碼頭</button>
+    <button class="chip" data-g="gC">丙 南一碼頭</button>
+    <button class="chip" data-g="gX">他案介面</button>
+    <span class="sep"></span>
+    <button class="chip" data-v="Month">月</button>
+    <button class="chip active" data-v="Year">年</button>
+    <span class="sep"></span>
+    <button class="chip" id="btnUpcoming">只看進行中／未完成</button>
+    <div class="legend">
+      <span><i style="background:#4f86d9"></i>甲</span>
+      <span><i style="background:#00a0e9"></i>乙</span>
+      <span><i style="background:#1e9e6a"></i>丙</span>
+      <span><i style="background:#e8a33d"></i>他案</span>
+      <span><i style="background:#4f86d9;opacity:.38"></i>預定已完成</span>
+    </div>
+  </div>
+
+  <div id="gantt-box"><svg id="gantt"></svg></div>
+
+  <div class="note">
+    說明：① 長條為<b>預定</b>期程，不是實際施作紀錄；點長條可看工項起訖與天數。② 「他案介面」是其他標案的期程（中隔堤沉箱起浮、S01~S03 沉箱安放），因為影響本案要徑，所以一併列出。③ 利雜費、保險費、品管費、營業稅這類全期費用項目不列入。
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/frappe-gantt@1.0.4/dist/frappe-gantt.umd.js"></script>
+<script>
+const TASKS = [
+{
+"id": "G_零",
+"name": "【零】施工場地及船機準備、假設工程",
+"start": "2022-07-21",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "g0_group",
+"group": "g0",
+"kind": "group",
+"code": "零",
+"title": "施工場地及船機準備、假設工程"
+},
+{
+"id": "零_1",
+"name": "零.1 簽約及行政作業(計畫提送)、機具動員",
+"start": "2022-07-21",
+"end": "2022-10-26",
+"progress": 0,
+"custom_class": "g0_task",
+"group": "g0",
+"kind": "task",
+"code": "零.1",
+"title": "簽約及行政作業(計畫提送)、機具動員"
+},
+{
+"id": "零_2",
+"name": "零.2 施工場地及辦公房舍(建置及維持)",
+"start": "2022-10-26",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "g0_task",
+"group": "g0",
+"kind": "task",
+"code": "零.2",
+"title": "施工場地及辦公房舍(建置及維持)"
+},
+{
+"id": "G_甲",
+"name": "【甲】臺北港南碼頭區公共設施及永久護岸工程",
+"start": "2022-12-25",
+"end": "2027-07-10",
+"progress": 0,
+"custom_class": "gA_group",
+"group": "gA",
+"kind": "group",
+"code": "甲",
+"title": "臺北港南碼頭區公共設施及永久護岸工程"
+},
+{
+"id": "甲_一",
+"name": "甲.一 永久護岸工程",
+"start": "2022-12-25",
+"end": "2024-11-12",
+"progress": 0,
+"custom_class": "gA_summary",
+"group": "gA",
+"kind": "summary",
+"code": "甲.一",
+"title": "永久護岸工程"
+},
+{
+"id": "甲_一_1",
+"name": "甲.一.1 方塊製作",
+"start": "2022-12-25",
+"end": "2023-11-01",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.1",
+"title": "方塊製作"
+},
+{
+"id": "甲_一_2",
+"name": "甲.一.2 方塊吊排",
+"start": "2023-03-10",
+"end": "2023-12-01",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.2",
+"title": "方塊吊排"
+},
+{
+"id": "甲_一_3",
+"name": "甲.一.3 工地拆除(擋土設施)，現有石料及方塊移除及堆儲",
+"start": "2022-12-25",
+"end": "2023-07-06",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.3",
+"title": "工地拆除(擋土設施)，現有石料及方塊移除及堆儲"
+},
+{
+"id": "甲_一_4",
+"name": "甲.一.4 基礎石料拋放及整平",
+"start": "2022-12-25",
+"end": "2023-09-22",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.4",
+"title": "基礎石料拋放及整平"
+},
+{
+"id": "甲_一_5",
+"name": "甲.一.5 背填卵塊石拋放及濾布鋪設",
+"start": "2023-07-12",
+"end": "2024-02-16",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.5",
+"title": "背填卵塊石拋放及濾布鋪設"
+},
+{
+"id": "甲_一_6",
+"name": "甲.一.6 場鑄結構混凝土建置",
+"start": "2023-09-06",
+"end": "2024-05-19",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.6",
+"title": "場鑄結構混凝土建置"
+},
+{
+"id": "甲_一_7",
+"name": "甲.一.7 永久護岸排水及舖面工程",
+"start": "2023-10-13",
+"end": "2024-04-19",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.7",
+"title": "永久護岸排水及舖面工程"
+},
+{
+"id": "甲_一_8",
+"name": "甲.一.8 浚挖及填築(D填區)",
+"start": "2023-11-14",
+"end": "2024-05-19",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.8",
+"title": "浚挖及填築(D填區)"
+},
+{
+"id": "甲_一_9",
+"name": "甲.一.9 土質改良，擠壓砂樁",
+"start": "2024-02-16",
+"end": "2024-08-22",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.9",
+"title": "土質改良，擠壓砂樁"
+},
+{
+"id": "甲_一_10",
+"name": "甲.一.10 浚挖及填築(A2挖區，海拋至三四期水域)",
+"start": "2024-05-31",
+"end": "2024-11-12",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.一.10",
+"title": "浚挖及填築(A2挖區，海拋至三四期水域)"
+},
+{
+"id": "甲_二",
+"name": "甲.二 C填區公共設施工程",
+"start": "2024-03-20",
+"end": "2027-07-10",
+"progress": 0,
+"custom_class": "gA_summary",
+"group": "gA",
+"kind": "summary",
+"code": "甲.二",
+"title": "C填區公共設施工程"
+},
+{
+"id": "甲_二_1",
+"name": "甲.二.1 土質改良，擠壓砂樁",
+"start": "2026-12-14",
+"end": "2027-04-21",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.二.1",
+"title": "土質改良，擠壓砂樁"
+},
+{
+"id": "甲_二_2",
+"name": "甲.二.2 C填區道路工程",
+"start": "2024-04-19",
+"end": "2027-07-10",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.二.2",
+"title": "C填區道路工程"
+},
+{
+"id": "甲_二_3",
+"name": "甲.二.3 C填區排水工程",
+"start": "2024-03-20",
+"end": "2027-06-20",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.二.3",
+"title": "C填區排水工程"
+},
+{
+"id": "甲_二_4",
+"name": "甲.二.4 C填區自來水管路工程",
+"start": "2024-03-20",
+"end": "2027-06-20",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.二.4",
+"title": "C填區自來水管路工程"
+},
+{
+"id": "甲_三",
+"name": "甲.三 S04~S05沉箱碼頭公共設施工程",
+"start": "2023-03-05",
+"end": "2027-04-21",
+"progress": 0,
+"custom_class": "gA_summary",
+"group": "gA",
+"kind": "summary",
+"code": "甲.三",
+"title": "S04~S05沉箱碼頭公共設施工程"
+},
+{
+"id": "甲_三_1",
+"name": "甲.三.1 C填區北側及東側臨時圍堤拆除",
+"start": "2023-03-05",
+"end": "2024-05-01",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.三.1",
+"title": "C填區北側及東側臨時圍堤拆除"
+},
+{
+"id": "甲_三_2",
+"name": "甲.三.2 S04~S05沉箱基礎與泊區浚挖及後線填築(E、F填區)",
+"start": "2023-07-06",
+"end": "2027-04-21",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.三.2",
+"title": "S04~S05沉箱基礎與泊區浚挖及後線填築(E、F填區)"
+},
+{
+"id": "甲_三_3",
+"name": "甲.三.3 土質改良，擠壓砂樁",
+"start": "2024-12-15",
+"end": "2026-07-02",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.三.3",
+"title": "土質改良，擠壓砂樁"
+},
+{
+"id": "甲_三_4",
+"name": "甲.三.4 現有填區北側臨時圍堤拆除",
+"start": "2025-10-04",
+"end": "2025-12-07",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.三.4",
+"title": "現有填區北側臨時圍堤拆除"
+},
+{
+"id": "甲_四",
+"name": "甲.四 永久護岸末端工程",
+"start": "2026-06-15",
+"end": "2027-02-20",
+"progress": 0,
+"custom_class": "gA_summary",
+"group": "gA",
+"kind": "summary",
+"code": "甲.四",
+"title": "永久護岸末端工程"
+},
+{
+"id": "甲_四_1",
+"name": "甲.四.1 方塊製作",
+"start": "2026-06-15",
+"end": "2026-07-15",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.1",
+"title": "方塊製作"
+},
+{
+"id": "甲_四_2",
+"name": "甲.四.2 方塊吊排",
+"start": "2026-07-15",
+"end": "2026-08-14",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.2",
+"title": "方塊吊排"
+},
+{
+"id": "甲_四_3",
+"name": "甲.四.3 港灣用沉箱，SC01沉箱製造",
+"start": "2026-08-14",
+"end": "2026-09-13",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.3",
+"title": "港灣用沉箱，SC01沉箱製造"
+},
+{
+"id": "甲_四_4",
+"name": "甲.四.4 沉箱拖航、安放及回填砂",
+"start": "2026-10-14",
+"end": "2026-11-14",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.4",
+"title": "沉箱拖航、安放及回填砂"
+},
+{
+"id": "甲_四_5",
+"name": "甲.四.5 工地拆除，現有石料及方塊移除及堆儲",
+"start": "2026-08-14",
+"end": "2026-09-13",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.5",
+"title": "工地拆除，現有石料及方塊移除及堆儲"
+},
+{
+"id": "甲_四_6",
+"name": "甲.四.6 基礎卵塊石及拋放(含整平)",
+"start": "2026-09-13",
+"end": "2026-10-14",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.6",
+"title": "基礎卵塊石及拋放(含整平)"
+},
+{
+"id": "甲_四_7",
+"name": "甲.四.7 背填卵塊石(濾布)鋪設",
+"start": "2026-12-14",
+"end": "2027-01-14",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.7",
+"title": "背填卵塊石(濾布)鋪設"
+},
+{
+"id": "甲_四_8",
+"name": "甲.四.8 場鑄結構混凝土建置",
+"start": "2026-11-14",
+"end": "2027-01-14",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.8",
+"title": "場鑄結構混凝土建置"
+},
+{
+"id": "甲_四_9",
+"name": "甲.四.9 陸上燈標，警示燈標製作及安裝",
+"start": "2027-01-14",
+"end": "2027-02-20",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.9",
+"title": "陸上燈標，警示燈標製作及安裝"
+},
+{
+"id": "甲_四_10",
+"name": "甲.四.10 永久護岸末端排水及舖面工程",
+"start": "2026-12-14",
+"end": "2027-01-14",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.四.10",
+"title": "永久護岸末端排水及舖面工程"
+},
+{
+"id": "甲_五",
+"name": "甲.五 電力系統設備工程",
+"start": "2024-03-20",
+"end": "2027-06-20",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.五",
+"title": "電力系統設備工程"
+},
+{
+"id": "甲_六",
+"name": "甲.六 S01~S03碼頭開挖臨時擋土鋼板樁打拔(L≧16m)",
+"start": "2026-07-15",
+"end": "2026-11-14",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.六",
+"title": "S01~S03碼頭開挖臨時擋土鋼板樁打拔(L≧16m)"
+},
+{
+"id": "甲_七",
+"name": "甲.七 土方工作，C填區(陸域取土區)整地費用",
+"start": "2024-03-02",
+"end": "2027-03-22",
+"progress": 0,
+"custom_class": "gA_task",
+"group": "gA",
+"kind": "task",
+"code": "甲.七",
+"title": "土方工作，C填區(陸域取土區)整地費用"
+},
+{
+"id": "G_乙",
+"name": "【乙】S04~S05碼頭、永久護岸末端及繫靠設施工程",
+"start": "2023-03-05",
+"end": "2027-05-21",
+"progress": 0,
+"custom_class": "gB_group",
+"group": "gB",
+"kind": "group",
+"code": "乙",
+"title": "S04~S05碼頭、永久護岸末端及繫靠設施工程"
+},
+{
+"id": "乙_一",
+"name": "乙.一 永久護岸繫靠設施工程",
+"start": "2024-04-19",
+"end": "2024-09-25",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.一",
+"title": "永久護岸繫靠設施工程"
+},
+{
+"id": "乙_二",
+"name": "乙.二 永久護岸水電工程",
+"start": "2023-11-14",
+"end": "2024-05-19",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.二",
+"title": "永久護岸水電工程"
+},
+{
+"id": "乙_三",
+"name": "乙.三 S04~S05沉箱碼頭工程",
+"start": "2023-03-05",
+"end": "2025-07-28",
+"progress": 0,
+"custom_class": "gB_summary",
+"group": "gB",
+"kind": "summary",
+"code": "乙.三",
+"title": "S04~S05沉箱碼頭工程"
+},
+{
+"id": "乙_三_1",
+"name": "乙.三.1 港灣用沉箱，SASB沉箱製造",
+"start": "2023-03-05",
+"end": "2024-11-12",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.1",
+"title": "港灣用沉箱，SASB沉箱製造"
+},
+{
+"id": "乙_三_2",
+"name": "乙.三.2 沉箱拖航、安放及回填砂",
+"start": "2024-03-02",
+"end": "2024-12-15",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.2",
+"title": "沉箱拖航、安放及回填砂"
+},
+{
+"id": "乙_三_3",
+"name": "乙.三.3 預鑄溝蓋板，預鑄蓋板製造",
+"start": "2024-04-01",
+"end": "2024-05-31",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.3",
+"title": "預鑄溝蓋板，預鑄蓋板製造"
+},
+{
+"id": "乙_三_4",
+"name": "乙.三.4 預鑄溝蓋板，預鑄蓋板吊排及吊離",
+"start": "2024-05-01",
+"end": "2025-03-24",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.4",
+"title": "預鑄溝蓋板，預鑄蓋板吊排及吊離"
+},
+{
+"id": "乙_三_5",
+"name": "乙.三.5 碼頭附屬設施(雙曲柱、防舷材、消波孔、標誌、燈標)",
+"start": "2024-05-31",
+"end": "2025-07-28",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.5",
+"title": "碼頭附屬設施(雙曲柱、防舷材、消波孔、標誌、燈標)"
+},
+{
+"id": "乙_三_6",
+"name": "乙.三.6 基礎卵塊石拋放(整平)",
+"start": "2024-01-25",
+"end": "2024-11-12",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.6",
+"title": "基礎卵塊石拋放(整平)"
+},
+{
+"id": "乙_三_7",
+"name": "乙.三.7 場鑄結構混凝土建置",
+"start": "2024-05-01",
+"end": "2025-04-23",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.7",
+"title": "場鑄結構混凝土建置"
+},
+{
+"id": "乙_三_8",
+"name": "乙.三.8 背填濾料(濾布)及鋪設",
+"start": "2024-04-01",
+"end": "2025-01-14",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.8",
+"title": "背填濾料(濾布)及鋪設"
+},
+{
+"id": "乙_三_9",
+"name": "乙.三.9 港灣用沉箱，減壓式沉箱接縫處施作",
+"start": "2024-04-01",
+"end": "2025-01-14",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.9",
+"title": "港灣用沉箱，減壓式沉箱接縫處施作"
+},
+{
+"id": "乙_三_10",
+"name": "乙.三.10 港灣用預鑄混凝土塊，吊放，A型有孔方塊吊排(利用現有)",
+"start": "2025-02-22",
+"end": "2025-03-24",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.10",
+"title": "港灣用預鑄混凝土塊，吊放，A型有孔方塊吊排(利用現有)"
+},
+{
+"id": "乙_三_11",
+"name": "乙.三.11 自來水給水、排水、鋪面及水電工程",
+"start": "2024-05-31",
+"end": "2025-03-24",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.三.11",
+"title": "自來水給水、排水、鋪面及水電工程"
+},
+{
+"id": "乙_四",
+"name": "乙.四 S04減壓式沉箱碼頭及永久護岸末端工程",
+"start": "2024-12-15",
+"end": "2026-08-01",
+"progress": 0,
+"custom_class": "gB_summary",
+"group": "gB",
+"kind": "summary",
+"code": "乙.四",
+"title": "S04減壓式沉箱碼頭及永久護岸末端工程"
+},
+{
+"id": "乙_四_1",
+"name": "乙.四.1 港灣用沉箱，SA02沉箱製造",
+"start": "2025-08-31",
+"end": "2025-10-20",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.1",
+"title": "港灣用沉箱，SA02沉箱製造"
+},
+{
+"id": "乙_四_2",
+"name": "乙.四.2 港灣用沉箱，SA01沉箱製造",
+"start": "2024-12-15",
+"end": "2025-08-31",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.2",
+"title": "港灣用沉箱，SA01沉箱製造"
+},
+{
+"id": "乙_四_3",
+"name": "乙.四.3 沉箱拖航及安放、回填砂",
+"start": "2025-02-22",
+"end": "2025-11-20",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.3",
+"title": "沉箱拖航及安放、回填砂"
+},
+{
+"id": "乙_四_4",
+"name": "乙.四.4 場鑄結構混凝土建置",
+"start": "2025-04-23",
+"end": "2026-03-17",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.4",
+"title": "場鑄結構混凝土建置"
+},
+{
+"id": "乙_四_5",
+"name": "乙.四.5 基礎卵塊石及拋放(整平)",
+"start": "2025-01-14",
+"end": "2025-10-04",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.5",
+"title": "基礎卵塊石及拋放(整平)"
+},
+{
+"id": "乙_四_6",
+"name": "乙.四.6 預鑄混凝土塊(翼牆、板、蓋板)製造",
+"start": "2025-03-24",
+"end": "2025-05-23",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.6",
+"title": "預鑄混凝土塊(翼牆、板、蓋板)製造"
+},
+{
+"id": "乙_四_7",
+"name": "乙.四.7 預鑄混凝土塊(翼牆、板、蓋板)吊排",
+"start": "2025-05-23",
+"end": "2026-02-06",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.7",
+"title": "預鑄混凝土塊(翼牆、板、蓋板)吊排"
+},
+{
+"id": "乙_四_8",
+"name": "乙.四.8 碼頭附屬設施，雙曲柱，防舷材、標誌、燈標",
+"start": "2025-05-23",
+"end": "2026-08-01",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.8",
+"title": "碼頭附屬設施，雙曲柱，防舷材、標誌、燈標"
+},
+{
+"id": "乙_四_9",
+"name": "乙.四.9 背填濾料(濾布)及鋪設",
+"start": "2025-03-24",
+"end": "2025-12-07",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.9",
+"title": "背填濾料(濾布)及鋪設"
+},
+{
+"id": "乙_四_10",
+"name": "乙.四.10 港灣用沉箱，減壓式沉箱接縫處施作",
+"start": "2025-03-24",
+"end": "2025-12-07",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.10",
+"title": "港灣用沉箱，減壓式沉箱接縫處施作"
+},
+{
+"id": "乙_四_11",
+"name": "乙.四.11 自來水給水、排水、鋪面及水電工程",
+"start": "2025-05-23",
+"end": "2026-04-03",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.11",
+"title": "自來水給水、排水、鋪面及水電工程"
+},
+{
+"id": "乙_四_12",
+"name": "乙.四.12 現有方塊吊離及堆儲",
+"start": "2025-07-28",
+"end": "2025-08-31",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.12",
+"title": "現有方塊吊離及堆儲"
+},
+{
+"id": "乙_四_13",
+"name": "乙.四.13 土質改良，擠壓砂樁",
+"start": "2025-04-23",
+"end": "2025-06-22",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.四.13",
+"title": "土質改良，擠壓砂樁"
+},
+{
+"id": "乙_五",
+"name": "乙.五 永久護岸末端工程(碼頭附屬設施及道路照明)",
+"start": "2027-02-20",
+"end": "2027-05-21",
+"progress": 0,
+"custom_class": "gB_task",
+"group": "gB",
+"kind": "task",
+"code": "乙.五",
+"title": "永久護岸末端工程(碼頭附屬設施及道路照明)"
+},
+{
+"id": "G_丙",
+"name": "【丙】臺北港南一碼頭新建工程",
+"start": "2026-02-06",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "gC_group",
+"group": "gC",
+"kind": "group",
+"code": "丙",
+"title": "臺北港南一碼頭新建工程"
+},
+{
+"id": "丙_一",
+"name": "丙.一 臺北港南一碼頭新建工程",
+"start": "2026-04-16",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "gC_summary",
+"group": "gC",
+"kind": "summary",
+"code": "丙.一",
+"title": "臺北港南一碼頭新建工程"
+},
+{
+"id": "丙_一_1",
+"name": "丙.一.1 港灣用沉箱，沉箱製造，SC03沉箱製作",
+"start": "2026-04-16",
+"end": "2027-04-21",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.1",
+"title": "港灣用沉箱，沉箱製造，SC03沉箱製作"
+},
+{
+"id": "丙_一_2",
+"name": "丙.一.2 拋石，卵塊石及拋放(新購料)",
+"start": "2026-08-14",
+"end": "2027-05-21",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.2",
+"title": "拋石，卵塊石及拋放(新購料)"
+},
+{
+"id": "丙_一_3",
+"name": "丙.一.3 港灣用沉箱，沉箱拖放，沉箱儲存、拖航、安放及回填砂",
+"start": "2026-09-13",
+"end": "2027-06-20",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.3",
+"title": "港灣用沉箱，沉箱拖放，沉箱儲存、拖航、安放及回填砂"
+},
+{
+"id": "丙_一_4",
+"name": "丙.一.4 碎石料及鋪設、封頂混凝土",
+"start": "2026-10-14",
+"end": "2027-07-20",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.4",
+"title": "碎石料及鋪設、封頂混凝土"
+},
+{
+"id": "丙_一_5",
+"name": "丙.一.5 港灣用沉箱，SC03沉箱接縫處施作",
+"start": "2027-02-20",
+"end": "2027-08-19",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.5",
+"title": "港灣用沉箱，SC03沉箱接縫處施作"
+},
+{
+"id": "丙_一_6",
+"name": "丙.一.6 冠牆結構施工作業",
+"start": "2027-03-22",
+"end": "2027-09-18",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.6",
+"title": "冠牆結構施工作業"
+},
+{
+"id": "丙_一_7",
+"name": "丙.一.7 沉箱背填防漏砂",
+"start": "2027-01-14",
+"end": "2027-07-20",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.7",
+"title": "沉箱背填防漏砂"
+},
+{
+"id": "丙_一_8",
+"name": "丙.一.8 岸電電氣設施及管線工程、照明設備工程、岸水設施及管路工程",
+"start": "2027-07-20",
+"end": "2027-10-19",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.8",
+"title": "岸電電氣設施及管線工程、照明設備工程、岸水設施及管路工程"
+},
+{
+"id": "丙_一_9",
+"name": "丙.一.9 碼頭附屬設施，繫船柱，雙曲柱，橡膠防舷材，標誌",
+"start": "2027-09-18",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.一.9",
+"title": "碼頭附屬設施，繫船柱，雙曲柱，橡膠防舷材，標誌"
+},
+{
+"id": "丙_二",
+"name": "丙.二 碼頭排水及舖面工程",
+"start": "2027-03-22",
+"end": "2027-12-19",
+"progress": 0,
+"custom_class": "gC_summary",
+"group": "gC",
+"kind": "summary",
+"code": "丙.二",
+"title": "碼頭排水及舖面工程"
+},
+{
+"id": "丙_二_1",
+"name": "丙.二.1 土質改良，擠壓砂樁",
+"start": "2027-05-21",
+"end": "2027-08-19",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.二.1",
+"title": "土質改良，擠壓砂樁"
+},
+{
+"id": "丙_二_2",
+"name": "丙.二.2 排水管溝，集水井製作",
+"start": "2027-03-22",
+"end": "2027-09-18",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.二.2",
+"title": "排水管溝，集水井製作"
+},
+{
+"id": "丙_二_3",
+"name": "丙.二.3 路基整理，級配粒料基層，級配粒料底層",
+"start": "2027-08-19",
+"end": "2027-11-19",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.二.3",
+"title": "路基整理，級配粒料基層，級配粒料底層"
+},
+{
+"id": "丙_二_4",
+"name": "丙.二.4 RC舖面及鋪設",
+"start": "2027-09-18",
+"end": "2027-12-19",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.二.4",
+"title": "RC舖面及鋪設"
+},
+{
+"id": "丙_三",
+"name": "丙.三 浚填工程",
+"start": "2026-02-06",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "gC_summary",
+"group": "gC",
+"kind": "summary",
+"code": "丙.三",
+"title": "浚填工程"
+},
+{
+"id": "丙_三_1",
+"name": "丙.三.1 碼頭填築(陸運填土)",
+"start": "2027-03-22",
+"end": "2027-09-18",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.三.1",
+"title": "碼頭填築(陸運填土)"
+},
+{
+"id": "丙_三_2",
+"name": "丙.三.2 浚挖土砂海拋(海拋至三四期水域，採挖方計價)",
+"start": "2026-02-06",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.三.2",
+"title": "浚挖土砂海拋(海拋至三四期水域，採挖方計價)"
+},
+{
+"id": "丙_四",
+"name": "丙.四 臨時圍籬工程",
+"start": "2027-09-18",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.四",
+"title": "臨時圍籬工程"
+},
+{
+"id": "丙_五",
+"name": "丙.五 假設工程",
+"start": "2026-02-06",
+"end": "2027-12-30",
+"progress": 0,
+"custom_class": "gC_task",
+"group": "gC",
+"kind": "task",
+"code": "丙.五",
+"title": "假設工程"
+},
+{
+"id": "G_他案",
+"name": "【他案】他案介面（影響要徑）",
+"start": "2024-01-01",
+"end": "2025-09-30",
+"progress": 0,
+"custom_class": "gX_group",
+"group": "gX",
+"kind": "group",
+"code": "他案",
+"title": "他案介面（影響要徑）"
+},
+{
+"id": "他案_1",
+"name": "他案.1 物流倉儲區二期中隔堤沉箱(8座回收)起浮",
+"start": "2024-01-01",
+"end": "2024-09-30",
+"progress": 0,
+"custom_class": "gX_ext",
+"group": "gX",
+"kind": "ext",
+"code": "他案.1",
+"title": "物流倉儲區二期中隔堤沉箱(8座回收)起浮"
+},
+{
+"id": "他案_2",
+"name": "他案.2 S01~S03碼頭沉箱(30座)安放(含沉箱間隙榫槽與沉箱後側防漏砂設施)",
+"start": "2024-10-01",
+"end": "2025-09-30",
+"progress": 0,
+"custom_class": "gX_ext",
+"group": "gX",
+"kind": "ext",
+"code": "他案.2",
+"title": "S01~S03碼頭沉箱(30座)安放(含沉箱間隙榫槽與沉箱後側防漏砂設施)"
+}
+];
+(function(){
+  var today = new Date(); today.setHours(0,0,0,0);
+  function roc(s){ var d=new Date(s); return (d.getFullYear()-1911)+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0'); }
+  TASKS.forEach(function(t){
+    if (new Date(t.end) < today && t.kind!=='group') t.custom_class += '_done';
+  });
+  var state = {g:'all', v:'Year', upcoming:false};
+  var gantt = null;
+  function scrollDate(){ var d=new Date(today); d.setMonth(d.getMonth()-8); return d.toISOString().slice(0,10); }
+
+  function current(){
+    return TASKS.filter(function(t){
+      if (state.g!=='all' && t.group!==state.g) return false;
+      if (state.upcoming && t.kind!=='group' && new Date(t.end) < today) return false;
+      return true;
+    });
+  }
+  function render(){
+    var list = current();
+    document.getElementById('gantt-box').innerHTML = '<svg id="gantt"></svg>';
+    gantt = new Gantt('#gantt', list, {
+      view_mode: state.v,
+      readonly: true,
+      language: 'zh-TW',
+      bar_height: 22,
+      padding: 14,
+      holidays: {},
+      is_weekend: function(){ return false; },
+      today_button: true,
+      scroll_to: state.v==='Month' ? scrollDate() : 'start',
+      infinite_padding: false,
+      auto_move_label: true,
+      container_height: Math.min(window.innerHeight - 120, 40 + list.length * 36 + 90),
+      popup: function(ctx){
+        var t = ctx.task;
+        var days = Math.round((new Date(t.end) - new Date(t.start)) / 86400000);
+        var st = new Date(t.end) < today ? '預定已完成' : (new Date(t.start) > today ? '預定未開始' : '預定進行中');
+        ctx.set_title(t.title);
+        ctx.set_subtitle(t.kind==='group' ? '工程分類' : ('項次 ' + t.code));
+        ctx.set_details('預定：' + roc(t.start) + ' ～ ' + roc(t.end) + '<br>約 ' + days + ' 日曆天<br>狀態：' + st);
+      }
+    });
+  }
+  document.querySelectorAll('[data-g]').forEach(function(b){
+    b.onclick=function(){ document.querySelectorAll('[data-g]').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); state.g=b.dataset.g; render(); };
+  });
+  document.querySelectorAll('[data-v]').forEach(function(b){
+    b.onclick=function(){ document.querySelectorAll('[data-v]').forEach(function(x){x.classList.remove('active');}); b.classList.add('active'); state.v=b.dataset.v; render(); };
+  });
+  document.getElementById('btnUpcoming').onclick=function(){ state.upcoming=!state.upcoming; this.classList.toggle('active', state.upcoming); render(); };
+  render();
+})();
+</script>
+</body>
+</html>
