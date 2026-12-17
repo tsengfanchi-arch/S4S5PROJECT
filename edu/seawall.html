@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>永久護岸施工3D動畫</title>
+<meta name="claude:search" content="永久護岸施工 3D 動畫：以可旋轉的剖面模型逐步播放十一個施工工序，側欄列出每個工序的監造抽查重點，可切換高畫質與流暢模式。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -23,6 +24,7 @@ h1{font-size:clamp(28px,4vw,44px);line-height:1.08;margin:0 0 6px;font-weight:90
 .viewer{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,1fr);height:min(78vh,760px);min-height:480px;border-block:1px solid var(--line)}
 .stage{position:relative;background:#cfdfe0;overflow:hidden}
 #view{position:absolute;inset:0}#view canvas{display:block;width:100%;height:100%;outline:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:#14201f}
 #labels{position:absolute;inset:0;pointer-events:none}
 .lb{position:absolute;transform:translate(-50%,-100%);font-size:13px;font-weight:500;background:rgba(20,32,31,.82);color:#fff;padding:2px 8px;border-radius:4px;white-space:nowrap;transition:opacity .3s}
 .lb::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:8px;background:rgba(20,32,31,.82)}
@@ -71,6 +73,7 @@ input[type=range]{flex:1;accent-color:var(--sea);height:44px}
 <section class="viewer">
 <div class="stage"><div id="view" aria-label="永久護岸施工三維動畫"></div>
 <div id="labels"></div>
+<div id="load">3D 模型載入中…</div>
 <div class="hint">拖曳旋轉・滾輪縮放・右鍵平移</div></div>
 <aside class="side"><div class="cap" aria-live="polite"><div class="n" id="sn"></div><h2 id="st"></h2><p id="sd"></p><ul id="ss"></ul></div>
 <div class="qc" aria-live="polite"><div class="qh"><h3 id="qt"></h3><p id="qtb"></p></div><div class="qg" id="qg"></div><p class="qhz" id="qhz"></p><p class="qn" id="qn"></p><p class="lg">☆ 檢驗停留點　★ 安衛查驗點（監造計畫修訂七版第七章）</p></div>
@@ -84,6 +87,7 @@ input[type=range]{flex:1;accent-color:var(--sea);height:44px}
 <select id="speed" aria-label="播放速度"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 <button id="follow" aria-pressed="true">鏡頭跟隨</button>
 <button id="lab" aria-pressed="true">標註</button>
+<button id="hq" aria-pressed="true">高畫質</button>
 </div>
 
 <ol class="steps" id="steps"></ol>
@@ -98,9 +102,16 @@ input[type=range]{flex:1;accent-color:var(--sea);height:44px}
 <li>背填順序：先填卵塊石及濾料至方塊頂 → 施作冠牆 → 續填至設計高程 → 鋪濾布 → 回填砂。</li>
 </ul>
 </section>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script>addEventListener('error',()=>{const l=document.getElementById('load');if(l)l.textContent='3D 模型無法載入，請確認網路連線並改用新版 Chrome 或 Edge 開啟。'},true)</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {TexturePass} from 'three/addons/postprocessing/TexturePass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 {
 const $=s=>document.querySelector(s);
 const cl=v=>Math.max(0,Math.min(1,v)), lerp=(a,b,t)=>a+(b-a)*t, ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
@@ -134,23 +145,41 @@ const prog=(i,a=0,b=1)=>cl((cl((T-start[i])/ST[i].d)-a)/(b-a));
 
 const view=$('#view');
 const R=new THREE.WebGLRenderer({antialias:true});
-R.setPixelRatio(Math.min(2,devicePixelRatio));R.localClippingEnabled=true;R.shadowMap.enabled=true;R.outputEncoding=THREE.sRGBEncoding;
+R.setPixelRatio(Math.min(2,devicePixelRatio));R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=1.05;
 view.appendChild(R.domElement);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(40,1,.5,600);
 cam.position.set(...ST[0].c[0]);
-const ctl=new THREE.OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.target.set(...ST[0].c[1]);
+const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.target.set(...ST[0].c[1]);
 ctl.addEventListener('start',()=>{follow=false;$('#follow').setAttribute('aria-pressed','false')});
-scene.add(new THREE.HemisphereLight(0xffffff,0x556066,.8));
-const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(-30,50,45);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+scene.add(new THREE.HemisphereLight(0xdcecf5,0x6b6558,.75));
+const sun=new THREE.DirectionalLight(0xfff1dc,3);sun.position.set(-34,44,40);sun.shadow.normalBias=.06;sun.shadow.bias=-.0004;sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-45,right:45,top:35,bottom:-35});scene.add(sun);
 const isDark=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
-const sky=()=>{const c=new THREE.Color(isDark()?0x1b2a2e:0xd3e3e4);scene.background=c;scene.fog=new THREE.Fog(c,90,220)};sky();
+// 天空：程式繪製的全景圖，同時當背景與環境反射
+const rand=seed=>{let q=seed;return()=>(q=(q*16807)%2147483647)/2147483647};
+function skyTex(dark){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);
+for(const [p,k] of dark?[[0,'#0c1a26'],[.35,'#1c3442'],[.49,'#4a6068'],[.505,'#26393f'],[1,'#141f23']]:[[0,'#4f8fc0'],[.3,'#8fbfdc'],[.49,'#e3eeef'],[.505,'#dbe7e8'],[.62,'#c2d3d6'],[1,'#9fb3b6']])gr.addColorStop(p,k);g.fillStyle=gr;g.fillRect(0,0,2048,1024);
+const rn=rand(77);for(let i=0;i<26;i++){const x=rn()*2048,y=250+rn()*190,w=90+rn()*190,n=16;for(let j=0;j<n;j++){const t=j/n-.5,px=x+t*w*2,py=y-rn()*w*.16*(1-Math.abs(t)*1.6),rr=w*(.16+rn()*.16)*(1-Math.abs(t));for(const d of[-2048,0,2048]){const q=g.createRadialGradient(px+d,py,0,px+d,py,rr);q.addColorStop(0,dark?'rgba(150,170,180,.10)':'rgba(255,255,255,.30)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(px+d-rr,py-rr,rr*2,rr*2)}}}
+if(!dark){const x=(Math.atan2(40,-34)/(2*Math.PI)+.5)*2048,y=1024*(.5-Math.asin(44/68.5)/Math.PI),q=g.createRadialGradient(x,y,0,x,y,210);q.addColorStop(0,'rgba(255,255,250,1)');q.addColorStop(.12,'rgba(255,250,235,.85)');q.addColorStop(1,'rgba(255,245,225,0)');g.fillStyle=q;g.fillRect(x-210,y-210,420,420)}
+const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.mapping=THREE.EquirectangularReflectionMapping;return t}
+const skies={};
+const sky=()=>{const d=isDark(),t=skies[d]||(skies[d]=skyTex(d));scene.background=t;scene.environment=t;scene.environmentIntensity=d?1:.6;sun.intensity=d?2.1:3;scene.fog=new THREE.Fog(d?0x3c5058:0xd8e5e6,110,300)};sky();
 new MutationObserver(sky).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sky);
 
 function tex(bg,cols,n,r0,r1,rep,seed){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,256,256);let s=seed;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
 for(let i=0;i<n;i++){const x=rn()*256,y=rn()*256,r=r0+rn()*(r1-r0),e=.6+rn()*.4,a=rn()*3,col=cols[i%cols.length];for(const dx of[-256,0,256])for(const dy of[-256,0,256]){g.fillStyle=col;g.beginPath();g.ellipse(x+dx,y+dy,r,r*e,a,0,7);g.fill();g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.ellipse(x+dx-r*.25,y+dy-r*.25,r*.4,r*.28,a,0,7);g.fill()}}
-const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=THREE.sRGBEncoding;return t}
+const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+// 由灰階高度圖算出法線貼圖，讓平面有凹凸受光
+const SZ=512,wrap=i=>(i+SZ)%SZ;
+function noise(seed,cells){const rn=rand(seed),g=new Float32Array(cells*cells).map(()=>rn()),sm=t=>t*t*(3-2*t);return(x,y)=>{const u=x/SZ*cells,v=y/SZ*cells,i=Math.floor(u),j=Math.floor(v),a=sm(u-i),b=sm(v-j),G=(p,q)=>g[(q%cells)*cells+p%cells];return lerp(lerp(G(i,j),G(i+1,j),a),lerp(G(i,j+1),G(i+1,j+1),a),b)}}
+function normalFrom(h,k,rep){const c=document.createElement('canvas');c.width=c.height=SZ;const g=c.getContext('2d'),im=g.createImageData(SZ,SZ);for(let y=0;y<SZ;y++)for(let x=0;x<SZ;x++){const dx=(h[y*SZ+wrap(x-1)]-h[y*SZ+wrap(x+1)])*k,dy=(h[wrap(y+1)*SZ+x]-h[wrap(y-1)*SZ+x])*k,l=Math.hypot(dx,dy,1),i=(y*SZ+x)*4;im.data[i]=(dx/l*.5+.5)*255;im.data[i+1]=(dy/l*.5+.5)*255;im.data[i+2]=(1/l*.5+.5)*255;im.data[i+3]=255}g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=8;return t}
+function grain(seed,cells,k,rep){const fs=cells.map((c,i)=>[noise(seed+i*13,c),1/(i+1)]),h=new Float32Array(SZ*SZ);for(let y=0;y<SZ;y++)for(let x=0;x<SZ;x++){let v=0;for(const [f,w] of fs)v+=f(x,y)*w;h[y*SZ+x]=v}return normalFrom(h,k,rep)}
+// 混凝土：色差、氣孔、模板接縫
+function concrete(base,seed,rep,lines){const c=document.createElement('canvas');c.width=c.height=SZ;const g=c.getContext('2d'),im=g.createImageData(SZ,SZ),n1=noise(seed,5),n2=noise(seed+3,19),n3=noise(seed+5,128),st=noise(seed+9,32),h=new Float32Array(SZ*SZ),rn=rand(seed+21),pit=new Float32Array(SZ*SZ);
+for(let i=0;i<420;i++){const px=rn()*SZ|0,py=rn()*SZ|0,pr=.6+rn()*1.7;for(let a=-3;a<4;a++)for(let b=-3;b<4;b++){const e=1-Math.hypot(a,b)/pr;if(e>0)pit[wrap(py+b)*SZ+wrap(px+a)]=Math.max(pit[wrap(py+b)*SZ+wrap(px+a)],e)}}
+for(let y=0;y<SZ;y++)for(let x=0;x<SZ;x++){const i=y*SZ+x,ln=lines&&(y%(SZ/lines)<2||x%(SZ/2)<2)?1:0,p=pit[i],v=1+(n1(x,y)-.5)*.1+(n2(x,y)-.5)*.1+(n3(x,y)-.5)*.07+(st(x,y*.12)-.5)*.07-p*.28-ln*.16;h[i]=n3(x,y)*.25+n2(x,y)*.4-p*1.3-ln*1.2;for(let k=0;k<3;k++)im.data[i*4+k]=base[k]*v;im.data[i*4+3]=255}
+g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return{map:t,normalMap:normalFrom(h,1.3,rep)}}
 const M=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.92,metalness:0},o));
 const mat={
 hard:M({map:tex('#5b5048',['#4a413a','#6a5d52'],260,3,9,.12,3)}),
@@ -164,17 +193,31 @@ fabric:M({color:0xe8e4da}),
 sand:M({map:tex('#d6c08f',['#c9b27f','#e2cf9f'],1800,.6,1.6,.25,23)}),
 fill:M({map:tex('#c9b282',['#bba476','#d6c194'],1800,.6,1.6,.25,29)}),
 tube:M({color:0x5b6d78}),
-conc:M({color:0xb9b9b3,roughness:.8}),conc2:M({color:0xa9aaa4,roughness:.8}),
-crown:M({color:0xc8c7c0,roughness:.75}),
+conc:M({...concrete([196,195,187],41,1,0),roughness:.82}),conc2:M({...concrete([178,179,172],59,1,0),roughness:.82}),
+crown:M({...concrete([208,206,198],83,.28,2),roughness:.75}),
 sub:M({map:tex('#9d958a',['#8a8278','#b0a89c'],1500,.8,2,.3,31)}),
 base:M({map:tex('#8f887e',['#7d766d','#a39b90'],1500,1,2.4,.3,37)}),
-ac:M({color:0x2f3133,roughness:.95}),
+ac:M({map:tex('#3a3c3e',['#2c2e30','#4b4d4f','#35373a'],5200,.5,1.3,.3,43),roughness:.95}),
 pile:M({color:0xd9822b,roughness:.8}),
-yel:M({color:0xf2b705,roughness:.55,metalness:.1}),hull:M({color:0x7f2f1d,roughness:.7}),deck:M({color:0x5f6566}),dark:M({color:0x2b2f31}),white:M({color:0xf2f2ee}),blk:M({color:0x1b1d1e,roughness:.6})};
+yel:M({color:0xf2b705,roughness:.55,metalness:.1}),hull:M({color:0x7f2f1d,roughness:.7}),deck:M({color:0x5f6566}),dark:M({color:0x2b2f31}),white:M({color:0xf2f2ee}),blk:M({color:0x232627,roughness:.6})};
+{const nr=grain(5,[18,40,90],5,.3),ns=grain(9,[60,150],1.6,.25);for(const k of['rock','rock2','cobble','hard'])mat[k].normalMap=nr;for(const k of['sub','base','soil','dredge','sand','fill','filter','ac'])mat[k].normalMap=ns}
 
 function prism(pts,m){const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));const me=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false,curveSegments:1}),m);me.position.z=-L/2;me.castShadow=me.receiveShadow=true;scene.add(me);return me}
 const layers=[];
-function layer(pts,m0,st,a=0,b=1,o={}){const m=m0.clone(),ax=o.axis||'y',k=ax==='y'?1:0;const P=new THREE.Plane(ax==='y'?new THREE.Vector3(0,-1,0):new THREE.Vector3(-1,0,0),0);m.clippingPlanes=[P];m.clipShadows=true;const me=prism(pts,m);const v=pts.map(q=>q[k]);layers.push({me,P,v0:Math.min(...v)-.05,v1:Math.max(...v)+.05,st,a,b,rev:o.rev,sp:o.split});return me}
+function layer(pts,m0,st,a=0,b=1,o={}){const m=m0.clone(),ax=o.axis||'y',k=ax==='y'?1:0;const P=new THREE.Plane(ax==='y'?new THREE.Vector3(0,-1,0):new THREE.Vector3(-1,0,0),0);m.clippingPlanes=[P];m.clipShadows=true;const me=prism(pts,m);const v=pts.map(q=>q[k]);const cg=new THREE.BufferGeometry();cg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(36),3));cg.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(36),3));cg.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(24),2));const cm=m0.clone();cm.side=THREE.DoubleSide;const cap=new THREE.Mesh(cg,cm);cap.frustumCulled=false;cap.receiveShadow=true;cap.visible=false;scene.add(cap);const it={cap,pts,ax,me,P,v0:Math.min(...v)-.05,v1:Math.max(...v)+.05,st,a,b,rev:o.rev,sp:o.split};layers.push(it);if(o.stone)stones(it,o.stone);return me}
+// 施工中的頂面：在目前高度補一片剖切面，避免看到空心模型
+function capAt(l,c){const k=l.ax==='y'?1:0,j=1-k,n=l.pts.length,xs=[];for(let i=0;i<n;i++){const a=l.pts[i],b=l.pts[(i+1)%n];if((a[k]<=c)!==(b[k]<=c))xs.push(a[j]+(b[j]-a[j])*(c-a[k])/(b[k]-a[k]))}xs.sort((a,b)=>a-b);
+const g=l.cap.geometry,p=g.attributes.position,q=g.attributes.normal,u=g.attributes.uv,z=L/2;let v=0;for(let i=0;i+1<xs.length&&v<12;i+=2)for(const [a,b] of[[i,z],[i+1,z],[i+1,-z],[i,z],[i+1,-z],[i,-z]]){const t=xs[a];k?p.setXYZ(v,t,c-.004,b):p.setXYZ(v,c-.004,t,b);k?q.setXYZ(v,0,1,0):q.setXYZ(v,1,0,0);u.setXY(v,t,b);v++}
+g.setDrawRange(0,v);p.needsUpdate=q.needsUpdate=u.needsUpdate=true}
+// 立體石塊：散佈於剖面與坡面，隨拋石高度逐顆出現
+const rockG=[0,1,2].map(k=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position,f=(x,y,z)=>1+.2*Math.sin(x*3.1+k*2)+.17*Math.sin(y*4.3+k*5)+.15*Math.sin(z*3.7+k);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),d=f(x,y,z);p.setXYZ(i,x*d,y*d*.78,z*d)}g.computeVertexNormals();return g});
+const stoneM=M({color:0xffffff,roughness:.95,flatShading:true});const stoneSets=[];
+function stones(l,o){const P=l.pts,n=P.length,rn=rand(o.seed||7),S=[],inside=(x,y)=>{let f=false;for(let i=0,j=n-1;i<n;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])f=!f}return f};
+const add=(x,y,z,s)=>S.push([x,y,z,s*(.7+rn()*.6)]),X=P.map(p=>p[0]),Y=P.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),st=o.r*1.75,m=o.r*.75;
+for(let x=x0;x<x1;x+=st)for(let y=y0;y<y1;y+=st)for(const z of[L/2-o.r*.45,-L/2+o.r*.45]){const a=x+rn()*st,b=y+rn()*st;if([[0,0],[m,0],[-m,0],[0,m],[0,-m]].every(d=>inside(a+d[0],b+d[1])))add(a,b,z,o.r)}
+for(const i of o.edges){const a=P[i],b=P[(i+1)%n],len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/len,ny=(b[0]-a[0])/len,sg=ny<0?-1:1;for(let t=m;t<len-m;t+=st)for(let z=-L/2+o.r;z<L/2-o.r;z+=st){const q=(t+rn()*st*.6)/len;add(a[0]+(b[0]-a[0])*q-nx*sg*o.r*.5,a[1]+(b[1]-a[1])*q-ny*sg*o.r*.5,z+(rn()-.5)*st*.6,o.r)}}
+S.sort((a,b)=>a[1]-b[1]);const D=new THREE.Object3D(),C0=new THREE.Color();l.st3=[0,1,2].map(k=>{const A=S.filter((_,i)=>i%3===k),im=new THREE.InstancedMesh(rockG[k],stoneM,A.length);A.forEach((q,i)=>{D.position.set(q[0],q[1],q[2]);D.rotation.set(rn()*6,rn()*6,rn()*6);D.scale.setScalar(q[3]);D.updateMatrix();im.setMatrixAt(i,D.matrix);im.setColorAt(i,C0.set(o.cols[Math.floor(rn()*o.cols.length)]))});im.castShadow=im.receiveShadow=true;im.frustumCulled=false;im.count=0;scene.add(im);stoneSets.push(im);return{im,ys:A.map(q=>q[1]+q[3]*.4)}})}
+const ROCKC=['#8d867b','#76706a','#a1988b','#69645e','#95897a'],COBC=['#a59a89','#8d8272','#b8ad9c','#7f7668'];
 // 地層與既有設施
 prism([[-80,-16],[80,-16],[80,-7.7],[-80,-7.7]],mat.hard);
 prism([[-80,-7.7],[-4.5,-7.7],[-9.7,-2.5],[-80,-2.5]],mat.soil);
@@ -183,15 +226,16 @@ prism([[24,-2.5],[30,-2.5],[30,3.7],[27,3.7]],mat.tube);
 prism([[30,-2.5],[80,-2.5],[80,3.7],[30,3.7]],mat.fill);
 layer([[-9.7,-2.5],[-4.5,-7.7],[17,-7.7],[22.2,-2.5]],mat.dredge,1,0,1,{rev:1});
 // 新建構造
-layer([[-2.2,-7.7],[-1,-6.5],[8.5,-6.5],[9.7,-7.7]],mat.rock,2,.05,.95);
+layer([[-2.2,-7.7],[-1,-6.5],[8.5,-6.5],[9.7,-7.7]],mat.rock,2,.05,.95,{stone:{r:.3,edges:[0,1,2],cols:ROCKC,seed:11}});
+const blkM=[mat.conc,mat.conc2,mat.conc.clone(),mat.conc2.clone()];blkM[2].color.set('#f0ede4');blkM[3].color.set('#f4f6f4');
 const C=[['A',7,-6.5],['B',6,-5],['C',4.6,-3.5],['D',3.2,-2]],U=6,blocks=[];
 C.forEach(([n,w,y0],ci)=>{const bl=L/U,cuts=[-L/2];for(let z=-L/2+(ci%2?bl/2:bl);z<L/2-.01;z+=bl)cuts.push(z);cuts.push(L/2);
-for(let u=0;u<cuts.length-1;u++){const len=cuts[u+1]-cuts[u],m=new THREE.Mesh(new THREE.BoxGeometry(w-.03,1.45,len-.12),ci%2?mat.conc2:mat.conc);const y=y0+.75,z=(cuts[u]+cuts[u+1])/2;m.castShadow=m.receiveShadow=true;m.visible=false;scene.add(m);blocks.push({m,x:w/2,y,z})}});
-layer([[3.2,2.1],[4.7,2.1],[13.5,-7.7],[9.7,-7.7],[8.5,-6.5],[7,-6.5],[7,-5],[6,-5],[6,-3.5],[4.6,-3.5],[4.6,-2],[3.2,-2]],mat.rock2,4,0,.4,{split:{y:-.5,st:7,a:0,b:.35}});
-layer([[4.7,2.1],[6.1,2.1],[14.9,-7.7],[13.5,-7.7]],mat.cobble,4,.4,.7,{split:{y:-.5,st:7,a:.35,b:.55}});
+for(let u=0;u<cuts.length-1;u++){const len=cuts[u+1]-cuts[u],m=new THREE.Mesh(new RoundedBoxGeometry(w-.03,1.45,len-.12,2,.07),blkM[(ci*5+u*3)%4]);const y=y0+.75,z=(cuts[u]+cuts[u+1])/2;m.castShadow=m.receiveShadow=true;m.visible=false;scene.add(m);blocks.push({m,x:w/2,y,z})}});
+layer([[3.2,2.1],[4.7,2.1],[13.5,-7.7],[9.7,-7.7],[8.5,-6.5],[7,-6.5],[7,-5],[6,-5],[6,-3.5],[4.6,-3.5],[4.6,-2],[3.2,-2]],mat.rock2,4,0,.4,{stone:{r:.2,edges:[0,1],cols:ROCKC,seed:23},split:{y:-.5,st:7,a:0,b:.35}});
+layer([[4.7,2.1],[6.1,2.1],[14.9,-7.7],[13.5,-7.7]],mat.cobble,4,.4,.7,{stone:{r:.12,edges:[],cols:COBC,seed:31},split:{y:-.5,st:7,a:.35,b:.55}});
 layer([[6.1,2.1],[7.5,2.1],[16.3,-7.7],[14.9,-7.7]],mat.filter,4,.7,1,{split:{y:-.5,st:7,a:.55,b:.75}});
 layer([[7.5,2.1],[7.65,2.1],[16.45,-7.7],[16.3,-7.7]],mat.fabric,7,.75,1);
-layer([[0,-6.5],[0,-6],[-2,-6],[-3.7,-7.7],[-2.2,-7.7],[-1,-6.5]],mat.rock,5,.05,.95);
+layer([[0,-6.5],[0,-6],[-2,-6],[-3.7,-7.7],[-2.2,-7.7],[-1,-6.5]],mat.rock,5,.05,.95,{stone:{r:.26,edges:[1,2],cols:ROCKC,seed:47}});
 layer([[0,-.5],[3.2,-.5],[3.2,4],[0,4]],mat.crown,6,.2,1);
 const sandMe=layer([[3.2,2.1],[7.65,2.1],[16.45,-7.7],[17,-7.7],[22.2,-2.5],[24,-2.5],[26.66,3],[3.2,3]],mat.sand,8,0,.33);
 layer([[3.2,3],[26.6,3],[26.6,3.25],[3.2,3.25]],mat.sub,9,0,.3,{axis:'x'});
@@ -210,13 +254,22 @@ for(const z of[-10.5,-3.5,3.5,10.5]){const g=new THREE.Group();const a=new THREE
 for(const z of[-12,-4,4,12]){const m=new THREE.Mesh(new THREE.BoxGeometry(.5,2.5,.9),mat.blk);m.position.set(-.25,2.55,z);m.castShadow=true;scene.add(m);acc.push({g:m,k:'f'})}
 for(let z=-L/2+.5;z<L/2;z+=3.2){const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.25,2.6),mat.yel);m.position.set(.35,4.12,z+1.3);scene.add(m);acc.push({g:m,k:'w'})}
 // 海水
-const wm=new THREE.MeshStandardMaterial({color:0x1f7f8a,transparent:true,opacity:.3,depthWrite:false,roughness:.2}),tm=new THREE.MeshStandardMaterial({color:0x2a93a0,transparent:true,opacity:.45,depthWrite:false,roughness:.15,metalness:.1});
-const water=new THREE.Mesh(new THREE.BoxGeometry(80,9.2,L-.2),wm);water.position.set(-40,-3.1,0);scene.add(water);
-const waterB=new THREE.Mesh(new THREE.BoxGeometry(24,9.2,L-.2),wm);waterB.position.set(12,-3.1,0);scene.add(waterB);
+const wNor=(()=>{const h=new Float32Array(SZ*SZ),rn=rand(99),W=[];for(let i=0;i<34;i++){const a=Math.round((rn()-.5)*2*(2+i*.4)),b=Math.round((rn()-.5)*2*(2+i*.4));if(a||b)W.push([a,b,rn()*7,1/Math.hypot(a,b)])}for(let y=0;y<SZ;y++)for(let x=0;x<SZ;x++){let v=0;for(const [a,b,f,k] of W)v+=Math.sin((a*x+b*y)/SZ*2*Math.PI+f)*k;h[y*SZ+x]=v}return normalFrom(h,5,1)})();
+const uT={value:0},uN={value:wNor};
+const tm=new THREE.MeshStandardMaterial({color:0x1b7480,transparent:true,opacity:.5,depthWrite:false,roughness:.09,metalness:0});
+tm.onBeforeCompile=q=>{q.uniforms.uT=uT;q.uniforms.uN=uN;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;');
+q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vW;uniform float uT;uniform sampler2D uN;').replace('#include <normal_fragment_maps>',`vec2 wn=texture2D(uN,vW*.045+vec2(uT*.011,uT*.006)).xy+texture2D(uN,vec2(vW.y,-vW.x)*.083+vec2(-uT*.013,uT*.015)).xy-1.;
+normal=normalize((viewMatrix*vec4(wn.x*.3,1.,-wn.y*.3,0.)).xyz);`).replace('#include <opaque_fragment>',`float fr=pow(1.-saturate(dot(normal,normalize(vViewPosition))),3.);diffuseColor.a=mix(diffuseColor.a,.97,fr);
+#include <opaque_fragment>`)};
+// 水體剖面：越深越暗
+const wm=new THREE.MeshStandardMaterial({color:0xffffff,vertexColors:true,transparent:true,opacity:.4,depthWrite:false,roughness:.3});const wmN=new THREE.MeshBasicMaterial({visible:false});
+const wbox=(w,x)=>{const g=new THREE.BoxGeometry(w,9.2,L-.2,1,8,1),p=g.attributes.position,c=[],a=new THREE.Color('#4fb7bd'),b=new THREE.Color('#0a3f52'),t=new THREE.Color();for(let i=0;i<p.count;i++){t.copy(b).lerp(a,Math.pow(p.getY(i)/9.2+.5,1.3));c.push(t.r,t.g,t.b)}g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));const m=new THREE.Mesh(g,[wm,wm,wmN,wmN,wm,wm]);m.position.set(x,-3.1,0);scene.add(m);return m};
+const water=wbox(80,-40),waterB=wbox(24,12);
 const wg=new THREE.PlaneGeometry(104,L-.2,52,15);wg.rotateX(-Math.PI/2);wg.translate(-28,0,0);const wtop=new THREE.Mesh(wg,tm);wtop.position.y=1.5;scene.add(wtop);const wpos=wg.attributes.position;
 const wg2=new THREE.PlaneGeometry(80,L-.2,40,15);wg2.rotateX(-Math.PI/2);wg2.translate(-40,0,0);const wtop2=new THREE.Mesh(wg2,tm);wtop2.position.y=1.5;scene.add(wtop2);
 // 船機（依現場配置，各以一艘代表）
 Object.assign(mat,{rust:M({color:0x6b3a26,roughness:.85}),teal:M({color:0x1f9e93,roughness:.45,metalness:.25}),green:M({color:0x2c4a3b,roughness:.8}),blue:M({color:0x1e4f9e,roughness:.55}),mud:M({color:0x4a4237}),steel:M({color:0xa7b0b5,roughness:.3,metalness:.8}),glass:M({color:0x16313b,roughness:.08,metalness:.6}),red:M({color:0xb3261e,roughness:.6}),gray:M({color:0x6d7275,roughness:.6,metalness:.3}),plate:M({color:0x7c7f80,roughness:.9})});
+{const nh=grain(71,[8,60,170],.5,.12);for(const k of['rust','green','blue','plate','gray','hull'])if(mat[k])mat[k].normalMap=nh}
 const grT=(()=>{const c=document.createElement('canvas');c.width=64;c.height=16;const g=c.getContext('2d');g.fillStyle='#262829';g.fillRect(0,0,64,16);g.fillStyle='#4b4f52';for(let x=0;x<64;x+=8)g.fillRect(x,0,4,16);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
 const box=(w,h,d,m,x,y,z,g)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
 const cyl=(r,h,m,x,y,z,g,rx=0,rz=0,n=14)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,n),m);o.position.set(x,y,z);o.rotation.set(rx,0,rz);o.castShadow=true;g.add(o);return o};
@@ -322,7 +375,7 @@ const LB=[['現有海床 約EL.−2.5m',[-30,-2.5,15.2],0],['硬層或岩盤',[-
 
 function update(time){
 const i=cur();
-for(const l of layers){const q=prog(l.st,l.a,l.b);let c;if(l.sp){const q2=prog(l.sp.st,l.sp.a,l.sp.b);c=q2>0?lerp(l.sp.y,l.v1,q2):lerp(l.v0,l.sp.y,q)}else c=lerp(l.v0,l.v1,l.rev?1-q:q);l.me.visible=c>l.v0+.001;l.P.constant=c}
+for(const l of layers){const q=prog(l.st,l.a,l.b);let c;if(l.sp){const q2=prog(l.sp.st,l.sp.a,l.sp.b);c=q2>0?lerp(l.sp.y,l.v1,q2):lerp(l.v0,l.sp.y,q)}else c=lerp(l.v0,l.v1,l.rev?1-q:q);l.me.visible=c>l.v0+.001;l.P.constant=c;const gr=c>l.v0+.03&&c<l.v1-.03;l.cap.visible=gr;if(gr)capAt(l,c);if(l.st3)for(const s3 of l.st3){let a=0,b=s3.ys.length;while(a<b){const h=a+b>>1;s3.ys[h]<=c?a=h+1:b=h}s3.im.count=a;s3.im.visible=a>0}}
 // 方塊：由吊排平台船甲板吊起、迴轉、沉放
 const bp=prog(3,0,.95),N=blocks.length;let hook=null;
 crB.visible=cBoom.visible=hoist.visible=pend.visible=hookB.visible=i===3;
@@ -373,7 +426,7 @@ const l9=T>=tot?1:i===10?prog(10):i>10?1:0;
 acc.forEach(a=>{if(a.k==='b'){const s=cl(l9/.35);a.g.visible=s>0;a.g.position.y=4+(1-ease(s))*4}else if(a.k==='f'){const s=cl((l9-.3)/.35);a.g.visible=s>0;a.g.position.x=-.25-(1-ease(s))*4}else{a.g.visible=l9>.65}});
 // 海面
 const filled=T>=start[8]+ST[8].d*.33;waterB.visible=wtop.visible=!filled;wtop2.visible=filled;
-for(let k=0;k<wpos.count;k++){const x=wpos.getX(k),z=wpos.getZ(k);wpos.setY(k,Math.sin(x*.35+time*1.3)*.08+Math.cos(z*.4+time)*.06)}wpos.needsUpdate=true;
+for(let k=0;k<wpos.count;k++){const x=wpos.getX(k),z=wpos.getZ(k);wpos.setY(k,Math.sin(x*.35+time*1.3)*.08+Math.cos(z*.4+time)*.06)}wpos.needsUpdate=true;uT.value=time;
 }
 // UI
 const steps=$('#steps');steps.innerHTML=ST.map((s,k)=>`<li><button data-k="${k}"><b>${k+1}</b><span>${s.t}</span></button></li>`).join('');
@@ -395,14 +448,21 @@ $('#follow').onclick=e=>{follow=!follow;e.currentTarget.setAttribute('aria-press
 $('#lab').onclick=e=>{showLab=!showLab;e.currentTarget.setAttribute('aria-pressed',showLab)};
 sbtn.forEach(b=>b.onclick=()=>go(+b.dataset.k));
 addEventListener('keydown',e=>{if(e.target.closest('input,select'))return;if(e.code==='Space'){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')go(cur()+1);else if(e.key==='ArrowLeft')go(cur()-1)});
-const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(view);
+// 高畫質：多重取樣＋環境遮蔽；流暢：直接繪製
+let rt=null,comp=null,ao=null,hq=!matchMedia('(max-width:800px),(pointer:coarse)').matches,auto=true;
+function build(){rt=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4,depthTexture:new THREE.DepthTexture(4,4,THREE.UnsignedIntType)});comp=new EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}));comp.addPass(new TexturePass(rt.texture));ao=new GTAOPass(scene,cam,4,4,undefined,{radius:1.1,distanceExponent:1.4,thickness:1.2,scale:1.25,samples:10},{radius:5,samples:10});ao.setGBuffer(rt.depthTexture,undefined);ao.blendIntensity=.85;comp.addPass(ao);comp.addPass(new OutputPass())}
+function setHQ(v){hq=v;$('#hq').setAttribute('aria-pressed',v);$('#hq').textContent=v?'高畫質':'流暢';const n=v?4096:1024;if(sun.shadow.mapSize.x!==n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}resize()}
+function draw(){if(!hq){R.setRenderTarget(null);R.render(scene,cam);return}R.setRenderTarget(rt);R.render(scene,cam);R.setRenderTarget(null);comp.render()}
+function resize(){const w=view.clientWidth,h=view.clientHeight;if(!w||!h)return;const pr=Math.min(hq?1.5:1,devicePixelRatio);R.setPixelRatio(pr);if(hq){if(!comp)build();rt.setSize(Math.round(w*pr),Math.round(h*pr));comp.setPixelRatio(pr);comp.setSize(w,h)}R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+$('#hq').onclick=()=>{auto=false;setHQ(!hq)};setHQ(hq);
+const ro=new ResizeObserver(resize);ro.observe(view);
 const tv=new THREE.Vector3(),tp=new THREE.Vector3(),pv=new THREE.Vector3();
-let last=performance.now();
+let last=performance.now(),t0=last,fc=0;addEventListener('visibilitychange',()=>{t0=performance.now();fc=0});
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 if(playing){T+=dt*speed;if(T>=tot){T=tot;setPlay(false)}}
 const i=cur();update(now/1000);caption(i);
 if(follow){const c=ST[i].c,f=1-Math.exp(-dt*1.4);cam.position.lerp(tp.set(...c[0]),f);ctl.target.lerp(tv.set(...c[1]),f)}
-ctl.update();R.render(scene,cam);
+ctl.update();draw();if(fc>=0){fc++;if(fc===2){$('#load')?.remove();t0=now}if(now-t0>4000){if(auto&&hq&&fc/(now-t0)*1000<20)setHQ(false);t0=now;fc=0}if(document.hidden)t0=now}
 $('#scrub').value=Math.round(T/tot*1000);$('#time').textContent=`${fmt(T)} / ${fmt(tot)}`;
 const W=view.clientWidth,H=view.clientHeight;
 for(const l of LB){const on=showLab&&T>=start[l.s]+(l.s?ST[l.s].d*.4:0);pv.copy(l.v).project(cam);const vis=on&&pv.z<1&&Math.abs(pv.x)<1&&Math.abs(pv.y)<1;l.e.style.opacity=vis?1:0;if(vis){l.e.style.left=((pv.x+1)/2*W)+'px';l.e.style.top=((1-pv.y)/2*H-6)+'px'}}

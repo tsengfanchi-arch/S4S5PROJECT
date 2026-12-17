@@ -118,9 +118,7 @@ tbody tr{cursor:pointer}
 
 <p class="foot" style="margin-top:26px">依據：施工說明書技術條款第 16120 章電線及電纜、第 16122 章高電壓電纜、第 16061 章接地、第 16062 章電力設備接地與連接；特別條款附件 A6 材料檢試驗一覽表；監造計畫修訂七版表 7-3-21 岸電接地、表 7-3-22 電纜配線抽查標準；第一次變更設計 BH-03 C 填區電力系統昇位圖；契約價目表甲.壹.一.5.2。送審資料：展新綠能 工程合約（TPS-112-017）、旭振企業買賣合約、宏泰電工型錄與規格書（HTE-P312001/P312003/31210001/3129015）、ISO 9001 證書、規範比較表；萬昌電器 接地棒及止水銅板型錄、SGS HK-23-00457-1。3D 外形為示意，比例依規格書主要尺寸。</p>
 </div></main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script>
+<script type="text/boost">
 {
 /* ---------- 共用 3D 工具 ---------- */
 const ok3dLib=!!window.THREE;
@@ -433,6 +431,74 @@ if(ok3d){
 }
 load(MODELS[0].key);
 }
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script>window.BOOST={"btn": "right:12px;top:68px", "linear": 1}</script>
+<script type="module">
+// 3D 美化模組（Three.js r186）：環境反射、陰影、接縫陰影、表面質感、海面、畫質切換
+const st=document.createElement('style');st.textContent='.hqb{position:absolute;z-index:6;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(13,31,36,.82);color:#fff;font:500 14px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}.hqb:focus-visible{outline:3px solid #f2b705;outline-offset:2px}';document.head.append(st);
+const run=()=>{for(const s of document.querySelectorAll('script[type="text/boost"]')){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}};
+try{
+const [N,{OrbitControls},{EffectComposer},{TexturePass},{GTAOPass},{ShaderPass},{CopyShader}]=await Promise.all(['three','three/addons/controls/OrbitControls.js','three/addons/postprocessing/EffectComposer.js','three/addons/postprocessing/TexturePass.js','three/addons/postprocessing/GTAOPass.js','three/addons/postprocessing/ShaderPass.js','three/addons/shaders/CopyShader.js'].map(m=>import(m)));
+const C=Object.assign({btn:'right:12px;top:12px',env:.5,ao:1,sky:0,tex:1,linear:0},window.BOOST);
+N.ColorManagement.enabled=!C.linear;
+Object.defineProperty(N.Texture.prototype,'encoding',{set(){this.colorSpace=N.SRGBColorSpace},get(){return 3001}});
+const P=Math.PI,uT={value:0},uF={value:1};
+class Canvas2Tex extends N.CanvasTexture{constructor(...a){super(...a);if(!C.linear)this.colorSpace=N.SRGBColorSpace;this.anisotropy=8}}
+class Hemi extends N.HemisphereLight{constructor(a,b,i=1){super(a,b,i*P*.72)}}
+class Amb extends N.AmbientLight{constructor(a,i=1){super(a,i*P*.72)}}
+class Dir extends N.DirectionalLight{constructor(a,i=1){super(a,i*P*(C.linear?.85:1))}}
+class Pt extends N.PointLight{constructor(a,i=1,d=0,k=1){super(a,i*P,d,k)}}
+const rnd=q=>()=>(q=(q*16807)%2147483647)/2147483647;
+function skyTex(neutral){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);
+for(const [p,k] of (neutral?[[0,'#b9bfc4'],[.3,'#d9dcde'],[.49,'#f6f5f2'],[.505,'#d9d7d2'],[1,'#8f8d88']]:[[0,'#4f8fc0'],[.3,'#8fbfdc'],[.49,'#e3eeef'],[.505,'#dbe7e8'],[.62,'#c2d3d6'],[1,'#9fb3b6']]))gr.addColorStop(p,k);g.fillStyle=gr;g.fillRect(0,0,2048,1024);const rn=rnd(77);
+for(let i=0;i<26;i++){const x=rn()*2048,y=250+rn()*190,w=90+rn()*190;for(let j=0;j<16;j++){const t=j/16-.5,px=x+t*w*2,py=y-rn()*w*.16*(1-Math.abs(t)*1.6),rr=w*(.16+rn()*.16)*(1-Math.abs(t));for(const d of[-2048,0,2048]){const q=g.createRadialGradient(px+d,py,0,px+d,py,rr);q.addColorStop(0,'rgba(255,255,255,.3)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(px+d-rr,py-rr,rr*2,rr*2)}}}
+const t=new N.CanvasTexture(c);t.colorSpace=N.SRGBColorSpace;t.mapping=N.EquirectangularReflectionMapping;return t}
+function waveTex(){const S=512,h=new Float32Array(S*S),rn=rnd(99),W=[];for(let i=0;i<34;i++){const a=Math.round((rn()-.5)*2*(2+i*.4)),b=Math.round((rn()-.5)*2*(2+i*.4));if(a||b)W.push([a,b,rn()*7,1/Math.hypot(a,b)])}for(let y=0;y<S;y++)for(let x=0;x<S;x++){let v=0;for(const [a,b,f,k] of W)v+=Math.sin((a*x+b*y)/S*2*P+f)*k;h[y*S+x]=v}
+const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d'),im=g.createImageData(S,S),w=i=>(i+S)%S;for(let y=0;y<S;y++)for(let x=0;x<S;x++){const dx=(h[y*S+w(x-1)]-h[y*S+w(x+1)])*5,dy=(h[w(y+1)*S+x]-h[w(y-1)*S+x])*5,l=Math.hypot(dx,dy,1),i=(y*S+x)*4;im.data[i]=(dx/l*.5+.5)*255;im.data[i+1]=(dy/l*.5+.5)*255;im.data[i+2]=(1/l*.5+.5)*255;im.data[i+3]=255}g.putImageData(im,0,0);const t=new N.CanvasTexture(c);t.wrapS=t.wrapT=N.RepeatWrapping;t.anisotropy=8;return t}
+let wave;
+function waterFx(m){wave=wave||{value:waveTex()};m.roughness=.1;m.metalness=0;m.onBeforeCompile=q=>{q.uniforms.uT=uT;q.uniforms.uN=wave;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xz;');
+q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vW;uniform float uT;uniform sampler2D uN;').replace('#include <normal_fragment_maps>',`vec2 wn=texture2D(uN,vW*.045+vec2(uT*.011,uT*.006)).xy+texture2D(uN,vec2(vW.y,-vW.x)*.083+vec2(-uT*.013,uT*.015)).xy-1.;
+float wf=1./(1.+length(vViewPosition)*.004);normal=normalize((viewMatrix*vec4(wn.x*.3*wf,1.,-wn.y*.3*wf,0.)).xyz);`).replace('#include <opaque_fragment>',`float fr=pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),3.);diffuseColor.a=mix(diffuseColor.a,max(diffuseColor.a,.9),fr);
+#include <opaque_fragment>`)};m.needsUpdate=true}
+// 細微凹凸與色差，用於混凝土、石料、土砂等粗糙面
+function grainFx(m){m.onBeforeCompile=q=>{q.uniforms.uF=uF;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+vB=(instanceMatrix*vec4(position,1.)).xyz;
+#else
+vB=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+#endif`);
+q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vB;uniform float uF;float bh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float bn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1)),f.x),f.y),f.z);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec3 bp=vB*uF;vec3 bw=fwidth(bp);float bd=1.-smoothstep(.12,.6,max(bw.x,max(bw.y,bw.z)));float b1=bn(bp*.22),b2=bn(bp),b3=bn(bp*3.1);
+diffuseColor.rgb*=1.+(b1-.5)*.14+((b2-.5)*.09+(b3-.5)*.07)*bd;
+vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hh=(b2+b3*.4)*.055/uF*bd;vec2 dH=vec2(dFdx(hh),dFdy(hh));vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;vec3 gd=sign(dt)*(dH.x*r1+dH.y*r2);if(abs(dt)>1e-12)normal=normalize(abs(dt)*normal-gd);}`)};m.needsUpdate=true}
+const hsl={};
+function scan(scene){scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;if(!C.linear&&m.map&&!m.map.colorSpace){m.map.colorSpace=N.SRGBColorSpace;m.map.needsUpdate=true;m.needsUpdate=true}if(!m.isMeshStandardMaterial)continue;
+if(!m.userData.bx){m.userData.bx=1;const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.color.getHSL(hsl);const g=o.geometry.parameters;if(!own&&g&&o.geometry.type==='PlaneGeometry'&&m.transparent&&g.width>=30&&hsl.h>.42&&hsl.h<.62&&hsl.s>.3){waterFx(m);o.userData.wt=1}else if(!own&&C.tex&&!m.map&&!m.normalMap&&m.roughness>=.55&&m.metalness<=.2&&(hsl.s<.4||(hsl.h>.04&&hsl.h<.16&&hsl.s<.62)))grainFx(m)}
+if(m.clippingPlanes&&m.clippingPlanes.length)m.clipShadows=true}
+const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m)return;if(m.isShadowMaterial)return;const solid=m.isMeshStandardMaterial&&!(m.transparent&&m.opacity<.95)&&!o.userData.wt;o.castShadow=solid;o.receiveShadow=m.isMeshStandardMaterial&&!o.userData.wt})}
+class Renderer extends N.WebGLRenderer{constructor(o){super(o);const R=this,raw=R.render.bind(R),rawPR=R.setPixelRatio.bind(R);let hq=!matchMedia('(max-width:800px),(pointer:coarse)').matches,auto=true,want=1,busy=false,rt,comp,ao,sun,ready=0,n=0,t0=0,fc=0,key='',btn,own=false,bgKey='';
+R.shadowMap.enabled=true;R.shadowMap.type=N.PCFShadowMap;R.toneMapping=N.NeutralToneMapping;
+const pr=()=>rawPR(Math.min(hq?1.5:1,want));R.setPixelRatio=v=>{want=v;pr()};
+const size=new N.Vector2(),buf=new N.Vector2(),dir=new N.Vector3(),tg=new N.Vector3(),fw=new N.Vector3();
+const setHQ=v=>{hq=v;R.getSize(size);pr();if(sun){sun.shadow.mapSize.set(v?2048:1024,v?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(btn){btn.textContent='畫質：'+(v?'高畫質':'流暢');btn.setAttribute('aria-pressed',v)}};
+function init(scene,cam){ready=1;const sky=skyTex(!C.sky);own=!scene.background;if(own)R.toneMapping=N.NoToneMapping;scene.environment=sky;scene.environmentIntensity=C.env;if(C.sky&&scene.background)scene.background=sky;
+scene.traverse(o=>{if(o.isDirectionalLight&&(!sun||o.intensity>sun.intensity))sun=o});if(sun){sun.castShadow=true;sun.shadow.bias=-.0004;dir.copy(sun.position).sub(sun.target.position).normalize();if(!sun.target.parent)scene.add(sun.target)}
+const box=R.domElement.parentElement;if(box){if(getComputedStyle(box).position==='static')box.style.position='relative';btn=document.createElement('button');btn.type='button';btn.className='hqb';btn.id='hqBtn';btn.style.cssText=C.btn;btn.onclick=e=>{e.stopPropagation();auto=false;setHQ(!hq)};for(const ev of['pointerdown','click','dblclick'])btn.addEventListener(ev,e=>e.stopPropagation());box.append(btn)}setHQ(hq)}
+// 透明畫布改為直接畫出網頁底色，水面等半透明物件才會正確混色
+const paintBg=scene=>{let e=R.domElement.parentElement,k='';for(;e&&!k;e=e.parentElement){const c=getComputedStyle(e),g=c.backgroundImage;if(g.includes('gradient'))k=g;else if(!/, 0\)$|transparent/.test(c.backgroundColor))k=c.backgroundColor}k=k||'rgb(255, 255, 255)';if(k===bgKey)return;bgKey=k;const cs=k.match(/(rgba?|color|oklab|oklch)\([^)]*\)|#[0-9a-f]+/g)||['#fff'],c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');if(cs.length>1){const l=g.createLinearGradient(0,0,0,256);cs.forEach((v,i)=>l.addColorStop(i/(cs.length-1),v));g.fillStyle=l}else g.fillStyle=cs[0];g.fillRect(0,0,4,256);const t=new N.CanvasTexture(c);t.colorSpace=N.SRGBColorSpace;if(scene.background)scene.background.dispose();scene.background=t};
+R.render=(scene,cam)=>{if(busy||!scene.isScene||R.getRenderTarget())return raw(scene,cam);const now=performance.now();if(!ready)init(scene,cam);if(n++%4===0){scan(scene);if(own)paintBg(scene)}uT.value=now/1000;
+cam.getWorldDirection(fw);const ctl=R.ctl,d=ctl?cam.position.distanceTo(ctl.target):cam.position.length();if(ctl)tg.copy(ctl.target);else tg.copy(cam.position).addScaledVector(fw,d);if(n===2||n===1)uF.value=C.freq||45/Math.max(d,1e-3);
+if(sun){const e=Math.pow(1.3,Math.ceil(Math.log(d*(C.shadow||1))/Math.log(1.3))),q=e/8,k=[Math.round(tg.x/q),Math.round(tg.y/q),Math.round(tg.z/q),e].join();if(k!==key){key=k;sun.target.position.set(Math.round(tg.x/q)*q,Math.round(tg.y/q)*q,Math.round(tg.z/q)*q);sun.position.copy(sun.target.position).addScaledVector(dir,e*3);Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:e*.2,far:e*6});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=e/450}}
+busy=true;try{if(!hq)raw(scene,cam);else{R.getDrawingBufferSize(buf);if(!comp){rt=new N.WebGLRenderTarget(4,4,{colorSpace:N.SRGBColorSpace,samples:4,depthTexture:new N.DepthTexture(4,4,N.UnsignedIntType)});rt.isXRRenderTarget=true;rt.texture.internalFormat='RGBA8';comp=new EffectComposer(R,new N.WebGLRenderTarget(4,4));comp.setPixelRatio(1);comp.addPass(new TexturePass(rt.texture));ao=new GTAOPass(scene,cam,4,4,undefined,{radius:1,distanceExponent:1.4,thickness:1,scale:1.2,samples:10},{radius:5,samples:10});ao.setGBuffer(rt.depthTexture,undefined);ao.enabled=!!C.ao;ao.blendIntensity=.6;comp.addPass(ao);comp.addPass(new ShaderPass(CopyShader))}
+if(rt.width!==buf.x||rt.height!==buf.y){rt.setSize(buf.x,buf.y);comp.setSize(buf.x,buf.y)}ao.updateGtaoMaterial({radius:d*.03,thickness:d*.03});R.setRenderTarget(rt);R.clear();raw(scene,cam);R.setRenderTarget(null);comp.render()}}finally{busy=false}
+fc++;if(fc===2)t0=now;if(document.hidden){fc=0}else if(fc>2&&now-t0>4000){if(auto&&hq&&(fc-2)/(now-t0)*1000<20)setHQ(false);fc=2;t0=now}};Renderer.last=R}}
+class Orbit extends OrbitControls{constructor(c,d){super(c,d);if(Renderer.last)Renderer.last.ctl=this}}
+window.THREE={...N,OrbitControls:Orbit,CanvasTexture:Canvas2Tex,HemisphereLight:Hemi,AmbientLight:Amb,DirectionalLight:Dir,PointLight:Pt,WebGLRenderer:Renderer,sRGBEncoding:3001,LinearEncoding:3000};
+}catch(e){console.error('3D 模組載入失敗',e)}
+run();
 </script>
 </body>
 </html>
