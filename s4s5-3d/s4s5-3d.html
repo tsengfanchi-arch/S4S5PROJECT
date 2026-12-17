@@ -97,9 +97,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
     <tr><td>道路斷面</td><td>20 m：人行道 2＋混合 4.5＋快 3.5×2＋混合 4.5＋人行道 2</td></tr>
     <tr><td>標線</td><td>斑馬線、停止線、車道箭頭（BD-01～04）</td></tr>
     <tr><td>排水</td><td>5U／6U 型排水暗溝、集水井、2.0×2.0 m 箱涵（BE-01）</td></tr>
-    <tr><td>照明</td><td>單臂燈柱 10 m、LED 150 W，102 盞＋預定 35 處（BH6-01）</td></tr>
+    <tr><td>照明</td><td>單臂燈柱 10 m、LED 150 W，102 盞，設於 RD20-12／13、RD20-1 及變電站；RS20-3 僅留預定位置 35 處，本案不設（BH6-01）</td></tr>
   </table>
-  <p class="note">碼頭附屬設施依 CB-01；海岸線、陸域輪廓、土地利用及周邊他標設施位置依 TWD97 正射影像描繪，尺寸取自 EA-02、CB-06，護岸依 AF-01、AE-07，道路、標線、排水、照明依 BB、BD、BE、BH6 系列圖；照明含預定位置全數繪出；碼頭照明、周邊他標建物依正射影像及空拍照示意；新竹艦為嘉義級外形示意；車輛及船舶為示意，非施工依據。</p>
+  <p class="note">碼頭附屬設施依 CB-01；海岸線、陸域輪廓、土地利用及周邊他標設施位置依 TWD97 正射影像描繪，尺寸取自 EA-02、CB-06，護岸依 AF-01、AE-07，道路、標線、排水、照明依 BB、BD、BE、BH6 系列圖；RS20-3 照明僅為預定位置，未繪出；碼頭照明、周邊他標建物依正射影像及空拍照示意；新竹艦為嘉義級外形示意；車輛及船舶為示意，非施工依據。</p>
 </aside>
 <nav id="bar" class="hud" aria-label="視角">
   <button data-v="ne" aria-pressed="true">45° 東北向</button>
@@ -631,10 +631,15 @@ const grate = M({color: 0x2a2b2d, metalness: .5, roughness: .5}), cbs = [];
 for(const [ax, c, s0, s1] of SEG) for(let s = s0 + 20; s < s1; s += 50) for(const v of [-8.6, 8.6]) cbs.push(ax === 'x' ? [s, c + v] : [c + v, s]);
 { const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1.3, .06, 1.3), grate, cbs.length), o = new THREE.Object3D();
   cbs.forEach(([x, z], i) => { o.position.set(x, groundY(x, z) + .1, z); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); scene.add(im); }
-// 道路照明（BH6-01）：螺栓式單臂燈柱 10 m、LED 150 W，兩側對稱，間距約 30 m
+// 道路照明（BH6-01 第一次變更）：螺栓式單臂燈柱 10 m、LED 150 W，共 102 盞，間距約 30 m，位置依圖量取
+// RS20-3 兩側 35 處僅為「燈柱預定位置」，本案不施作，故不繪出
 const lamps = [];
-for(const [ax, c, s0, s1] of SEG){ const n = Math.max(1, Math.round((s1 - s0) / 30)), st = (s1 - s0) / n;
-  for(let k = 0; k <= n; k++){ const s = s0 + k * st; for(const side of [-1, 1]) lamps.push(ax === 'x' ? [s, c + side * 9.4, 0, -side] : [c + side * 9.4, s, -side, 0]); } }
+{ const PY = 1.1535, zOf = p => 40 + (p - 269) / PY, xOf = p => -40 + (p - 1740) / PY, seq = (p0, n) => Array.from({length: n}, (_, i) => p0 + i * 34.5);
+  const E = [264, ...seq(299, 12), ...seq(716, 11), 1108], W = [...seq(299, 11), ...seq(716, 11)];           // RD20-12／13 東、西側
+  for(const p of E) lamps.push([-30.6, zOf(p), -1, 0]); for(const p of W) lamps.push([-49.4, zOf(p), 1, 0]);
+  const N = [...seq(780, 9), ...seq(1125, 9), ...seq(1470, 8)], S = seq(780, 28);                              // RD20-1 北、南側
+  for(const p of N) lamps.push([xOf(p), 750.6, 0, 1]); for(const p of S) lamps.push([xOf(p), 769.4, 0, -1]);
+  lamps.push([-571, 449, 0, 1]); }                                                                             // C 填區高壓總變電站旁 1 盞
 const poleG = new THREE.CylinderGeometry(.09, .16, 10, 10), armG = new THREE.BoxGeometry(2.2, .1, .1), headG = new THREE.BoxGeometry(.8, .16, .35);
 const pm = new THREE.InstancedMesh(poleG, mSteel, lamps.length), am = new THREE.InstancedMesh(armG, mSteel, lamps.length), hm = new THREE.InstancedMesh(headG, M({color: 0xdfe3e6, emissive: 0x333333, metalness: .4, roughness: .4}), lamps.length);
 const o3 = new THREE.Object3D();
