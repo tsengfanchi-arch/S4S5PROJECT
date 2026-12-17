@@ -110,6 +110,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <button data-v="port" aria-pressed="false">港區全景</button>
   <button id="lbBtn" aria-pressed="true">標示</button>
   <button id="shotBtn">截圖</button>
+  <button id="hqBtn" aria-pressed="true">高畫質</button>
 </nav>
 <section id="cs" role="dialog" aria-modal="true" aria-labelledby="csT">
   <header><div><h2 id="csT">沉箱 3D</h2><p id="csSub"></p></div><button id="csClose">關閉</button></header>
@@ -120,23 +121,28 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <div id="shot" role="dialog" aria-label="截圖"><img alt="完工示意截圖"><p>右鍵或長按圖片另存</p><button id="shotClose">關閉</button></div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Water} from 'three/addons/objects/Water.js';
 import {Sky} from 'three/addons/objects/Sky.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {TexturePass} from 'three/addons/postprocessing/TexturePass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
+import {CopyShader} from 'three/addons/shaders/CopyShader.js';
 {
 const EL = v => v - 1.46;           // 高程 → 場景 y（y=0 為平均水位 +1.46 m）
 const DECK = EL(5.0), COPE = EL(5.3);
 const canvas = document.getElementById('c');
-const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true, logarithmicDepthBuffer:true});
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, preserveDrawingBuffer:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.62;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, 1, 1, 90000);
 const controls = new OrbitControls(camera, canvas);
@@ -204,6 +210,31 @@ function plane(w, d, mat, x, y, z, rx, ry){ // 水平面，紋理以世界尺寸
   m.receiveShadow = true; scene.add(m); return m;
 }
 
+// 表面細緻化：近看有顆粒凹凸，遠看有大尺度色差，避免貼圖重複感
+const uF = {value: 2.2};
+function grainFx(m){m.onBeforeCompile=q=>{q.uniforms.uF=uF;q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vB;').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+vB=(instanceMatrix*vec4(position,1.)).xyz;
+#else
+vB=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+#endif`);
+q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vB;uniform float uF;float bh(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float bn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(bh(i),bh(i+vec3(1,0,0)),f.x),mix(bh(i+vec3(0,1,0)),bh(i+vec3(1,1,0)),f.x),f.y),mix(mix(bh(i+vec3(0,0,1)),bh(i+vec3(1,0,1)),f.x),mix(bh(i+vec3(0,1,1)),bh(i+vec3(1)),f.x),f.y),f.z);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec3 bp=vB*uF;vec3 bw=fwidth(bp);float bd=1.-smoothstep(.12,.6,max(bw.x,max(bw.y,bw.z)));float b1=bn(bp*.22),b2=bn(bp),b3=bn(bp*3.1);
+diffuseColor.rgb*=1.+(bn(vB*.018)-.5)*.13+(b1-.5)*.07*bd+((b2-.5)*.09+(b3-.5)*.07)*bd;
+vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hh=(b2+b3*.4)*.055/uF*bd;vec2 dH=vec2(dFdx(hh),dFdy(hh));vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;vec3 gd=sign(dt)*(dH.x*r1+dH.y*r2);if(abs(dt)>1e-12)normal=normalize(abs(dt)*normal-gd);}`)};m.needsUpdate=true}
+function refine(root){ root.traverse(o => { if(!o.isMesh) return; for(const m of Array.isArray(o.material) ? o.material : [o.material]){ if(!m.isMeshStandardMaterial || m.userData.gx || m.roughness < .55 || m.metalness > .2 || m.transparent) continue; m.userData.gx = 1; if(!Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile')) grainFx(m); } }); }
+// 海面法線：多方向細波，另存一張不影響場景其他亂數配置
+const seaNormals = (() => {
+  const N = 512, h = new Float32Array(N * N); let q = 99; const rn = () => (q = (q * 16807) % 2147483647) / 2147483647, W = [];
+  for(let i = 0; i < 48; i++){ const a = Math.round((rn() - .5) * 2 * (3 + i * .55)), b = Math.round((rn() - .5) * 2 * (3 + i * .55)); if(a || b) W.push([a, b, rn() * 7, 1 / Math.hypot(a, b) ** 1.15]); }
+  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){ let v = 0; for(const [a, b, f, k] of W) v += Math.sin((a * x + b * y) / N * 2 * Math.PI + f) * k; h[y * N + x] = v; }
+  const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), im = g.createImageData(N, N), w = i => (i + N) % N;
+  for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){ const dx = (h[y * N + w(x - 1)] - h[y * N + w(x + 1)]) * 3.2, dy = (h[w(y + 1) * N + x] - h[w(y - 1) * N + x]) * 3.2, l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4; im.data[i] = (dx / l * .5 + .5) * 255; im.data[i + 1] = (dy / l * .5 + .5) * 255; im.data[i + 2] = 255; im.data[i + 3] = 255; }
+  g.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+})();
+
 /* ---------- 天空、光線、海面 ---------- */
 const sky = new Sky(); sky.scale.setScalar(80000); scene.add(sky);
 const su = sky.material.uniforms; su.turbidity.value = 6; su.rayleigh.value = 1.4; su.mieCoefficient.value = .004; su.mieDirectionalG.value = .85;
@@ -212,6 +243,7 @@ su.sunPosition.value.copy(sunDir);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envScene = new THREE.Scene(); const sky2 = new Sky(); sky2.scale.setScalar(1000); Object.assign(sky2.material.uniforms.sunPosition.value, sunDir);
 for(const k of ['turbidity', 'rayleigh', 'mieCoefficient', 'mieDirectionalG']) sky2.material.uniforms[k].value = su[k].value;
+for(const u of [su, sky2.material.uniforms]) if(u.cloudCoverage) u.cloudCoverage.value = 0; if(sky2.material.uniforms.showSunDisc) sky2.material.uniforms.showSunDisc.value = 0; scene.environmentIntensity = .42;
 envScene.add(sky2); scene.environment = pmrem.fromScene(envScene).texture;
 scene.fog = new THREE.FogExp2(0xcbdbe8, 0.000032);
 scene.add(new THREE.HemisphereLight(0xcfe3ff, 0x6d6350, .5));
@@ -222,9 +254,14 @@ Object.assign(sun.shadow.camera, {left: -1500, right: 1500, top: 1500, bottom: -
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 1.5;
 scene.add(sun, sun.target);
 const water = new Water(new THREE.PlaneGeometry(90000, 90000), {
-  textureWidth: 1024, textureHeight: 1024, waterNormals, sunDirection: sunDir.clone(), sunColor: 0xffffff,
-  waterColor: 0x1b6c82, distortionScale: 2.2, fog: true, alpha: 1
+  textureWidth: 1024, textureHeight: 1024, waterNormals: seaNormals, sunDirection: sunDir.clone(), sunColor: 0xffffff,
+  waterColor: 0x17697f, distortionScale: 2.2, fog: true, alpha: 1
 });
+// 遠處改用較大尺度的波紋並減弱，消除重複格紋
+water.material.fragmentShader = water.material.fragmentShader.replace('vec4 noise = getNoise( worldPosition.xz * size );', `float seaD = length( eye - worldPosition.xyz );
+  vec2 sp = worldPosition.xz; vec4 nA = getNoise( sp * size ), nB = getNoise( vec2( sp.x * .83 - sp.y * .56, sp.x * .56 + sp.y * .83 ) * size * .21 );
+  vec4 noise = mix( nA * .6 + nB * .4, vec4( nB.x * .5, nB.y * .5, 1., 1. ), smoothstep( 150., 1400., seaD ) );
+  noise.xy *= mix( 1., .35, smoothstep( 1500., 8000., seaD ) );`);
 water.rotation.x = -Math.PI / 2; water.material.uniforms.size.value = 6; scene.add(water);
 
 /* ---------- 南碼頭陸域（x 東、z 南；原點為 S04/S03 轉角） ---------- */
@@ -1131,24 +1168,49 @@ document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', (
 const lbBtn = document.getElementById('lbBtn');
 lbBtn.addEventListener('click', () => { lbRoot.hidden = !lbRoot.hidden; lbBtn.setAttribute('aria-pressed', !lbRoot.hidden); });
 const shot = document.getElementById('shot');
-document.getElementById('shotBtn').addEventListener('click', () => { renderer.render(scene, camera); shot.querySelector('img').src = canvas.toDataURL('image/png'); shot.style.display = 'flex'; });
+document.getElementById('shotBtn').addEventListener('click', () => { draw(); shot.querySelector('img').src = canvas.toDataURL('image/png'); shot.style.display = 'flex'; });
 document.getElementById('shotClose').addEventListener('click', () => shot.style.display = 'none');
 const tog = document.getElementById('tog'), spec = document.getElementById('spec');
 tog.addEventListener('click', () => { const o = spec.classList.toggle('open'); tog.setAttribute('aria-expanded', o); });
 
+/* ---------- 畫質：高畫質（接縫陰影＋多重取樣）／流暢 ---------- */
+let hq = !matchMedia('(max-width:800px),(pointer:coarse)').matches, hqAuto = true, rt, comp, ao, shKey = '', fpsN = 0, fpsT = 0;
+const buf = new THREE.Vector2(), hqBtn = document.getElementById('hqBtn');
+function setHQ(v){ hq = v; hqBtn.textContent = v ? '高畫質' : '流暢'; hqBtn.setAttribute('aria-pressed', v); renderer.setPixelRatio(Math.min(devicePixelRatio, v ? 1.5 : 1)); shKey = ''; resize(); }
+hqBtn.addEventListener('click', () => { hqAuto = false; setHQ(!hq); });
+function draw(){
+  const d = camera.position.distanceTo(controls.target);
+  const near = Math.max(1, d * .03); if(Math.abs(camera.near - near) > near * .05){ camera.near = near; camera.updateProjectionMatrix(); }
+  // 陰影範圍隨視距縮放，近看時陰影更清楚
+  const e = Math.min(1500, Math.max(120, 1500 * .6 ** Math.floor(Math.log(1500 / Math.max(60, d * .95)) / Math.log(1 / .6)))), big = e > 1400, q = e / 6;
+  const tx = big ? -500 : Math.round(controls.target.x / q) * q, tz = big ? 300 : Math.round(controls.target.z / q) * q, key = [e, tx, tz].join();
+  if(key !== shKey){ shKey = key; sun.target.position.set(tx, 0, tz); sun.position.copy(sunDir).multiplyScalar(2500).add(sun.target.position); Object.assign(sun.shadow.camera, {left: -e, right: e, top: e, bottom: -e}); sun.shadow.camera.updateProjectionMatrix(); sun.shadow.normalBias = 1.5 * e / 1500; }
+  if(!hq){ renderer.render(scene, camera); return; }
+  renderer.getDrawingBufferSize(buf);
+  if(!comp){ rt = new THREE.WebGLRenderTarget(4, 4, {colorSpace: THREE.SRGBColorSpace, samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType)}); rt.isXRRenderTarget = true; rt.texture.internalFormat = 'RGBA8';
+    comp = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4)); comp.setPixelRatio(1); comp.addPass(new TexturePass(rt.texture));
+    ao = new GTAOPass(scene, camera, 4, 4, undefined, {radius: 5, distanceExponent: 1.3, thickness: 5, scale: 1.3, samples: 10}, {radius: 4, samples: 10}); ao.setGBuffer(rt.depthTexture, undefined); ao.blendIntensity = .7; comp.addPass(ao); comp.addPass(new ShaderPass(CopyShader)); }
+  if(rt.width !== buf.x || rt.height !== buf.y){ rt.setSize(buf.x, buf.y); comp.setSize(buf.x, buf.y); }
+  const rad = Math.min(14, Math.max(1.2, d * .008)); ao.updateGtaoMaterial({radius: rad, thickness: rad});
+  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null); comp.render();
+}
+function watchFps(){ const n = performance.now(); if(document.hidden || dlgOpen()){ fpsN = 0; return; } if(fpsN++ === 3) fpsT = n; if(fpsN > 4 && n - fpsT > 5000){ if(hqAuto && hq && (fpsN - 4) / (n - fpsT) * 1000 < 18) setHQ(false); fpsN = 3; } }
+const dlgOpen = () => document.getElementById('cs').classList.contains('open');
+
 function resize(){
-  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const w = canvas.clientWidth, h = canvas.clientHeight; if(!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h;
   camera.fov = w < 600 ? 50 : 35; camera.updateProjectionMatrix();
 }
 const ro = new ResizeObserver(resize); ro.observe(canvas);
-resize(); goView('ne', true);
-const clock = new THREE.Clock();
+refine(scene); goView('ne', true); setHQ(hq);
+const clock = new THREE.Timer(); clock.connect(document);
 renderer.setAnimationLoop(() => {
-  water.material.uniforms.time.value += clock.getDelta() * .35;
+  if(dlgOpen()) return;
+  clock.update(); water.material.uniforms.time.value += clock.getDelta() * .35;
   if(anim){ const k = Math.min(1, (performance.now() - anim.s) / 1200), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
     camera.position.lerpVectors(anim.p0, anim.p, e); controls.target.lerpVectors(anim.t0, anim.t, e); if(k === 1) anim = null; }
-  controls.update(); renderer.render(scene, camera); placeLabels();
+  controls.update(); draw(); watchFps(); placeLabels();
 });
 document.getElementById('load').remove();
 
@@ -1439,15 +1501,15 @@ document.getElementById('load').remove();
   }
   function init(){
     R = new THREE.WebGLRenderer({canvas: cv, antialias: true, preserveDrawingBuffer: true}); R.setPixelRatio(Math.min(devicePixelRatio, 2));
-    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .9; R.shadowMap.enabled = true;
-    S = new THREE.Scene(); S.background = new THREE.Color(0x14202c);
-    S.add(new THREE.HemisphereLight(0xe8f0ff, 0x3a3428, 1.1));
+    R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .9; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+    S = new THREE.Scene(); { const pg = new THREE.PMREMGenerator(R); S.environment = pg.fromScene(envScene).texture; S.environmentIntensity = .15; pg.dispose(); } S.background = new THREE.Color(0x14202c);
+    S.add(new THREE.HemisphereLight(0xe8f0ff, 0x3a3428, .8));
     const d = new THREE.DirectionalLight(0xffffff, 2.2); d.position.set(-30, 40, 35); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); Object.assign(d.shadow.camera, {left: -40, right: 40, top: 40, bottom: -40}); S.add(d);
     C = new THREE.PerspectiveCamera(35, 1, .1, 1000); CT = new OrbitControls(C, cv); CT.enableDamping = true;
     new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight; if(!w) return; R.setSize(w, h, false); C.aspect = w / h; C.updateProjectionMatrix(); }).observe(cv);
     build(); fit();
     const v = new THREE.Vector3();
-    R.setAnimationLoop(() => { if(!dlg.classList.contains('open')) return; CT.update(); R.render(S, C);
+    R.setAnimationLoop(() => { if(!dlg.classList.contains('open')) return; CT.update(); refine(S); R.render(S, C);
       const w = cv.clientWidth, h = cv.clientHeight, els = lbBox.children;
       labels.forEach(([, x, y, z], i) => { v.set(x, y, z).project(C); const e = els[i]; if(!e) return; const ok = v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1; e.style.display = ok ? '' : 'none'; if(ok) e.style.transform = `translate(${(v.x + 1) / 2 * w}px,${(1 - v.y) / 2 * h - 12}px) translate(-50%,-100%)`; e.style.left = e.style.top = '0'; }); });
   }
