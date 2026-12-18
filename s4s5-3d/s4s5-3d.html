@@ -870,6 +870,7 @@ function regionalTerrain(hAt){
   for(const dx of [0, 160, 320]) ch(-9200 + dx, 1250, 200, 7);
   for(const dx of [-80, 80, 240, 400]) box(110, 45, 70, M({color: 0xdfe2e4}), -9200 + dx, 25, 1350);
   box(20, 8, 1600, mConc, -8900, 2, 450);  box(900, 8, 22, mConc, -8500, 2, -340);
+  return g;
 }
 
 /* ---------- 港區外圍（EA-02 工程位置圖、2026/08 空拍照）：東側外廓護岸、舊港區、物流倉儲區三四期圍堤 ---------- */
@@ -902,7 +903,7 @@ function regionalTerrain(hAt){
   { const dg = new THREE.CylinderGeometry(16, 16, 70, 32, 1, false, 0, Math.PI); dg.rotateZ(Math.PI / 2); const d = new THREE.Mesh(dg, M({color: 0xf6f6f2, roughness: .5})); d.position.set(1035, DECK, 880); d.castShadow = d.receiveShadow = true; scene.add(d); }
 }
 
-/* ---------- 隔離渠道南岸：地形（依正射影像植被及海岸線推估高差）、台 64 線高架道路、南碼頭聯絡橋 ---------- */
+/* ---------- 隔離渠道南岸：地形（依正射影像植被及海岸線推估高差）、台 61／台 64 線高架道路、南碼頭聯絡橋 ---------- */
 {
   const img = new Image(); img.src = 'height.png';
   img.onload = () => {
@@ -913,21 +914,38 @@ function regionalTerrain(hAt){
     const pa = g.attributes.position; for(let i = 0; i < pa.count; i++){ const x = pa.getX(i), z = pa.getZ(i), [u, v] = m2uv(x, z); const hh = hAt(x, z); pa.setY(i, (u < .003 || u > .997 || v < .003 || v > .997 || (hh === 0 && z < 930) || rimW(x, z) < 1) ? -40 : EL(4.5) + hh); }
     g.computeVertexNormals(); worldUV(g);
     const t = new THREE.Mesh(g, mLand); t.receiveShadow = t.castShadow = true; scene.add(t);
-    regionalTerrain(hAt);
-    // 高架道路（依影像描線）
-    const pts = [[-2600, 1104], [-2200, 1160], [-1840, 1196], [-1400, 1190], [-920, 1110], [-680, 1058], [-360, 1004], [200, 978], [600, 958], [900, 900]].map(([x, z]) => new THREE.Vector3(x, 0, z));
-    const cur = new THREE.CatmullRomCurve3(pts), N = 300, deck = [], idx = [];
-    for(let i = 0; i <= N; i++){
-      const p = cur.getPoint(i / N), tg = cur.getTangent(i / N), nx = -tg.z, nz = tg.x, y = Math.max(EL(16), EL(4.5) + hAt(p.x, p.z) + 1);
-      deck.push(p.x + nx * 11, y, p.z + nz * 11, p.x - nx * 11, y, p.z - nz * 11);
-      if(i < N) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-      if(i % 6 === 0 && y - EL(4.5) - hAt(p.x, p.z) > 3) box(3, y, 3, mConc, p.x, y / 2 - 1, p.z);
-    }
-    const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(deck, 3)); dg.setIndex(idx); dg.computeVertexNormals();
-    const dm = new THREE.Mesh(dg, M({color: 0x5a5c60, side: THREE.DoubleSide})); dm.castShadow = true; scene.add(dm);
-    const eg = dg.clone(); eg.translate(0, -1.6, 0); scene.add(new THREE.Mesh(eg, M({color: 0xbdbab3, side: THREE.DoubleSide})));
-    // 南碼頭聯絡橋（依正射影像描線：自南碼頭西端 x≈−1837 跨越隔離水道，於 z≈1196 銜接台 64 線高架）
-    { const yH = Math.max(EL(16), EL(4.5) + hAt(-1829, 1196) + 1), Z0 = 782, Z1 = 1192, N = 82, W = 8, top = [], bot = [], id = [];
+    const rg = regionalTerrain(hAt);
+    // 台 61 線（西濱快速公路）、台 64 線（八里新店線）高架：依 OpenStreetMap 路線（2026/12），以海岸線套合正射影像座標
+    // 地面高度：直接讀取已建好的地形網格（正射影像範圍優先，其餘為區域地形），避免高架橋埋入或懸空
+    const gridH = (geo, nx, nz, miss) => { const p = geo.attributes.position, x0 = p.getX(0), z0 = p.getZ(0), dx = (p.getX(nx) - x0) / nx, dz = (p.getZ((nx + 1) * nz) - z0) / nz;
+      return (x, z) => { const fc = (x - x0) / dx, fr = (z - z0) / dz; if(fc < 0 || fr < 0 || fc > nx || fr > nz) return null;
+        const c = Math.min(nx - 1, Math.floor(fc)), r = Math.min(nz - 1, Math.floor(fr)), u = fc - c, v = fr - r, Y = (rr, cc) => p.getY(rr * (nx + 1) + cc);
+        const A = Y(r, c), D = Y(r, c + 1), B = Y(r + 1, c), C = Y(r + 1, c + 1); if(Math.min(A, B, C, D) < miss) return null;
+        return u + v <= 1 ? A + (D - A) * u + (B - A) * v : C + (B - C) * (1 - u) + (D - C) * (1 - v); }; };
+    const oH = gridH(g, 380, 110, -35), rH = gridH(rg, 340, 230, -1e9);
+    const gY = (x, z) => { let y = oH(x, z); if(y === null) y = rH(x, z); if(y === null) y = procH(x, z); if(x > 860 && x < 2330 && z > 160 && z <= 935) y = Math.max(y, DECK); return y; };
+    const roadM = M({color: 0x5a5c60, side: THREE.DoubleSide}), roadU = M({color: 0xbdbab3, side: THREE.DoubleSide}), roadL = M({color: 0xf1f0ea});
+    const elevated = (xz, half, yOf) => {
+      const cur = new THREE.CatmullRomCurve3(xz.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal'), N = Math.round(cur.getLength() / 10), deck = [], idx = [], line = [], lid = [], S = [];
+      for(let i = 0; i <= N; i++){ const u = i / N, p = cur.getPoint(u), tg = cur.getTangent(u), g = gY(p.x, p.z); S.push({x: p.x, z: p.z, nx: -tg.z, nz: tg.x, g, y: yOf(p.x, p.z, g)}); }
+      S.forEach((s, i) => {
+        s.hid = s.g > s.y + .5;
+        deck.push(s.x + s.nx * half, s.y, s.z + s.nz * half, s.x - s.nx * half, s.y, s.z - s.nz * half);
+        line.push(s.x + s.nx * .15, s.y + .05, s.z + s.nz * .15, s.x - s.nx * .15, s.y + .05, s.z - s.nz * .15);
+        if(i % 4 === 0 && !s.hid && s.y - s.g > 4) box(3.2, s.y - s.g + 1, 3.2, mConc, s.x, (s.y + s.g) / 2 - 1, s.z);
+      });
+      for(let i = 0; i < N; i++){ if(S[i].hid || S[i + 1].hid) continue; const q = [i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2]; idx.push(...q); if(i % 4 < 2) lid.push(...q); }
+      const mk = (arr, id, mat, dy) => { const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3)); gg.setIndex(id); gg.computeVertexNormals(); gg.translate(0, dy, 0); const m = new THREE.Mesh(gg, mat); m.castShadow = m.receiveShadow = true; scene.add(m); };
+      mk(deck, idx, roadM, 0); mk(deck, idx, roadU, -1.6); mk(line, lid, roadL, 0);
+      return (x, z) => { let b = S[0], d = 1e18; for(const s of S){ const q = (s.x - x) ** 2 + (s.z - z) ** 2; if(q < d){ d = q; b = s; } } return b.y; };
+    };
+    const T61 = [[-5729, 986], [-5541, 1027], [-5367, 1032], [-5149, 1009], [-5027, 1005], [-4846, 1030], [-4724, 1051], [-4621, 1064], [-4452, 1071], [-4303, 1066], [-4104, 1059], [-3939, 1073], [-3757, 1086], [-3340, 1094], [-2967, 1107], [-2648, 1114], [-2557, 1115], [-2431, 1120], [-2278, 1139], [-2105, 1184], [-2002, 1210], [-1898, 1224], [-1755, 1230], [-1529, 1220], [-1418, 1224], [-1249, 1246], [-1119, 1250], [-1027, 1238], [-956, 1218], [-901, 1194], [-741, 1113], [-658, 1080], [-545, 1047], [-455, 1028], [-372, 1022], [-288, 1021], [-212, 1028], [-54, 1057], [-23, 1062], [58, 1072], [188, 1077], [287, 1071], [427, 1052], [553, 1020], [850, 938], [1066, 880], [1619, 732], [1902, 638], [2225, 525], [2379, 473], [3007, 314], [3291, 243], [3850, 99]];
+    const T64 = [[942, 3780], [886, 3582], [838, 3332], [812, 3064], [811, 2842], [841, 2667], [888, 2522], [918, 2461], [982, 2343], [1075, 2183], [1126, 2062], [1159, 1950], [1175, 1849], [1168, 1753], [1129, 1641], [1098, 1551], [1089, 1494], [1070, 1300], [1065, 1238], [1057, 1134], [1048, 1006], [1031, 925]];
+    const y61 = elevated(T61, 11, (x, z, g) => Math.max(EL(16), g + 6));
+    // 台 64 線：自觀音山隧道西口高架進入八里，近臺北港端（z < 1240）降至地面接商港路
+    elevated(T64, 10, (x, z, g) => { const hi = Math.max(EL(16), g + 8); if(z > 1240) return hi; const lo = g + .6; if(z < 1134) return lo; const t = (z - 1134) / 106; return lo + (hi - lo) * t * t * (3 - 2 * t); });
+    // 南碼頭聯絡橋（依正射影像描線：自南碼頭西端 x≈−1837 跨越隔離水道，於 z≈1216 銜接台 61 線高架）
+    { const yH = y61(-1828, 1227), Z0 = 782, Z1 = 1216, N = 82, W = 8, top = [], bot = [], id = [];
       const bx = z => -1837 + Math.max(0, z - 1075) * .066, by = z => { const t = (z - Z0) / (Z1 - Z0); return CREST + (yH - CREST) * t * t * (3 - 2 * t) + 4 * t * (1 - t) * 4; };
       for(let i = 0; i <= N; i++){ const z = Z0 + (Z1 - Z0) * i / N, x = bx(z), y = by(z);
         top.push(x - W, y, z, x + W, y, z); bot.push(x - W + 1.5, y - 2.2, z, x + W - 1.5, y - 2.2, z);
@@ -1128,7 +1146,7 @@ const LABELS = [
   ['新建永久護岸 840 m', -230, 12, 805, 1],
   ['RS20-3 道路 20 m', -260, 22, 40, 1], ['RD20-12／13 道路 20 m', -40, 14, 560, 1], ['RD20-1 道路 20 m', -540, 14, 760, 1],
   
-  ['S02–S03 碼頭（他標）', 0, 14, 280, 0], ['南一碼頭 271.4 m', 0, 30, 740, 1], ['臨時圍籬大門', -30, 4, 760.85, 1, 1], ['臨時圍籬（法線後 30 m）', -30, 4, 640, 1, 1], ['S06 碼頭（部分）16.45 m', -618, 10, 0, 1], ['岸電供應站', -3.6, 5, 742.3, 1, 1], ['岸電變電站', -24, 5, 666.9, 1, 1], ['70T 雙曲柱 ＋ 600H 防舷材', 0, 3, 620, 1, 1], ['新竹艦', 10, 38, 664, 1, 1], ['150T 雙曲柱 @25 m', -239, 4, 1, 1, 1], ['東立物流臺北港智慧車輛產業園區（他標）', -390, 26, 400, 0], ['C填區高壓總變電站', -883.6, 6, 413, 1, 1], ['S6-2 岸電變電站', -747.0, 6, 777, 1, 1], ['S5-2 岸電變電站', -488.6, 6, 777, 1, 1], ['S4-2 岸電變電站', -136.9, 6, 777, 1, 1], ['水電供應站 P1～P10', -486.9, 4, 797, 1, 1], ['護岸照明＋50T 直柱 @42 m', -280, 10, 790, 1, 1], ['世紀風電離岸風電水下基礎廠區（他標）', -1400, 70, 300, 0], ['臺北港貨櫃碼頭股份有限公司（他標）', 500, 50, -700, 0], ['東碼頭（他標）', 700, 30, 300, 0], ['台 61／台 64 線', -500, 20, 1035, 0], ['觀音山', 3600, 640, 3900, 0], ['淡水河', 5300, 6, 300, 0], ['八里', 2900, 70, 1700, 0], ['淡水', 6800, 80, -700, 0], ['林口電廠', -8900, 220, 1250, 0], ['物流倉儲區三、四期（圍堤中）', -3300, 10, -1850, 0], ['物流倉儲區一、二期', -100, 12, -1700, 0], ['舊港區（他標）', 1700, 20, 550, 0], ['南碼頭聯絡橋（銜接台 64 線）', -1837, 26, 990, 0], ['臺北港行政大樓', 948, 48, 884, 0], 
+  ['S02–S03 碼頭（他標）', 0, 14, 280, 0], ['南一碼頭 271.4 m', 0, 30, 740, 1], ['臨時圍籬大門', -30, 4, 760.85, 1, 1], ['臨時圍籬（法線後 30 m）', -30, 4, 640, 1, 1], ['S06 碼頭（部分）16.45 m', -618, 10, 0, 1], ['岸電供應站', -3.6, 5, 742.3, 1, 1], ['岸電變電站', -24, 5, 666.9, 1, 1], ['70T 雙曲柱 ＋ 600H 防舷材', 0, 3, 620, 1, 1], ['新竹艦', 10, 38, 664, 1, 1], ['150T 雙曲柱 @25 m', -239, 4, 1, 1, 1], ['東立物流臺北港智慧車輛產業園區（他標）', -390, 26, 400, 0], ['C填區高壓總變電站', -883.6, 6, 413, 1, 1], ['S6-2 岸電變電站', -747.0, 6, 777, 1, 1], ['S5-2 岸電變電站', -488.6, 6, 777, 1, 1], ['S4-2 岸電變電站', -136.9, 6, 777, 1, 1], ['水電供應站 P1～P10', -486.9, 4, 797, 1, 1], ['護岸照明＋50T 直柱 @42 m', -280, 10, 790, 1, 1], ['世紀風電離岸風電水下基礎廠區（他標）', -1400, 70, 300, 0], ['臺北港貨櫃碼頭股份有限公司（他標）', 500, 50, -700, 0], ['東碼頭（他標）', 700, 30, 300, 0], ['台 61 線（西濱快速公路）', -500, 22, 1037, 0], ['台 64 線（八里新店線）', 1170, 40, 1760, 0], ['觀音山', 3600, 640, 3900, 0], ['淡水河', 5300, 6, 300, 0], ['八里', 2900, 70, 1700, 0], ['淡水', 6800, 80, -700, 0], ['林口電廠', -8900, 220, 1250, 0], ['物流倉儲區三、四期（圍堤中）', -3300, 10, -1850, 0], ['物流倉儲區一、二期', -100, 12, -1700, 0], ['舊港區（他標）', 1700, 20, 550, 0], ['南碼頭聯絡橋（銜接台 61 線）', -1837, 26, 990, 0], ['臺北港行政大樓', 948, 48, 884, 0], 
   ['隔離渠道', -1000, 6, 880, 0],
   ['內航道 EL.−16.0 m', -420, 4, -320, 0]
 ];
