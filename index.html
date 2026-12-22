@@ -5,208 +5,215 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>S04~S05 碼頭工程 · 文件管理系統</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root {
-  --navy:      #003087;
-  --navy2:     #004aad;
-  --cyan:      #1ab3cc;
-  --cyan-light:#e6f7fa;
-  --cyan-mid:  #b3e6f0;
-  --white:     #ffffff;
-  --bg:        #eef4fb;
-  --border:    #c2d6ee;
-  --text:      #0a1f44;
-  --text-sub:  #3a5a8a;
-  --text-hint: #7a98bf;
-  --red:       #d94f2b;
-  --green:     #1e8c5a;
-  --radius:    4px;
-  --radius-lg: 8px;
-  --font:      "Noto Sans TC","Microsoft JhengHei",sans-serif;
-  --mono:      "IBM Plex Mono",monospace;
-  --shadow:    0 2px 10px rgba(0,48,135,0.10);
+:root{
+  --sea:#0a2f49; --sea-2:#11486a; --teal:#0a6f80; --yellow:#f5b400;
+  --paper:#f2f5f6; --white:#fff; --line:#d2dce1; --ink:#12262f; --sub:#4b626e;
+  --risk:#b8321a; --risk-bg:#fdf1ee;
+  --font:"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+  --num:"Barlow Semi Condensed","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  --gut:clamp(16px,4vw,48px);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;}
-body{background:var(--bg);font-family:var(--font);color:var(--text);font-size:15px;line-height:1.6;letter-spacing:0.4px;min-height:100vh;position:relative;}
-body::before{content:"";position:fixed;inset:0;background-image:url('004-IMG_0550_0.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;opacity:0.55;z-index:0;pointer-events:none;}
-body::after{content:"";position:fixed;inset:0;background:rgba(238,244,251,0.50);z-index:0;pointer-events:none;}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;}
+body{background:var(--paper);font-family:var(--font);color:var(--ink);font-size:16px;line-height:1.6;min-height:100vh;}
 a{color:inherit;text-decoration:none;}
+button,input{font-family:inherit;font-size:inherit;color:inherit;}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;}
+.wrap{max-width:1360px;margin:0 auto;padding-left:var(--gut);padding-right:var(--gut);}
 
-/* ── Header ── */
-header{background:var(--navy);position:relative;overflow:hidden;z-index:10;}
+/* ── 首圖：臺北港空拍 ── */
+.hero{position:relative;height:clamp(400px,33vw,600px);overflow:hidden;background:var(--sea);color:#fff;}
+.hero-photo{position:absolute;left:0;top:0;width:max(100%,900px);aspect-ratio:2000/1334;transform:translateY(-17%);background:url('004-IMG_0550_0.jpg') center/100% 100% no-repeat;}
+.hero-photo::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,32,52,.88) 16%,rgba(6,32,52,.6) 33%,rgba(6,32,52,0) 47%);}
+.hero-text{position:relative;z-index:3;padding-top:clamp(24px,2.6vw,44px);pointer-events:none;}
+.hero h1{font-size:clamp(1.18rem,2.35vw,2.2rem);font-weight:900;line-height:1.4;letter-spacing:.01em;}
+.hero h1 span{display:block;}
+.hero .sys{margin-top:8px;font-size:clamp(1rem,1.25vw,1.2rem);font-weight:500;}
+.hero-info{position:absolute;z-index:3;right:var(--gut);bottom:12px;padding:3px 10px;background:rgba(6,32,52,.7);border-radius:2px;font-size:13px;}
 
-/* 六角形裝飾 */
-.hex-deco{position:absolute;right:0;top:0;height:100%;display:flex;align-items:center;gap:-10px;padding-right:20px;opacity:0.18;}
-.hex{width:60px;height:69px;background:var(--cyan);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);margin:0 -8px;}
-.hex.sm{width:40px;height:46px;background:#fff;}
-.hex.lg{width:80px;height:92px;}
+/* 空拍照上的標示：指到南碼頭，點了開 3D */
+.pin{position:absolute;left:30%;top:49.4%;z-index:2;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--yellow);border:3px solid var(--sea);box-shadow:0 0 0 2px var(--yellow);}
+.pin-line{position:absolute;left:30%;top:49.4%;width:13%;height:2px;background:var(--yellow);z-index:1;}
+.pin-label{position:absolute;left:43%;top:49.4%;transform:translateY(-50%);z-index:4;display:flex;align-items:center;gap:14px;background:var(--yellow);color:var(--sea);padding:6px 18px 6px 6px;border-radius:3px;font-weight:700;line-height:1.35;box-shadow:0 6px 20px rgba(0,20,35,.35);transition:background .15s;}
+.pin-label img{width:92px;height:58px;object-fit:cover;border-radius:2px;display:block;}
+.pin-label small{display:block;font-size:13px;font-weight:500;}
+.pin-label:hover{background:#ffc930;}
 
-.header-inner{max-width:1280px;margin:0 auto;padding:26px 40px 22px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;position:relative;z-index:1;}
+/* ── 搜尋與分類 ── */
+.search-wrap{position:sticky;top:0;z-index:50;background:var(--sea);color:#fff;}
+.search-inner{display:flex;align-items:center;gap:8px 20px;padding-top:12px;padding-bottom:12px;}
+.s-box{position:relative;flex:0 1 330px;min-width:200px;}
+.s-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:var(--sub);pointer-events:none;}
+#searchInput{width:100%;height:44px;padding:0 14px 0 40px;border:0;border-radius:3px;background:#fff;color:var(--ink);font-size:16px;}
+#searchInput::placeholder{color:#5f7580;}
+.ftags{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;padding:3px;}
+.ftags::-webkit-scrollbar{display:none;}
+.ftag{height:44px;padding:0 13px;border:0;border-radius:3px;background:none;font-size:15px;font-weight:500;color:#d5e3ea;cursor:pointer;white-space:nowrap;}
+.ftag:hover{background:var(--sea-2);color:#fff;}
+.ftag.active{background:var(--yellow);color:var(--sea);font-weight:700;}
+.s-count{font-family:var(--num);font-size:16px;color:#d5e3ea;white-space:nowrap;}
 
-/* 左側色塊標題 */
-.header-title-block{flex:1;min-width:280px;}
-.header-tag{display:inline-block;background:var(--cyan);color:#fff;font-size:11px;font-weight:700;letter-spacing:2px;padding:3px 12px;margin-bottom:10px;}
-.header-title-block h1{color:rgba(255,255,255,0.9);font-size:1.35rem;font-weight:600;letter-spacing:2px;margin-bottom:8px;}
-.header-title-block h2{color:#fff;font-size:1.5rem;font-weight:700;letter-spacing:4px;border-left:4px solid var(--cyan);padding-left:14px;}
+/* ── 最近開過 ── */
+.recent{display:none;align-items:center;flex-wrap:wrap;gap:8px;padding-top:22px;}
+.recent.on{display:flex;}
+.recent b{font-size:14px;font-weight:500;color:var(--sub);margin-right:4px;}
 
-.header-meta{display:flex;flex-direction:column;gap:5px;align-items:flex-end;}
-.meta-row{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,0.5);font-size:12px;font-family:var(--mono);}
-.dot-live{width:7px;height:7px;border-radius:50%;background:#3ddc84;animation:blink 2s infinite;}
-@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+/* ── 區塊 ── */
+.main{padding-top:18px;padding-bottom:72px;}
+.main > section{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 40px;padding:34px 0 38px;border-top:1px solid var(--line);scroll-margin-top:70px;}
+.main > section:first-of-type{border-top:0;}
+.section-header{align-self:start;position:sticky;top:96px;}
+.sec-big-num{font-family:var(--num);font-size:2.9rem;font-weight:700;line-height:1;color:var(--teal);}
+.sec-name{font-size:1.4rem;font-weight:900;line-height:1.4;color:var(--sea);margin-top:8px;}
+.sec-sub,.sec-rule,.card-icon,.card-expand-icon,.badge-ok{display:none;}
+.risk .sec-name,.sec-big-num.risk{color:var(--risk);}
 
-/* 底部青色線 */
-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--navy2),var(--cyan));}
+/* ── 文件清單 ── */
+.cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;}
+.card{position:relative;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:3px;min-width:0;transition:border-color .15s,background .15s;}
+.card-body{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:start;gap:0 10px;padding:15px 18px;flex:1;}
+.card-code{font-family:var(--num);font-size:15px;font-weight:600;color:var(--teal);white-space:nowrap;align-self:start;line-height:1.75rem;}
+.card-row{min-width:0;}
+.card-name{font-size:1.09rem;font-weight:700;line-height:1.75rem;color:var(--sea);}
+.card-desc{font-size:14px;line-height:1.55;color:var(--sub);}
+.card-footer{display:flex;align-items:center;align-self:center;}
+.card-arrow{font-size:0;width:20px;height:20px;background:var(--teal);-webkit-mask:var(--go) center/contain no-repeat;mask:var(--go) center/contain no-repeat;--go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");}
+a.card:hover,div.card[onclick^=prompt]:hover{border-color:var(--teal);background:#f3fafb;}
+a.card:hover .card-name{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;}
+div.card[onclick^=prompt]{cursor:pointer;border-style:dashed;}
+.badge-miss{font-size:13px;font-weight:700;color:var(--risk);white-space:nowrap;}
+.badge-miss + .card-arrow{display:none;}
 
-/* ── 搜尋列 ── */
-.search-wrap{position:sticky;top:0;z-index:50;background:rgba(238,244,251,0.97);backdrop-filter:blur(6px);border-bottom:2px solid var(--border);padding:10px 40px;}
-.search-inner{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
-.s-box{position:relative;flex:1;min-width:180px;}
-.s-box span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--text-hint);pointer-events:none;}
-#searchInput{width:100%;height:38px;padding:0 12px 0 36px;border:2px solid var(--border);border-radius:var(--radius);background:#fff;font-family:var(--font);font-size:14px;color:var(--text);outline:none;transition:border-color .2s;}
-#searchInput:focus{border-color:var(--cyan);}
-#searchInput::placeholder{color:var(--text-hint);}
-.ftags{display:flex;gap:6px;flex-wrap:wrap;}
-.ftag{height:34px;padding:0 14px;border:2px solid var(--border);border-radius:var(--radius);background:#fff;font-size:13px;font-family:var(--font);color:var(--text-sub);cursor:pointer;transition:all .18s;white-space:nowrap;}
-.ftag:hover,.ftag.active{border-color:var(--navy);background:var(--navy);color:#fff;}
-.s-count{font-family:var(--mono);font-size:12px;color:var(--text-hint);white-space:nowrap;margin-left:auto;}
+.risk-card{border-left:4px solid var(--risk);}
+.card-code.risk{color:var(--risk);}
+.risk-card .card-arrow{background:var(--risk);}
+a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
 
-/* ── 主容器 ── */
-.main{max-width:1280px;margin:0 auto;padding:40px 40px 100px;display:block;position:relative;z-index:1;}
-.main > section{width:100%;display:block;margin-bottom:48px;}
-.main > section:last-of-type{margin-bottom:0;}
+/* 子連結直接攤開 */
+.card-expandable .card-body{flex:none;padding-bottom:4px;}
+.card-sub{display:flex;flex-wrap:wrap;gap:8px;padding:8px 18px 16px 90px;}
+.sub-chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 13px;border-radius:3px;background:#e4f0f2;font-size:15px;font-weight:500;line-height:1.4;color:#074e5b;transition:background .15s,color .15s;}
+.sub-chip .chip-icon{display:none;}
+.sub-chip:hover{background:var(--teal);color:#fff;}
+.sub-chip.missing{background:none;border:1px dashed #9db0b9;color:var(--sub);}
+.risk-card .sub-chip{background:#f9e3de;color:#8c2410;}
+.risk-card .sub-chip:hover{background:var(--risk);color:#fff;}
+.sub-chip.hit{box-shadow:0 0 0 2px var(--yellow);}
 
-/* ── 區塊標題 新風格 ── */
-.section-header{display:flex;align-items:flex-end;gap:0;margin-bottom:24px;position:relative;}
-.sec-big-num{font-size:100px;font-weight:900;color:rgba(0,48,135,0.22);line-height:0.85;font-family:var(--mono);margin-right:16px;flex-shrink:0;user-select:none;}
-.sec-title-block{border-left:3px solid var(--cyan);padding-left:16px;padding-bottom:6px;}
-.sec-sub{font-size:10px;font-weight:700;letter-spacing:4px;color:var(--cyan);margin-bottom:5px;text-transform:uppercase;}
-.sec-name{font-size:1.3rem;font-weight:800;color:var(--navy);letter-spacing:1px;}
-.sec-rule{flex:1;height:1px;background:var(--border);margin-left:20px;margin-bottom:10px;}
-.sec-big-num.risk{color:rgba(217,79,43,0.22);}
-.sec-title-block.risk{border-color:var(--red);}
-.sec-title-block.risk .sec-sub{color:var(--red);}
+/* ── 教育訓練：3D 畫面縮圖 ── */
+#sec-training{display:block;}
+#sec-training .section-header{position:static;display:flex;align-items:baseline;gap:16px;margin-bottom:18px;}
+#sec-training .sec-name{margin:0;}
+#sec-training .cards-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+#sec-training .card{overflow:hidden;}
+.card-thumb{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--sea-2);}
+#sec-training .card-body{grid-template-columns:minmax(0,1fr);align-content:start;padding:12px 16px 16px;}
+#sec-training .card-footer{display:none;}
+#sec-training .card-code{line-height:1.4;}
 
-/* ── 卡片格線 ── */
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
-.cards-grid-wide{display:grid;grid-template-columns:2fr 1fr;gap:14px;}
+.no-results{display:none;text-align:center;padding:70px 20px;color:var(--sub);}
+.no-results button{display:block;margin:16px auto 0;height:44px;padding:0 22px;border:0;border-radius:3px;background:var(--sea);color:#fff;font-weight:700;cursor:pointer;}
+.card.hidden,.main > section.hidden{display:none!important;}
 
-/* ── 卡片 ── */
-.card{background:#fff;border:1px solid var(--border);border-radius:var(--radius-lg);transition:all .25s ease;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative;}
-.card::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--navy);transform:scaleX(0);transform-origin:left;transition:transform .3s ease;}
-.card:hover{border-color:var(--navy);box-shadow:0 10px 30px rgba(0,48,135,0.14);transform:translateY(-4px);}
-.card:hover::after{transform:scaleX(1);}
-.card.risk-card{border-color:#f5bfb0;}
-.card.risk-card::after{background:var(--red);}
-.card.risk-card:hover{border-color:var(--red);box-shadow:0 10px 30px rgba(217,79,43,0.14);}
+.site-foot{background:var(--sea);color:#c4d5de;font-size:14px;padding:22px 0;}
+.site-foot .wrap{display:flex;flex-wrap:wrap;gap:4px 28px;justify-content:space-between;}
 
-.card-body{padding:22px 24px;flex:1;display:flex;flex-direction:column;gap:8px;}
-.card-code{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:2px;}
-.card-code.risk{color:var(--red);}
-.card-row{display:flex;align-items:flex-start;gap:12px;}
-.card-icon{font-size:24px;flex-shrink:0;margin-top:2px;}
-.card-info{flex:1;min-width:0;}
-.card-name{font-size:1rem;font-weight:800;color:var(--navy);letter-spacing:0.5px;line-height:1.4;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
-.card-desc{font-size:11.5px;color:var(--text-hint);margin-top:3px;line-height:1.5;}
-.card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:4px;}
-.card-arrow{font-size:18px;color:var(--border);transition:transform .2s,color .2s;margin-left:auto;}
-.card:hover .card-arrow{transform:translateX(5px);color:var(--navy);}
-.card.risk-card:hover .card-arrow{color:var(--red);}
+/* ── 登入 ── */
+#loginOverlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:flex-end;padding:var(--gut) clamp(16px,8vw,130px);background:linear-gradient(90deg,rgba(6,32,52,.05),rgba(6,32,52,.5)),url('004-IMG_0550_0.jpg') 25% 45%/cover no-repeat var(--sea);overflow:auto;}
+.login{width:100%;max-width:470px;background:#fff;border-radius:4px;border-top:6px solid var(--yellow);padding:36px clamp(20px,3vw,38px) 28px;margin:auto 0;box-shadow:0 24px 70px rgba(0,20,35,.45);}
+.login h2{font-size:clamp(.98rem,4.1vw,1.24rem);font-weight:900;line-height:1.65;color:var(--sea);margin-bottom:26px;}
+.login h2 span{display:block;white-space:nowrap;}
+.login h2 span:last-child{font-weight:500;}
+.login label{display:block;font-size:15px;font-weight:700;margin-bottom:8px;}
+#pwdInput{width:100%;height:50px;padding:0 16px;border:2px solid #9db0b9;border-radius:3px;font-size:18px;letter-spacing:4px;}
+#pwdInput:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(10,111,128,.2);}
+#pwdError{display:none;color:var(--risk);font-size:15px;font-weight:500;margin-top:8px;}
+.login button{width:100%;height:50px;margin-top:14px;border:0;border-radius:3px;background:var(--sea);color:#fff;font-size:17px;font-weight:700;cursor:pointer;}
+.login button:hover{background:var(--sea-2);}
+.login p{margin-top:18px;font-size:14px;color:var(--sub);}
 
-/* ── 展開式 ── */
-.card-expand-icon{font-size:13px;color:var(--text-hint);transition:transform .25s;}
-.card.open .card-expand-icon{transform:rotate(180deg);}
-.card-sub{display:none;border-top:1px solid var(--border);padding:12px 16px;background:var(--bg);flex-wrap:wrap;gap:8px;}
-.card.open .card-sub{display:flex;}
-.sub-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:var(--radius);border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:600;color:var(--navy);cursor:pointer;transition:all .18s;white-space:nowrap;}
-.sub-chip:hover{border-color:var(--navy);background:var(--navy);color:#fff;}
-.sub-chip.missing{border-style:dashed;color:var(--text-hint);cursor:default;pointer-events:none;}
-.sub-chip .chip-icon{font-size:12px;}
+/* ── 補連結視窗 ── */
+#linkModal{display:none;position:fixed;inset:0;background:rgba(6,32,52,.6);z-index:200;align-items:center;justify-content:center;padding:16px;}
+.modal{background:#fff;border-radius:4px;padding:26px 28px;max-width:500px;width:100%;}
+.modal h3{font-size:1.15rem;color:var(--sea);margin-bottom:6px;}
+.modal p{font-size:15px;color:var(--sub);margin-bottom:16px;}
+.modal input{width:100%;height:46px;padding:0 14px;border:2px solid #9db0b9;border-radius:3px;margin-bottom:16px;}
+.modal div{display:flex;gap:10px;justify-content:flex-end;}
+.modal button{height:44px;padding:0 20px;border:1px solid #9db0b9;border-radius:3px;background:#fff;cursor:pointer;}
+.modal button.ok{background:var(--sea);border-color:var(--sea);color:#fff;font-weight:700;}
 
-/* ── 배너 ── */
-.missing-banner{background:rgba(26,179,204,0.06);border:1.5px dashed var(--cyan-mid);border-radius:var(--radius);padding:9px 15px;font-size:13px;color:var(--text-sub);display:flex;align-items:center;gap:8px;margin-top:4px;}
-
-/* ── 뱃지 ── */
-.status-badge{font-family:var(--mono);font-size:10px;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:0.5px;white-space:nowrap;}
-.badge-ok{background:#e0f5ec;color:var(--green);border:1px solid #a8dfc4;}
-.badge-miss{background:#fef0ec;color:var(--red);border:1px solid #f5bfb0;}
-
-/* ── 無結果 ── */
-.no-results{display:none;text-align:center;padding:60px 20px;color:var(--text-hint);font-size:14px;}
-
-/* ── 頁尾 ── */
-footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--cyan),var(--navy),var(--cyan));z-index:100;}
-.footer-bar-text{position:fixed;bottom:10px;right:24px;font-family:var(--mono);font-size:11px;color:var(--text-hint);}
-
-/* ── hidden ── */
-.card.hidden{display:none;}
-
-/* ── RWD ── */
-@media(max-width:768px){
-  .header-inner,.search-wrap,.main{padding-left:16px;padding-right:16px;}
-  .header-meta,.hex-deco{display:none;}
-  .header-title-block h2{font-size:1.1rem;letter-spacing:2px;}
-  .sec-big-num{font-size:60px;}
-  .cards-grid-wide{grid-template-columns:1fr;}
+@media(max-width:1180px){
+  .search-inner{flex-wrap:wrap;}
+  .s-box{flex:1;}
+  .ftags{order:3;flex:0 0 100%;}
+  #sec-training .cards-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
 }
+@media(max-width:900px){
+  .main > section{display:block;padding:26px 0 30px;scroll-margin-top:120px;}
+  .section-header,#sec-training .section-header{position:static;display:flex;align-items:baseline;gap:12px;margin-bottom:14px;}
+  .sec-big-num{font-size:2rem;}
+  .sec-name{margin:0;font-size:1.25rem;}
+}
+@media(max-width:680px){
+  .hero{height:430px;}
+  .hero-photo{transform:translateY(-13%);}
+  .pin-line{width:2px;height:13%;}
+  .pin-label{left:12%;top:62.4%;transform:none;}
+  .hero-info{bottom:8px;font-size:12px;}
+  .search-inner{padding-top:10px;padding-bottom:6px;}
+  .ftags{margin:0 calc(var(--gut)*-1);padding:3px var(--gut);flex-basis:calc(100% + var(--gut)*2);}
+  .cards-grid{grid-template-columns:minmax(0,1fr);}
+  #sec-training .cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  #sec-training .card-body{padding:10px 12px 14px;}
+  #sec-training .card-name{font-size:1rem;line-height:1.45;}
+  #sec-training .card-desc{display:none;}
+  .card-body{padding:13px 14px;grid-template-columns:54px minmax(0,1fr) auto;}
+  .card-sub{padding:8px 14px 14px;}
+  .sub-chip{min-height:42px;}
+  #loginOverlay{justify-content:center;background-position:0 0,20% 45%;}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;}}
 </style>
 </head>
 <body>
 
 <!-- ══ 登入畫面 ══════════════════════════════════════════ -->
-<div id="loginOverlay" style="position:fixed;inset:0;background:var(--navy);z-index:9999;display:flex;align-items:center;justify-content:center;">
-  <div style="background:#fff;border-radius:12px;padding:40px 32px;max-width:620px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center;">
-    <div style="background:var(--cyan);color:#fff;font-size:11px;font-weight:700;letter-spacing:2px;padding:4px 14px;display:inline-block;margin-bottom:20px;">文件管理系統 DMS</div>
-    <h2 style="font-size:1.05rem;font-weight:700;color:var(--navy);line-height:1.6;letter-spacing:1px;margin-bottom:24px;">
-      臺北港南碼頭C填區公共設施及永久護岸<br>
-      <span style="white-space:nowrap;font-size:clamp(.7rem,3.3vw,1.05rem);">暨 S04–S05 碼頭工程（含南一碼頭）</span><br>
-      文件管理系統
+<div id="loginOverlay">
+  <div class="login">
+    <h2>
+      <span>臺北港南碼頭C填區公共設施及永久護岸</span>
+      <span>暨 S04–S05 碼頭工程（含南一碼頭）</span>
+      <span>文件管理系統</span>
     </h2>
-    <div style="border-top:2px solid var(--border);padding-top:24px;">
-      <label style="display:block;font-size:13px;color:var(--text-sub);margin-bottom:8px;text-align:left;font-weight:600;">請輸入存取密碼</label>
-      <input type="password" id="pwdInput" placeholder="••••••••••••••"
-        style="width:100%;height:44px;padding:0 16px;border:2px solid var(--border);border-radius:var(--radius);font-size:16px;font-family:var(--font);outline:none;margin-bottom:10px;letter-spacing:4px;"
-        onkeydown="if(event.key==='Enter')doLogin()">
-      <div id="pwdError" style="display:none;color:var(--red);font-size:13px;margin-bottom:10px;">密碼錯誤，請再試一次</div>
-      <button onclick="doLogin()"
-        style="width:100%;height:44px;background:var(--navy);color:#fff;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;letter-spacing:2px;">
-        進入系統
-      </button>
-    </div>
-    <div style="margin-top:16px;font-size:11px;color:var(--text-hint);font-family:var(--mono);">宇泰顧問 監造 · S04–S05 DMS</div>
+    <label for="pwdInput">請輸入存取密碼</label>
+    <input type="password" id="pwdInput" placeholder="••••••••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="pwdError" role="alert">密碼錯誤，請再試一次</div>
+    <button onclick="doLogin()">進入系統</button>
+    <p>宇泰顧問 監造</p>
   </div>
 </div>
-<header>
-  <div class="hex-deco">
-    <div class="hex sm"></div>
-    <div class="hex lg"></div>
-    <div class="hex"></div>
-    <div class="hex sm"></div>
-    <div class="hex lg"></div>
-    <div class="hex"></div>
-    <div class="hex sm"></div>
+
+<header class="hero">
+  <div class="hero-photo">
+    <span class="pin-line"></span><span class="pin"></span>
+    <a class="pin-label" href="s4s5-3d/s4s5-3d.html" target="_blank"><img src="thumbs/s4s5-3d.jpg" alt="" width="92" height="58"><span>南碼頭<small>看 3D 完工示意圖</small></span></a>
   </div>
-  <div class="header-inner">
-    <div class="header-title-block">
-      <div class="header-tag">文件管理系統 DMS</div>
-      <h1>臺北港南碼頭C填區公共設施及永久護岸暨</h1>
-      <h2>S04–S05 碼頭工程（含南一碼頭）</h2>
-    </div>
-    <div class="header-meta">
-      <div class="meta-row"><span class="dot-live"></span>系統運作中</div>
-      <div class="meta-row" id="clock">──</div>
-      <div class="meta-row">宇泰顧問 監造</div>
-    </div>
+  <div class="hero-text wrap">
+    <h1><span>臺北港南碼頭C填區公共設施及永久護岸</span><span>暨 S04–S05 碼頭工程（含南一碼頭）</span></h1>
+    <p class="sys">文件管理系統</p>
   </div>
+  <div class="hero-info">王俐文 攝影，基隆港務分公司，2024年12月</div>
 </header>
 
 <!-- ══ 搜尋列 ════════════════════════════════════════════ -->
 <div class="search-wrap">
-  <div class="search-inner">
+  <div class="search-inner wrap">
     <div class="s-box">
-      <span>🔍</span>
-      <input type="text" id="searchInput" placeholder="搜尋文件類別…" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+      <input type="search" id="searchInput" placeholder="找文件，例如：114年、沉箱、颱風" aria-label="找文件" autocomplete="off">
     </div>
     <div class="ftags">
       <button class="ftag active" data-filter="all">全部</button>
@@ -215,133 +222,122 @@ footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradi
       <button class="ftag" data-filter="defect">缺失追蹤</button>
       <button class="ftag" data-filter="safety">安衛環保</button>
       <button class="ftag" data-filter="photo">施工照片</button>
-      <button class="ftag" data-filter="highrisk" style="border-color:#f5bfb0;color:#d94f2b;">⚠ 高風險作業</button>
+      <button class="ftag" data-filter="highrisk">高風險作業</button>
       <button class="ftag" data-filter="training">教育訓練</button>
     </div>
-    <span class="s-count" id="resultCount"></span>
+    <span class="s-count" id="resultCount" aria-live="polite"></span>
   </div>
 </div>
 
 <!-- ══ 主內容 ════════════════════════════════════════════ -->
-<main class="main" id="mainContent">
+<div class="recent wrap" id="recent"><b>最近開過</b></div>
+<main class="main wrap" id="mainContent">
 
   <!-- 1. 行政與計畫管理 -->
-  <section data-category="admin" id="sec-admin" style="width:100%;display:block;">
+  <section data-category="admin" id="sec-admin">
     <div class="section-header">
       <div class="sec-big-num">01</div>
       <div class="sec-title-block">
-        <div class="sec-sub">Administration</div>
         <div class="sec-name">行政與計畫管理</div>
       </div>
-      <div class="sec-rule"></div>
     </div>
     <div class="cards-grid">
 
-      <div class="card card-expandable" data-name="合約文件 南一碼頭 S4S5碼頭" data-category="admin" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="合約文件 南一碼頭 S4S5碼頭" data-category="admin">
         <div class="card-body">
-          <div class="card-code">DOC — 01</div>
+          <div class="card-code">DOC-01</div>
           <div class="card-row">
-            <span class="card-icon">📋</span>
             <div class="card-info">
               <div class="card-name">合約文件</div>
-              <div class="card-desc">S4S5碼頭 / 南一碼頭</div>
+              <div class="card-desc">S4S5碼頭、南一碼頭</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/1RdmqyDhBStbvtedcn1CCf8fKfuVHBFmr" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>S4S5碼頭合約文件</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1-CzdMZdzA1DfvdY7GkZnfbEAyzRIEJYM" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>南一碼頭合約文件</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1RdmqyDhBStbvtedcn1CCf8fKfuVHBFmr" target="_blank" class="sub-chip">S4S5碼頭合約文件</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1-CzdMZdzA1DfvdY7GkZnfbEAyzRIEJYM" target="_blank" class="sub-chip">南一碼頭合約文件</a>
         </div>
       </div>
 
-      <div class="card card-expandable" data-name="日月報表" data-category="admin" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="日月報表" data-category="admin">
         <div class="card-body">
-          <div class="card-code">DOC — 02</div>
+          <div class="card-code">DOC-02</div>
           <div class="card-row">
-            <span class="card-icon">📅</span>
             <div class="card-info">
               <div class="card-name">日月報表</div>
-              <div class="card-desc">111年 ─ 116年各年度報表</div>
+              <div class="card-desc">111年至116年各年度報表</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/1kWji4hX1YndMKJj4A_MU12DgPYs7VEFW" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>111年報表</a>
-          <a href="https://drive.google.com/drive/u/0/folders/15QccUvz4yIYLd2W9gLMLxIisUoU5CWg5" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>112年報表</a>
-          <a href="https://drive.google.com/drive/u/0/folders/16HrV8c1SqtP_xCcDCbswKnEU6vd3uAtl" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>113年報表</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1xibs3Bl1dMmf35msdS72-20Z4i8SGOeM" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>114年報表</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1rjDJdmc12pCIZVIP8NUAR9OzbzEpvm8w" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>115年報表</a>
-          <span class="sub-chip missing"><span class="chip-icon">🔗</span>116年報表（待補連結）</span>
+          <a href="https://drive.google.com/drive/u/0/folders/1kWji4hX1YndMKJj4A_MU12DgPYs7VEFW" target="_blank" class="sub-chip">111年報表</a>
+          <a href="https://drive.google.com/drive/u/0/folders/15QccUvz4yIYLd2W9gLMLxIisUoU5CWg5" target="_blank" class="sub-chip">112年報表</a>
+          <a href="https://drive.google.com/drive/u/0/folders/16HrV8c1SqtP_xCcDCbswKnEU6vd3uAtl" target="_blank" class="sub-chip">113年報表</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1xibs3Bl1dMmf35msdS72-20Z4i8SGOeM" target="_blank" class="sub-chip">114年報表</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1rjDJdmc12pCIZVIP8NUAR9OzbzEpvm8w" target="_blank" class="sub-chip">115年報表</a>
+          <span class="sub-chip missing">116年報表（待補連結）</span>
         </div>
       </div>
 
       <a href="https://drive.google.com/drive/u/0/folders/1dc8dCFmkgtJFnpIH-Tcmu6dyiFO0Y4fd" target="_blank" class="card external-link" data-name="往來文件" data-category="admin">
         <div class="card-body">
-          <div class="card-code">DOC — 03</div>
+          <div class="card-code">DOC-03</div>
           <div class="card-row">
-            <span class="card-icon">✉️</span>
             <div class="card-info">
               <div class="card-name">往來文件</div>
               <div class="card-desc">函文、公文、簽呈記錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
-      <div class="card card-expandable" data-name="設計圖 完工示意圖 3D 南一碼頭 原始設計圖 變更設計 示意圖" data-category="admin" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="設計圖 完工示意圖 3D 南一碼頭 原始設計圖 變更設計 示意圖" data-category="admin">
         <div class="card-body">
-          <div class="card-code">DOC — 04</div>
+          <div class="card-code">DOC-04</div>
           <div class="card-row">
-            <span class="card-icon">📐</span>
             <div class="card-info">
               <div class="card-name">設計圖及完工示意圖</div>
-              <div class="card-desc">原始設計 / 變更設計 / 南一碼頭 / 3D 完工示意</div>
+              <div class="card-desc">原始設計、變更設計、南一碼頭、3D 完工示意</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/127pUqW9-Uemy9fMR69hCf1YuZnpd-BdO" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>原始設計圖</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1CwAEseTgNoQZ7Gk-IGefbs_wAfE6cikc" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>變更設計</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1CixY8fpnUYTHyFni7wmHBQbEfOHCQE1N" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>南一碼頭原始設計圖</a>
-          <span class="sub-chip missing"><span class="chip-icon">🔗</span>南一碼頭變更設計（待補連結）</span>
-          <a href="s4s5-3d/s4s5-3d.html" target="_blank" class="sub-chip"><span class="chip-icon">🏗️</span>S04–S05 完工示意圖（3D）</a>
+          <a href="https://drive.google.com/drive/u/0/folders/127pUqW9-Uemy9fMR69hCf1YuZnpd-BdO" target="_blank" class="sub-chip">原始設計圖</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1CwAEseTgNoQZ7Gk-IGefbs_wAfE6cikc" target="_blank" class="sub-chip">變更設計</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1CixY8fpnUYTHyFni7wmHBQbEfOHCQE1N" target="_blank" class="sub-chip">南一碼頭原始設計圖</a>
+          <span class="sub-chip missing">南一碼頭變更設計（待補連結）</span>
+          <a href="s4s5-3d/s4s5-3d.html" target="_blank" class="sub-chip">S04–S05 完工示意圖（3D）</a>
         </div>
       </div>
 
-      <div class="card card-expandable" data-name="各項計畫書 監造計畫 施工圖 施工計畫書" data-category="admin" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="各項計畫書 監造計畫 施工圖 施工計畫書" data-category="admin">
         <div class="card-body">
-          <div class="card-code">DOC — 05</div>
+          <div class="card-code">DOC-05</div>
           <div class="card-row">
-            <span class="card-icon">📂</span>
             <div class="card-info">
               <div class="card-name">各項計畫書</div>
               <div class="card-desc">監造、施工圖、施工計畫</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/1-9rW1E68gU5VsiVOZJurJrHnSJmVwC5g" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>監造計畫</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1UCWS09h_XelONttHYV63W3LCOBD2vIRr" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>施工圖</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1XSgELUOLQ39pWWp2ptAZbIMzitkzpCdZ" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>施工計畫書</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1-9rW1E68gU5VsiVOZJurJrHnSJmVwC5g" target="_blank" class="sub-chip">監造計畫</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1UCWS09h_XelONttHYV63W3LCOBD2vIRr" target="_blank" class="sub-chip">施工圖</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1XSgELUOLQ39pWWp2ptAZbIMzitkzpCdZ" target="_blank" class="sub-chip">施工計畫書</a>
         </div>
       </div>
 
       <a href="https://drive.google.com/drive/u/0/folders/124WIY676f6Pw-0N8MKL91r9Am2PEUBY3" target="_blank" class="card external-link" data-name="品質稽核" data-category="admin">
         <div class="card-body">
-          <div class="card-code">DOC — 06</div>
+          <div class="card-code">DOC-06</div>
           <div class="card-row">
-            <span class="card-icon">📑</span>
             <div class="card-info">
               <div class="card-name">品質稽核</div>
               <div class="card-desc">品質稽核紀錄及改善追蹤</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
@@ -350,111 +346,99 @@ footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradi
   </section>
 
   <!-- 2. 施工與材料品質控制 -->
-  <section data-category="quality" id="sec-quality" style="width:100%;display:block;">
+  <section data-category="quality" id="sec-quality">
     <div class="section-header">
       <div class="sec-big-num">02</div>
       <div class="sec-title-block">
-        <div class="sec-sub">Quality Control</div>
         <div class="sec-name">施工與材料品質控制</div>
       </div>
-      <div class="sec-rule"></div>
     </div>
     <div class="cards-grid">
 
-      <div class="card card-expandable" data-name="施工抽查" data-category="quality" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="施工抽查" data-category="quality">
         <div class="card-body">
-          <div class="card-code">QC — 01</div>
+          <div class="card-code">QC-01</div>
           <div class="card-row">
-            <span class="card-icon">🔎</span>
             <div class="card-info">
               <div class="card-name">施工抽查</div>
-              <div class="card-desc">抽查資料夾 / 施工抽查目錄（Excel）</div>
+              <div class="card-desc">抽查資料夾、施工抽查目錄（Excel）</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/1SBj0bIuT-yCI22uGePr4fO5X8Ki7H7NK" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>抽查資料夾</a>
-          <a href="https://docs.google.com/spreadsheets/d/1dDg4u7fg9nurd3YJ7LnPi37IUGnxTPZc/edit?usp=drive_link" target="_blank" class="sub-chip"><span class="chip-icon">📊</span>施工抽查目錄（Excel）</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1SBj0bIuT-yCI22uGePr4fO5X8Ki7H7NK" target="_blank" class="sub-chip">抽查資料夾</a>
+          <a href="https://docs.google.com/spreadsheets/d/1dDg4u7fg9nurd3YJ7LnPi37IUGnxTPZc/edit?usp=drive_link" target="_blank" class="sub-chip">施工抽查目錄（Excel）</a>
         </div>
       </div>
 
-      <div class="card card-expandable" data-name="材料抽檢 材料設備目錄" data-category="quality" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="材料抽檢 材料設備目錄" data-category="quality">
         <div class="card-body">
-          <div class="card-code">QC — 02</div>
+          <div class="card-code">QC-02</div>
           <div class="card-row">
-            <span class="card-icon">🧪</span>
             <div class="card-info">
               <div class="card-name">材料抽檢</div>
-              <div class="card-desc">S1 / S4S5 抽檢資料夾 / 材料設備目錄（Excel）</div>
+              <div class="card-desc">S1、S4S5 抽檢資料夾、材料設備目錄（Excel）</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/13rixD27eAYcERTiLKlyMGwV7BgUNKOXR" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>S1 材料抽檢</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1TiDPmglEcqZZN2kKkOuSBvvbACVFsb1F" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>S4S5 材料抽檢</a>
-          <a href="https://docs.google.com/spreadsheets/d/12SYgvA2C_Ic6YxQUP9JZ3kTYgLS4wRBp/edit?usp=sharing" target="_blank" class="sub-chip"><span class="chip-icon">📊</span>材料設備目錄（Excel）</a>
+          <a href="https://drive.google.com/drive/u/0/folders/13rixD27eAYcERTiLKlyMGwV7BgUNKOXR" target="_blank" class="sub-chip">S1 材料抽檢</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1TiDPmglEcqZZN2kKkOuSBvvbACVFsb1F" target="_blank" class="sub-chip">S4S5 材料抽檢</a>
+          <a href="https://docs.google.com/spreadsheets/d/12SYgvA2C_Ic6YxQUP9JZ3kTYgLS4wRBp/edit?usp=sharing" target="_blank" class="sub-chip">材料設備目錄（Excel）</a>
         </div>
       </div>
 
-      <div class="card card-expandable" data-name="二級品管" data-category="quality" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="二級品管" data-category="quality">
         <div class="card-body">
-          <div class="card-code">QC — 03</div>
+          <div class="card-code">QC-03</div>
           <div class="card-row">
-            <span class="card-icon">📊</span>
             <div class="card-info">
               <div class="card-name">二級品管</div>
               <div class="card-desc">二級品質管理執行紀錄</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/folders/12Ef52JGeApUb5UPfWrHD4bgBdfashXlv?usp=drive_link" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>二級品管資料夾</a>
-          <a href="https://docs.google.com/spreadsheets/d/1GmeGArNdkIrsJYbYqMPOclW4S482Tf1k/edit?usp=drive_link" target="_blank" class="sub-chip"><span class="chip-icon">📊</span>二級品管目錄（Excel）</a>
+          <a href="https://drive.google.com/drive/folders/12Ef52JGeApUb5UPfWrHD4bgBdfashXlv?usp=drive_link" target="_blank" class="sub-chip">二級品管資料夾</a>
+          <a href="https://docs.google.com/spreadsheets/d/1GmeGArNdkIrsJYbYqMPOclW4S482Tf1k/edit?usp=drive_link" target="_blank" class="sub-chip">二級品管目錄（Excel）</a>
         </div>
       </div>
     </div>
   </section>
 
   <!-- 3. 缺失與追蹤 -->
-  <section data-category="defect" id="sec-defect" style="width:100%;display:block;">
+  <section data-category="defect" id="sec-defect">
     <div class="section-header">
       <div class="sec-big-num">03</div>
       <div class="sec-title-block">
-        <div class="sec-sub">Defect Tracking</div>
         <div class="sec-name">缺失與追蹤</div>
       </div>
-      <div class="sec-rule"></div>
     </div>
     <div class="cards-grid">
 
       <a href="https://drive.google.com/drive/u/0/folders/15lEoSFo4KacD17vgY34ozOy5ilX3Ub6s" target="_blank" class="card external-link" data-name="品管缺失" data-category="defect">
         <div class="card-body">
-          <div class="card-code">DF — 01</div>
+          <div class="card-code">DF-01</div>
           <div class="card-row">
-            <span class="card-icon">⚠️</span>
             <div class="card-info">
               <div class="card-name">品管缺失</div>
               <div class="card-desc">品質缺失通知、改善追蹤</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/12tPuIT0aRCjcTC44rhykskx3lbm1phpk" target="_blank" class="card external-link" data-name="安衛缺失" data-category="defect">
         <div class="card-body">
-          <div class="card-code">DF — 02</div>
+          <div class="card-code">DF-02</div>
           <div class="card-row">
-            <span class="card-icon">🦺</span>
             <div class="card-info">
               <div class="card-name">安衛缺失</div>
               <div class="card-desc">安全衛生缺失通知、扣款單</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
@@ -462,131 +446,119 @@ footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradi
   </section>
 
   <!-- 4. 安衛環保執行紀錄 -->
-  <section data-category="safety" id="sec-safety" style="width:100%;display:block;">
+  <section data-category="safety" id="sec-safety">
     <div class="section-header">
       <div class="sec-big-num">04</div>
       <div class="sec-title-block">
-        <div class="sec-sub">Safety & Environment</div>
         <div class="sec-name">安衛環保執行紀錄</div>
       </div>
-      <div class="sec-rule"></div>
     </div>
-    <div class="missing-banner">✏️ 點擊任一「待補連結」項目可輸入 Google Drive 網址，儲存後即生效</div>
-    <div class="cards-grid" style="margin-top:14px;">
+    <div class="cards-grid">
 
-      <div class="card card-expandable" data-name="監造單位抽查紀錄 施工安全衛生抽查 每日安衛抽查" data-category="safety" onclick="toggleCard(this)">
+      <div class="card card-expandable" data-name="監造單位抽查紀錄 施工安全衛生抽查 每日安衛抽查" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 01</div>
+          <div class="card-code">SE-01</div>
           <div class="card-row">
-            <span class="card-icon">🦺</span>
             <div class="card-info">
               <div class="card-name">監造單位抽查紀錄</div>
-              <div class="card-desc">施工安全衛生 / 每日安衛抽查</div>
+              <div class="card-desc">施工安全衛生、每日安衛抽查</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/1SlDiuJg6fgrWb6ow6JxzdrJdv0B9NyFm" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>施工安全衛生抽查紀錄</a>
-          <a href="https://drive.google.com/drive/u/1/folders/1wspePB9uK1hgdHLYurtAutWDZ3L6XKhw" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>每日安衛抽查紀錄</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1SlDiuJg6fgrWb6ow6JxzdrJdv0B9NyFm" target="_blank" class="sub-chip">施工安全衛生抽查紀錄</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1wspePB9uK1hgdHLYurtAutWDZ3L6XKhw" target="_blank" class="sub-chip">每日安衛抽查紀錄</a>
         </div>
       </div>
 
       <a href="https://drive.google.com/drive/u/0/folders/12u6iOPRrfuM0y6-WNbcjXj4G-LH1mH_n" target="_blank" class="card external-link" data-name="上級機關查核改善紀錄" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 02</div>
+          <div class="card-code">SE-02</div>
           <div class="card-row">
-            <span class="card-icon">📋</span>
             <div class="card-info">
               <div class="card-name">上級機關查核改善紀錄</div>
               <div class="card-desc">上級機關查核缺失及改善追蹤</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/12pd5a6pNc3TE6QWkwZn0dn02PnZnK0rM" target="_blank" class="card external-link" data-name="S-11-03 安衛環保扣款通知單" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 03</div>
+          <div class="card-code">SE-03</div>
           <div class="card-row">
-            <span class="card-icon">💸</span>
             <div class="card-info">
               <div class="card-name">S-11-03 安衛環保扣款通知單</div>
               <div class="card-desc">違規扣款紀錄及通知單</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/12i_zAz5ESZbuC26yKkER1T6ahanOkAaA" target="_blank" class="card external-link" data-name="S-11-05 協議組織會議紀錄" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 04</div>
+          <div class="card-code">SE-04</div>
           <div class="card-row">
-            <span class="card-icon">🏛️</span>
             <div class="card-info">
               <div class="card-name">S-11-05 協議組織會議紀錄</div>
               <div class="card-desc">承商協議組織定期會議</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/13qES-Dt3ng_3M9aGx-3PGfEfM0zBmvTM" target="_blank" class="card external-link" data-name="S-11-14 颱風防汛資料" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 05</div>
+          <div class="card-code">SE-05</div>
           <div class="card-row">
-            <span class="card-icon">🌀</span>
             <div class="card-info">
               <div class="card-name">S-11-14 颱風防汛資料</div>
               <div class="card-desc">颱風應變計畫、防汛紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/13gumgIzHVU9q0SdfzwdpYNJq5SB4MhgG" target="_blank" class="card external-link" data-name="S-11-15 公共工程生態檢核" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 06</div>
+          <div class="card-code">SE-06</div>
           <div class="card-row">
-            <span class="card-icon">🌿</span>
             <div class="card-info">
               <div class="card-name">S-11-15 公共工程生態檢核</div>
               <div class="card-desc">生態衝擊評估及改善記錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/folders/1iY5am2eOSZcAng70mE0Q_o3luZuIA-rx?usp=drive_link" target="_blank" class="card external-link" data-name="熱危害防範抽查表" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 07</div>
+          <div class="card-code">SE-07</div>
           <div class="card-row">
-            <span class="card-icon">🌡️</span>
             <div class="card-info">
               <div class="card-name">熱危害防範抽查表</div>
               <div class="card-desc">高溫作業熱危害防範查核紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/folders/1iQ33ZHP_FexqezXrKYTufpnUlzqzW1Jh?usp=drive_link" target="_blank" class="card external-link" data-name="人車進出管制抽查表" data-category="safety">
         <div class="card-body">
-          <div class="card-code">SE — 08</div>
+          <div class="card-code">SE-08</div>
           <div class="card-row">
-            <span class="card-icon">🚧</span>
             <div class="card-info">
               <div class="card-name">人車進出管制抽查表</div>
               <div class="card-desc">工地人員及車輛進出管制查核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
@@ -594,42 +566,38 @@ footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradi
   </section>
 
   <!-- 5. 施工照片及空拍照 -->
-  <section data-category="photo" id="sec-photo" style="width:100%;display:block;">
+  <section data-category="photo" id="sec-photo">
     <div class="section-header">
       <div class="sec-big-num">05</div>
       <div class="sec-title-block">
-        <div class="sec-sub">Construction Photos</div>
         <div class="sec-name">施工照片及空拍照</div>
       </div>
-      <div class="sec-rule"></div>
     </div>
     <div class="cards-grid">
 
-      <div class="card" data-name="施工相片" data-category="photo" onclick="promptLink(this,'施工相片')">
+      <div class="card" data-name="施工相片" data-category="photo" onclick="promptLink(this,'施工相片')" tabindex="0" role="button" onkeydown="if(event.key==='Enter')this.click()">
         <div class="card-body">
-          <div class="card-code">PH — 01</div>
+          <div class="card-code">PH-01</div>
           <div class="card-row">
-            <span class="card-icon">📷</span>
             <div class="card-info">
               <div class="card-name">施工相片</div>
               <div class="card-desc">工地現場施工過程照片紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-miss">待補連結</span><span class="card-arrow" style="color:var(--red)">✏️</span></div>
+          <div class="card-footer"><span class="status-badge badge-miss">待補連結</span><span class="card-arrow">→</span></div>
         </div>
       </div>
 
       <a href="https://drive.google.com/drive/folders/1xVnPvBxD2tt994H-srIBIGsWjPFvpi-I?usp=drive_link" target="_blank" class="card external-link" data-name="空拍照" data-category="photo">
         <div class="card-body">
-          <div class="card-code">PH — 02</div>
+          <div class="card-code">PH-02</div>
           <div class="card-row">
-            <span class="card-icon">🚁</span>
             <div class="card-info">
               <div class="card-name">空拍照</div>
               <div class="card-desc">無人機空拍工地全景紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
@@ -637,130 +605,119 @@ footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradi
   </section>
 
   <!-- 6. 高風險作業文件 -->
-  <section data-category="highrisk" id="sec-highrisk" style="width:100%;display:block;">
+  <section data-category="highrisk" id="sec-highrisk">
     <div class="section-header">
       <div class="sec-big-num risk">06</div>
       <div class="sec-title-block risk">
-        <div class="sec-sub">High Risk Operations</div>
         <div class="sec-name">高風險作業文件</div>
       </div>
-      <div class="sec-rule"></div>
     </div>
     <div class="cards-grid">
 
       <a href="https://drive.google.com/drive/u/0/folders/1O_HwG4bUG2iYh7osAb8drmh2-tpDnQC0" target="_blank" class="card external-link risk-card" data-name="高風險作業 施工計畫" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 01</div>
+          <div class="card-code risk">HR-01</div>
           <div class="card-row">
-            <span class="card-icon">📄</span>
             <div class="card-info">
               <div class="card-name">高風險作業施工計畫</div>
               <div class="card-desc">各項高風險作業專項施工計畫書</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/1GgKLL0tXUTiQc-2Xh_KeJfrH2aKFLGjL" target="_blank" class="card external-link risk-card" data-name="平台船抽查" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 02</div>
+          <div class="card-code risk">HR-02</div>
           <div class="card-row">
-            <span class="card-icon">🚢</span>
             <div class="card-info">
               <div class="card-name">平台船抽查</div>
               <div class="card-desc">平台船作業現場安全抽查紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/1JnyCv9JpfmlN_luDJNwdKs8NxXvtHp1y" target="_blank" class="card external-link risk-card" data-name="型塊吊排抽查" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 03</div>
+          <div class="card-code risk">HR-03</div>
           <div class="card-row">
-            <span class="card-icon">🧱</span>
             <div class="card-info">
               <div class="card-name">型塊吊排抽查</div>
               <div class="card-desc">型塊吊排作業現場抽查紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/14XiMvfKA3U94uZVwT4kESoRIl2SQmJaE" target="_blank" class="card external-link risk-card" data-name="潛水作業抽查" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 04</div>
+          <div class="card-code risk">HR-04</div>
           <div class="card-row">
-            <span class="card-icon">🤿</span>
             <div class="card-info">
               <div class="card-name">潛水作業抽查</div>
               <div class="card-desc">潛水作業現場安全抽查紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/1-SOiNwODO8Lpg6MCpB4r9MD_UwYCmv85" target="_blank" class="card external-link risk-card" data-name="起重機 吊掛 作業抽查" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 05</div>
+          <div class="card-code risk">HR-05</div>
           <div class="card-row">
-            <span class="card-icon">🏗️</span>
             <div class="card-info">
               <div class="card-name">起重機（吊掛）作業抽查</div>
               <div class="card-desc">起重吊掛作業現場安全抽查紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="https://drive.google.com/drive/u/0/folders/1UzYtXfJkZkFgRWsBuSsqrMngRLlhdYkn" target="_blank" class="card external-link risk-card" data-name="鋼板樁打樁作業抽查" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 06</div>
+          <div class="card-code risk">HR-06</div>
           <div class="card-row">
-            <span class="card-icon">🔩</span>
             <div class="card-info">
               <div class="card-name">鋼板樁打樁作業抽查</div>
               <div class="card-desc">鋼板樁打設作業現場抽查紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
-      <div class="card card-expandable risk-card" data-name="沉箱拖放作業抽查" data-category="highrisk" onclick="toggleCard(this)">
+      <div class="card card-expandable risk-card" data-name="沉箱拖放作業抽查" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 07</div>
+          <div class="card-code risk">HR-07</div>
           <div class="card-row">
-            <span class="card-icon">⚓</span>
             <div class="card-info">
               <div class="card-name">沉箱拖放作業抽查</div>
               <div class="card-desc">沉箱拖運定位作業抽查紀錄</div>
             </div>
-            <span class="card-expand-icon">▾</span>
           </div>
         </div>
         <div class="card-sub">
-          <a href="https://drive.google.com/drive/u/0/folders/1dbiZ84qrSY8A0kZyewI697xrxHMe930S" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>沉箱拖航抽查</a>
-          <a href="https://drive.google.com/drive/u/0/folders/1PmqVVXAhET6c7jEhU-Px_zBnj6-z15qO" target="_blank" class="sub-chip"><span class="chip-icon">📁</span>沉箱出塢抽查</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1dbiZ84qrSY8A0kZyewI697xrxHMe930S" target="_blank" class="sub-chip">沉箱拖航抽查</a>
+          <a href="https://drive.google.com/drive/u/0/folders/1PmqVVXAhET6c7jEhU-Px_zBnj6-z15qO" target="_blank" class="sub-chip">沉箱出塢抽查</a>
         </div>
       </div>
 
       <a href="https://drive.google.com/drive/u/0/folders/1YKtlwYerdDfwuUimbcUWTYQ_v3af5o2j" target="_blank" class="card external-link risk-card" data-name="浚挖 填 作業抽查" data-category="highrisk">
         <div class="card-body">
-          <div class="card-code risk">HR — 08</div>
+          <div class="card-code risk">HR-08</div>
           <div class="card-row">
-            <span class="card-icon">⛏️</span>
             <div class="card-info">
               <div class="card-name">浚挖（填）作業抽查</div>
               <div class="card-desc">水下浚挖及回填作業抽查紀錄</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
@@ -768,210 +725,208 @@ footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradi
   </section>
 
   <!-- 7. 教育訓練 -->
-  <section data-category="training" id="sec-training" style="width:100%;display:block;">
+  <section data-category="training" id="sec-training">
     <div class="section-header">
       <div class="sec-big-num">07</div>
       <div class="sec-title-block">
-        <div class="sec-sub">Education &amp; Training</div>
         <div class="sec-name">教育訓練</div>
       </div>
-      <div class="sec-rule"></div>
     </div>
     <div class="cards-grid">
 
       <a href="edu/caisson-sequence.html" target="_blank" class="card external-link" data-name="教育訓練 沉箱碼頭施工順序 南一碼頭 3D 動畫" data-category="training">
+        <img class="card-thumb" src="thumbs/caisson-sequence.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 01</div>
+          <div class="card-code">ED-01</div>
           <div class="card-row">
-            <span class="card-icon">🏗️</span>
             <div class="card-info">
               <div class="card-name">沉箱碼頭施工順序</div>
               <div class="card-desc">南一碼頭沉箱施工順序 3D 動畫</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/seawall.html" target="_blank" class="card external-link" data-name="教育訓練 方塊式碼頭施工 方塊式碼頭 方塊 永久護岸施工 永久護岸 護岸 標準斷面 AE-09 3D 動畫" data-category="training">
+        <img class="card-thumb" src="thumbs/seawall.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 02</div>
+          <div class="card-code">ED-02</div>
           <div class="card-row">
-            <span class="card-icon">🌊</span>
             <div class="card-info">
               <div class="card-name">方塊式碼頭施工</div>
               <div class="card-desc">永久護岸標準斷面施工 3D 動畫（F0k+040m～F0k+783m）</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/caisson-fabrication.html" target="_blank" class="card external-link" data-name="教育訓練 沉箱製作 沉箱安放 3D 查驗" data-category="training">
+        <img class="card-thumb" src="thumbs/caisson-fabrication.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 03</div>
+          <div class="card-code">ED-03</div>
           <div class="card-row">
-            <span class="card-icon">🧱</span>
             <div class="card-info">
               <div class="card-name">沉箱製作</div>
               <div class="card-desc">沉箱製作安放 3D 查驗</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/caisson-gap.html" target="_blank" class="card external-link" data-name="教育訓練 沉箱間隙施作 接縫 濾布筒 防砂板 動畫" data-category="training">
+        <img class="card-thumb" src="thumbs/caisson-gap.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 04</div>
+          <div class="card-code">ED-04</div>
           <div class="card-row">
-            <span class="card-icon">🔩</span>
             <div class="card-info">
               <div class="card-name">沉箱間隙施作</div>
               <div class="card-desc">沉箱間隙施作詳細動畫</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/fender.html" target="_blank" class="card external-link" data-name="教育訓練 防舷材 防弦材 橡膠防舷材 3D 分解 規範" data-category="training">
+        <img class="card-thumb" src="thumbs/fender.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 05</div>
+          <div class="card-code">ED-05</div>
           <div class="card-row">
-            <span class="card-icon">🛟</span>
             <div class="card-info">
               <div class="card-name">防舷材</div>
               <div class="card-desc">橡膠防舷材 3D 分解與合約規範對照</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/led-lighting.html" target="_blank" class="card external-link" data-name="教育訓練 LED燈具 LED 路燈 燈桿 陸上警示燈 警示燈標 太陽能 3D 分解" data-category="training">
+        <img class="card-thumb" src="thumbs/led-lighting.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 06</div>
+          <div class="card-code">ED-06</div>
           <div class="card-row">
-            <span class="card-icon">💡</span>
             <div class="card-info">
               <div class="card-name">LED燈具及陸上警示燈</div>
               <div class="card-desc">LED 路燈燈桿與陸上警示燈標 3D 分解查核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/pipes.html" target="_blank" class="card external-link" data-name="教育訓練 各式管材 管材 管線 管 3D" data-category="training">
+        <img class="card-thumb" src="thumbs/pipes.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 07</div>
+          <div class="card-code">ED-07</div>
           <div class="card-row">
-            <span class="card-icon">🔧</span>
             <div class="card-info">
               <div class="card-name">各式管材</div>
               <div class="card-desc">合約管材 3D 規範對照（DIP／HDPE／PVC／RCP／可撓管）</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/hv-equipment.html" target="_blank" class="card external-link" data-name="教育訓練 高低壓設備 高壓配電盤 低壓配電盤 環路開關 RMU 人手孔 制水閥 消防栓 3D 規範查核" data-category="training">
+        <img class="card-thumb" src="thumbs/hv-equipment.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 08</div>
+          <div class="card-code">ED-08</div>
           <div class="card-row">
-            <span class="card-icon">⚡</span>
             <div class="card-info">
               <div class="card-name">高低壓設備、制水閥及消防栓</div>
               <div class="card-desc">高低壓配電盤、RMU、人手孔、制水閥、消防栓 3D 規範查核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/cables-grounding.html" target="_blank" class="card external-link" data-name="教育訓練 電線電纜 電纜 電線 高壓電纜 25kV 600V 接地 接地系統 3D 規範查核" data-category="training">
+        <img class="card-thumb" src="thumbs/cables-grounding.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 09</div>
+          <div class="card-code">ED-09</div>
           <div class="card-row">
-            <span class="card-icon">🔌</span>
             <div class="card-info">
               <div class="card-name">電線電纜及接地</div>
               <div class="card-desc">25kV 高壓電纜、600V 電纜・電線、接地系統 3D 規範查核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/rubble-stone.html" target="_blank" class="card external-link" data-name="教育訓練 卵塊石 卵石 塊石 石料 粒徑 沉箱基礎 拋石 3D 規範查核" data-category="training">
+        <img class="card-thumb" src="thumbs/rubble-stone.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 10</div>
+          <div class="card-code">ED-10</div>
           <div class="card-row">
-            <span class="card-icon">🪨</span>
             <div class="card-info">
               <div class="card-name">卵石・卵塊石・塊石</div>
               <div class="card-desc">石料粒徑展示、沉箱基礎拋石 3D 規範查核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/sandbag-geotextile.html" target="_blank" class="card external-link" data-name="教育訓練 砂腸 砂管 濾布 地工砂袋 砂袋 3D 規範查核" data-category="training">
+        <img class="card-thumb" src="thumbs/sandbag-geotextile.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 11</div>
+          <div class="card-code">ED-11</div>
           <div class="card-row">
-            <span class="card-icon">🧺</span>
             <div class="card-info">
               <div class="card-name">砂腸・濾布・地工砂袋</div>
               <div class="card-desc">砂腸（砂管）堤、地工砂袋、濾布 3D 規範查核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/paving-waterstop.html" target="_blank" class="card external-link" data-name="教育訓練 地磚 人行道 緣石 樹穴 止水帶 橡膠止水帶 3D 規範查核" data-category="training">
+        <img class="card-thumb" src="thumbs/paving-waterstop.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 12</div>
+          <div class="card-code">ED-12</div>
           <div class="card-row">
-            <span class="card-icon">🧱</span>
             <div class="card-info">
               <div class="card-name">地磚・緣石・樹穴・止水帶</div>
               <div class="card-desc">人行道、緣石、樹穴、橡膠止水帶 3D 規範查核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/bollard.html" target="_blank" class="card external-link" data-name="教育訓練 繫船柱 直柱 曲柱 雙曲柱 安裝 契約規範 3D" data-category="training">
+        <img class="card-thumb" src="thumbs/bollard.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 13</div>
+          <div class="card-code">ED-13</div>
           <div class="card-row">
-            <span class="card-icon">⚓</span>
             <div class="card-info">
               <div class="card-name">繫船柱安裝</div>
               <div class="card-desc">直柱、曲柱、雙曲柱安裝與契約規範 3D 動畫</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
       <a href="edu/pipe-clash.html" target="_blank" class="card external-link" data-name="教育訓練 水電管線 3D 套繪 衝突檢核 管線衝突" data-category="training">
+        <img class="card-thumb" src="thumbs/pipe-clash.jpg" alt="" width="640" height="400" loading="lazy">
         <div class="card-body">
-          <div class="card-code">ED — 14</div>
+          <div class="card-code">ED-14</div>
           <div class="card-row">
-            <span class="card-icon">🔧</span>
             <div class="card-info">
               <div class="card-name">水電管線衝突檢核</div>
               <div class="card-desc">南碼頭水電管線 3D 套繪與衝突檢核</div>
             </div>
           </div>
-          <div class="card-footer"><span class="status-badge badge-ok">已連結</span><span class="card-arrow">→</span></div>
+          <div class="card-footer"><span class="card-arrow">→</span></div>
         </div>
       </a>
 
@@ -979,27 +934,23 @@ footer{position:fixed;bottom:0;left:0;right:0;height:4px;background:linear-gradi
   </section>
 
   <div class="no-results" id="noResults">
-    找不到符合「<span id="searchKeyword"></span>」的文件類別
+    找不到「<span id="searchKeyword"></span>」，換個關鍵字試試
+    <button onclick="clearSearch()">清除搜尋，看全部</button>
   </div>
 
 </main>
 
 <!-- 連結輸入對話框 -->
-<div id="linkModal" style="display:none; position:fixed; inset:0; background:rgba(0,48,135,0.35); z-index:200; align-items:center; justify-content:center;">
-  <div style="background:#fff; border-radius:12px; padding:28px 32px; max-width:500px; width:90%; box-shadow:0 20px 60px rgba(0,0,0,0.2);">
-    <h3 id="modalTitle" style="font-size:1rem; color:#003087; margin-bottom:6px;"></h3>
-    <p style="font-size:13px; color:#556080; margin-bottom:16px;">請貼上 Google Drive 資料夾網址，按「儲存」後連結即生效（本次工作階段）。</p>
-    <input type="url" id="linkInput" placeholder="https://drive.google.com/drive/…"
-      style="width:100%; padding:10px 14px; border:1.5px solid #d0d8ea; border-radius:6px; font-size:14px; margin-bottom:16px; outline:none;">
-    <div style="display:flex; gap:10px; justify-content:flex-end;">
-      <button onclick="closeModal()" style="padding:8px 20px; border:1.5px solid #d0d8ea; border-radius:6px; background:#fff; font-size:14px; cursor:pointer;">取消</button>
-      <button onclick="saveLink()" style="padding:8px 20px; border:none; border-radius:6px; background:#23c1d7; color:#fff; font-size:14px; font-weight:600; cursor:pointer;">儲存連結</button>
-    </div>
+<div id="linkModal">
+  <div class="modal" role="dialog" aria-labelledby="modalTitle">
+    <h3 id="modalTitle"></h3>
+    <p>貼上 Google 雲端硬碟資料夾網址。這只在你這次開啟的頁面有效，重新整理就會消失。</p>
+    <input type="url" id="linkInput" placeholder="https://drive.google.com/drive/…" aria-label="資料夾網址">
+    <div><button onclick="closeModal()">取消</button><button class="ok" onclick="saveLink()">儲存連結</button></div>
   </div>
 </div>
 
-<footer></footer>
-<div class="footer-bar-text">S04–S05 DMS · 2025</div>
+<footer class="site-foot"><div class="wrap"><span>宇泰顧問 監造</span><span id="clock"></span></div></footer>
 
 <script>
 /* ─── 登入驗證 ──────────────────────────────── */
@@ -1028,65 +979,87 @@ function tick() {
 }
 tick(); setInterval(tick, 30000);
 
-/* ─── 展開卡片 ─────────────────────────────── */
-function toggleCard(el) {
-  var allOpen = document.querySelectorAll('.card.open');
-  allOpen.forEach(function(c) { if (c !== el) c.classList.remove('open'); });
-  el.classList.toggle('open');
-}
+/* 子連結已直接攤開，保留函式給舊格式卡片用 */
+function toggleCard() {}
 
 /* ─── 搜尋 & 篩選 ──────────────────────────── */
 var activeFilter = 'all';
-
-function updateCount() {
-  var visible = document.querySelectorAll('.card:not(.hidden)').length;
-  var total = document.querySelectorAll('.card').length;
-  document.getElementById('resultCount').textContent = visible + ' / ' + total + ' 項';
-}
+var allCards = Array.prototype.slice.call(document.querySelectorAll('.card'));
 
 function applySearch() {
-  var q = document.getElementById('searchInput').value.trim().toLowerCase();
-  document.getElementById('searchKeyword').textContent = q;
-  var cards = document.querySelectorAll('.card');
-  var anyVisible = false;
+  var raw = document.getElementById('searchInput').value.trim();
+  var words = raw.toLowerCase().split(/\s+/).filter(Boolean);
+  var n = 0;
+  document.getElementById('searchKeyword').textContent = raw;
 
-  cards.forEach(function(c) {
-    var name = (c.dataset.name || '').toLowerCase();
-    var cat  = c.dataset.category || '';
-    var matchQ = !q || name.includes(q);
-    var matchF = (activeFilter === 'all') || (cat === activeFilter);
-    if (matchQ && matchF) {
-      c.classList.remove('hidden'); anyVisible = true;
-    } else {
-      c.classList.add('hidden');
-    }
+  allCards.forEach(function(c) {
+    var text = ((c.dataset.name || '') + ' ' + c.textContent).toLowerCase();
+    var ok = (activeFilter === 'all' || c.dataset.category === activeFilter) &&
+             words.every(function(w) { return text.indexOf(w) >= 0; });
+    c.classList.toggle('hidden', !ok);
+    if (ok) n++;
+    c.querySelectorAll('.sub-chip').forEach(function(s) {
+      var t = s.textContent.toLowerCase();
+      s.classList.toggle('hit', words.some(function(w) { return t.indexOf(w) >= 0; }));
+    });
   });
-
-  /* 若整個 section 下沒有可見卡片，隱藏 section */
   document.querySelectorAll('main > section').forEach(function(sec) {
-    var vis = sec.querySelectorAll('.card:not(.hidden)').length;
-    sec.style.display = vis ? '' : 'none';
+    sec.classList.toggle('hidden', !sec.querySelector('.card:not(.hidden)'));
   });
-
-  document.getElementById('noResults').style.display = anyVisible ? 'none' : 'block';
-  updateCount();
+  document.getElementById('noResults').style.display = n ? 'none' : 'block';
+  document.getElementById('resultCount').textContent = (words.length ? '找到 ' : '共 ') + n + ' 項';
 }
 
-document.getElementById('searchInput').addEventListener('input', applySearch);
-
-document.querySelectorAll('.ftag').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    document.querySelectorAll('.ftag').forEach(function(b){ b.classList.remove('active'); });
-    btn.classList.add('active');
-    activeFilter = btn.dataset.filter;
-    applySearch();
+/* 篩選後捲回清單開頭 */
+function toTop() {
+  var y = document.querySelector('.hero').offsetHeight;
+  if (window.scrollY > y) window.scrollTo(0, y);
+}
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('.ftag').forEach(function(b) {
+    var on = b.dataset.filter === f;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
   });
+  applySearch(); toTop();
+}
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  setFilter('all');
+}
+document.getElementById('searchInput').addEventListener('input', function() { applySearch(); toTop(); });
+document.querySelectorAll('.ftag').forEach(function(btn) {
+  btn.addEventListener('click', function() { setFilter(btn.dataset.filter); });
 });
 
-/* 點連結卡片（非展開式），攔截以避免 toggleCard 觸發 */
-document.querySelectorAll('a.card').forEach(function(a) {
-  a.addEventListener('click', function(e){ e.stopPropagation(); });
+/* ─── 最近開過（只記在這台裝置） ─────────────── */
+function getRecent() {
+  try { return JSON.parse(localStorage.getItem('dmsRecent')) || []; } catch (e) { return []; }
+}
+function showRecent() {
+  var box = document.getElementById('recent');
+  box.querySelectorAll('a').forEach(function(a) { a.remove(); });
+  var links = {};
+  document.querySelectorAll('main a[href]').forEach(function(a) { links[a.getAttribute('href')] = a; });
+  var list = getRecent().filter(function(u) { return links[u]; }).slice(0, 5);
+  list.forEach(function(u) {
+    var src = links[u], a = document.createElement('a');
+    var name = src.closest('.card').querySelector('.card-name').textContent;
+    a.className = 'sub-chip'; a.href = u; a.target = '_blank';
+    a.textContent = src.classList.contains('sub-chip') ? name + '：' + src.textContent : name;
+    box.appendChild(a);
+  });
+  box.classList.toggle('on', list.length > 0);
+}
+document.getElementById('mainContent').addEventListener('click', function(e) {
+  var a = e.target.closest('a[href]');
+  if (!a) return;
+  var u = a.getAttribute('href');
+  try { localStorage.setItem('dmsRecent', JSON.stringify([u].concat(getRecent().filter(function(x) { return x !== u; })).slice(0, 8))); } catch (err) {}
+  setTimeout(showRecent, 300);
 });
+showRecent();
 
 /* ─── 補連結功能 ────────────────────────────── */
 var _currentCard = null;
@@ -1114,8 +1087,6 @@ function saveLink() {
     _currentCard.onclick = function() { window.open(url, '_blank'); };
     _currentCard.querySelector('.status-badge').textContent = '已連結';
     _currentCard.querySelector('.status-badge').className = 'status-badge badge-ok';
-    _currentCard.querySelector('.card-arrow').textContent = '→';
-    _currentCard.querySelector('.card-arrow').style.color = '';
   }
   closeModal();
 }
@@ -1124,8 +1095,7 @@ document.getElementById('linkModal').addEventListener('click', function(e){
   if (e.target === this) closeModal();
 });
 
-/* 初始化計數 */
-updateCount();
+applySearch();
 </script>
 </body>
 </html>
