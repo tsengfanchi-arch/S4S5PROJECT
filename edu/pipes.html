@@ -37,7 +37,7 @@ nav button:focus-visible,button:focus-visible,input:focus-visible{outline:2px so
 .vchip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .read{margin-left:auto;font:600 14px "Space Grotesk","Noto Sans TC";background:var(--ink);color:var(--bg);padding:6px 12px;border-radius:4px;white-space:nowrap}
 .read:empty{display:none}
-.scale{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--mut);pointer-events:none}
+.scale{position:absolute;left:12px;bottom:12px;max-width:62%;font-size:12px;color:#e6edf0;background:rgba(13,31,36,.78);border-radius:6px;padding:4px 9px;pointer-events:none}
 .pin{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid var(--co);background:light-dark(#fff,#0a0d18);color:var(--co2);font-weight:600;font-size:13px;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2;box-shadow:0 1px 4px #0003}
 .pin::before{content:"";position:absolute;inset:-8px}
 .pin.chk{border-color:var(--warn);color:var(--warn)}
@@ -150,7 +150,7 @@ const $=s=>document.querySelector(s);
 const ST={ok:'符合',chk:'待確認',req:'契約規定'};
 /* ---------- 條文資料 ---------- */
 const FAM=[
-{tab:'延性鑄鐵管 DIP',sm:'K 型接頭・興南鑄造',v:[{id:'dip',label:'K 型接頭',name:'K 型延性鑄鐵管（3 種管）',sub:'自來水配水管。直管依 CNS 10808、管件依 CNS 13272，K 型機械接頭：承口＋橡膠圈＋壓圈＋T 頭螺栓。',qty:'報價數量：φ75×4 m 85 支、φ200×6 m 522 支、φ300×6 m 7 支，機械接頭同數',scale:'示意比例：φ200 mm 直管，管長截短',sl:['分解','組合'],b:'dip',specs:[
+{tab:'延性鑄鐵管 DIP',sm:'K 型接頭・興南鑄造',v:[{id:'dip',label:'K 型接頭',name:'K 型延性鑄鐵管（3 種管）',sub:'自來水配水管。直管依 CNS 10808、管件依 CNS 13272，K 型機械接頭：承口＋橡膠圈＋壓圈＋T 頭螺栓。',qty:'報價數量：φ75×4 m 85 支、φ200×6 m 522 支、φ300×6 m 7 支，機械接頭同數',scale:'φ200 mm 直管，管溝依 BF-08；近側溝壁省略',sl:['分解','組合'],b:'dip',specs:[
 {a:'body',t:'管種與規格',r:'直管依 CNS 10808 G3219 K 型 3 種管製造；接合型式按 K 型。',s:'02514 §2.2.1(1)；興南報價單附註',v:'興南鑄造：K3 水泥內襯直管，ISO 9001（DNV）、品保實驗室 TAF L0805',st:'ok'},
 {a:'socket',t:'承口接合查核',r:'K 型接頭依檢核確認表逐一查核，對應工作日報表管線詳圖之接頭編號；廠商標誌與口徑記號朝上。',s:'02505 §3.3.1(8)、§3.3.2(1)A',st:'req'},
 {a:'ring',t:'橡膠圈 SBR',r:'良質苯乙烯丁二烯橡膠，符合 CNS 10774；水密部位不得有分模面；浮雕標示業主標誌、廠名、年份末二位、標稱管徑。',s:'02514 §2.2.2(3)',v:'SGS 依 CNS 10774／CNS 15274 試驗報告',st:'ok'},
@@ -160,7 +160,7 @@ const FAM=[
 {a:'coat',t:'外面塗裝',r:'依 CNS 4939 環氧樹脂柏油漆，總厚 ≥0.15 mm。',s:'02514 §2.2.1(6)B',v:'報價：管外黑色環氧樹脂柏油漆；附東本塗料出廠報告',st:'ok'},
 {a:'mark',t:'管身標示',r:'鑄製或刻印，不得焊貼或黏貼：自來水用字樣、種類符號、管徑、使用壓力、年份末二位、廠名、製造編號（順號且不重號）。',s:'02514 §2.2.1(7)',st:'req'},
 {a:'end',t:'試壓與漏水量',r:'最高許可使用壓力 10 kgf/cm²；1.5 倍超過 10 時以 10 kgf/cm² 試壓 1 小時；容許漏水量 L = NDP/600（公升/時）。',s:'02505 §3.4.3',st:'req'},
-{a:'bed',t:'回填與警示帶',r:'管底砂 ≥10 cm、管頂 40 cm 內回填砂料，管頂 40 cm 放警示帶（φ75～400 1 條）；併排給水管間距 ≥25 cm，與他種埋設物 ≥30 cm。',s:'02505 §3.3.1(2)、§3.5.1～3.5.2',st:'req'},
+{a:'bed',t:'回填與警示帶',r:'設計圖：警示帶以下回填控制性低強度混凝土（CLSM），溝底寬 D+40 cm，管頂上 40 cm 放警示帶。說明書：管底砂 ≥10 cm、管頂 40 cm 內回填砂料，警示帶 φ75～400 1 條；併排給水管間距 ≥25 cm，與他種埋設物 ≥30 cm。',s:'BF-08 管溝開挖示意圖；02505 §3.3.1(2)、§3.5.1～3.5.2',v:'回填材料說明書寫砂、設計圖寫 CLSM，兩者不一致，建議請設計單位確認。用於金屬管時 CLSM 須做氯離子試驗（03377 表一）。',st:'chk'},
 {a:'cover',t:'最小覆土深度',r:'人行道 ≥50 cm、巷道 ≥70 cm、快車道 ≥120 cm；慢車道說明書為 ≥100 cm，設計圖 BF-08 為 ≥120 cm。',s:'02505 §3.3.1(11)；BF-08 管溝開挖示意圖',v:'說明書與設計圖不一致；依「設計圖另有規定者從其規定」，建議以 120 cm 查核並請設計單位確認',st:'chk'},
 {a:'sample',t:'材料抽驗',r:'DI 給水管每種管材抽驗一次；拉伸 CNS 2111／2112 4 號試片、勃氏硬度 CNS 2113、石墨球化率 CNS 2869 §11.6.4。',s:'監造計畫 二十八.2；02514 §2.3.6',v:'113/4/24 抽樣，結果合格（M-0854）',st:'ok'}]}]},
 {tab:'HDPE 管',sm:'給水管／管中管・雄宇事業',v:[
@@ -181,26 +181,26 @@ const FAM=[
 {a:'duct',t:'子管尺寸 D36',r:'外徑 36 ±0.2 mm、厚度 2.1 +0.5 mm。',s:'晟恩 23032910 要求值',v:'外徑實測 36.3 mm，超出上限 36.2 mm；厚度 2.17 mm 符合',st:'chk'},
 {a:'duct2',t:'子管材質',r:'抗拉降伏 ≥200 kgf/cm²、斷裂點伸長 ≥350%、密度 0.941～0.955。',s:'監造計畫 二十七.2',v:'239 kgf/cm²、503%、0.949',st:'ok'},
 {a:'sample',t:'抽樣頻率',r:'母管 ≤1,000 m 抽 1 支、1,001～3,000 m 抽 2 支…；內管 ≤4,000 m 抽 1 支、4,001～12,000 m 抽 2 支…；不合格加倍取樣。',s:'監造計畫 二十七.2',st:'req'}]}]},
-{tab:'PVC E 管',sm:'電線導管・億豐綜合',v:[{id:'pvc',label:'管路埋設',name:'硬質 PVC 電線導管（E 管）',sub:'地下配電管路。E 管依 CNS 1302，以承口膠合接合，安放於混凝土隔離板，外包 140 kgf/cm² PC。',qty:'契約數量：E 管 28 mm 1,051 m、52 mm 450 m、80 mm 1,661 m、100 mm 2,995 m、150 mm 2,606 m；15 cm PVC 管 3,175 m',scale:'示意比例：4" E 管 3 支一排，管長截短',sl:['塗膠插入','包覆完成'],b:'pvc',specs:[
+{tab:'PVC E 管',sm:'電線導管・億豐綜合',v:[{id:'pvc',label:'管路埋設',name:'硬質 PVC 電線導管（E 管）',sub:'地下配電管路。E 管依 CNS 1302，以承口膠合接合，安放於混凝土隔離板，外包 140 kgf/cm² PC。斷面依 BH9-08「4"×3～8 支」之 5～6 支型式。',qty:'契約數量：E 管 28 mm 1,051 m、52 mm 450 m、80 mm 1,661 m、100 mm 2,995 m、150 mm 2,606 m；15 cm PVC 管 3,175 m',scale:'4" E 管 6 支（3×2），依 BH9-08；近側溝壁省略',sl:['塗膠插入','包覆完成'],b:'pvc',specs:[
 {a:'body',t:'E 管規格',r:'硬質聚氯乙烯電線導管 CNS 1302 K3006，以灰色為主。',s:'正字標記產品檢驗報告；監造計畫 二十七.1',v:'億豐綜合工業 台正字第 05973 號，110/10/19 普查合格',st:'ok'},
 {a:'dims',t:'尺度（外徑／最小厚度）',r:'28：34±0.3／2.7；52：60±0.5／3.6；80：89±0.5／5.1；100：114±0.6／6.6；150：165±1.0／8.5 mm；長度 +30／−10 mm。',s:'CNS 1302 E 管（億豐型錄 p.11）',v:'52 mm 實測：外徑 59.9、厚 3.7、長 4001 mm',st:'ok'},
 {a:'crush',t:'耐壓扁性',r:'載重 1250 N 時外徑減少 ≤25%，除載後 ≤10%，目視無裂紋或破裂。',s:'CNS 1302',v:'4%／0.4%',st:'ok'},
 {a:'elec',t:'絕緣與耐燃',r:'絕緣電阻 ≥100 MΩ；移開火源後 30 秒內自熄。',s:'CNS 1302',v:'≥250 MΩ；符合',st:'ok'},
 {a:'bell',t:'承插膠合',r:'接頭內外清潔；插入端磨成楔形並塗黏劑，插入承接套管 ≥50 mm；接管保持水平並固定至黏劑凝固。',s:'02552 §3.2.1(1)',st:'req'},
 {a:'spacer',t:'混凝土隔離板',r:'導管安放於混凝土隔離板上；隔板混凝土 fc′ ≥175 kgf/cm²，5"、6" 鋼筋採 #3。',s:'02552 §3.2.1(2)A；管路埋設標準圖 註 1～2',st:'req'},
-{a:'encase',t:'管路包覆',r:'140 kgf/cm² PC 包覆、碎石級配底層、鍍鋅鐵線綁紮；寬深依管路埋設尺寸表。',s:'4變 管路埋設標準圖',st:'req'},
+{a:'encase',t:'管路包覆',r:'140 kgf/cm² PC 包覆（4"×5～6 支寬 66 cm）、底部 6.5 cm 內配 #3 鋼筋、碎石級配底層 10 cm、鍍鋅鐵線綁紮；警示帶距 PC 頂 ≥15 cm、距地面 25 cm。',s:'4變 BH9-08 管路埋設標準圖',st:'req'},
 {a:'tape',t:'警示帶',r:'依設計回填高程放置；拉力 ≥1.2 kgf/mm²、延伸率 ≥150%、加熱後無顯著變色。',s:'02552 §3.2.1(2)D；監造計畫 二十九',v:'113/8/05 抽驗合格（IM-0996）',st:'ok'},
 {a:null,t:'15 cm PVC 管（CNS 1298）',r:'PVC 管依 CNS 1298 K3004；抗拉降伏 ≥45 MPa、維氏軟化 ≥76 ℃、比重 1.40～1.44。',s:'02552 §2.1.5',v:'台正字第 05972 號（VP 50 mm 樣品）：50 MPa、82 ℃、1.42',st:'ok'},
 {a:'entry',t:'進場查驗',r:'持經濟部正字標記者免出廠檢驗；每次進場書面審查並現場查對；每種規格各取一支。',s:'監造計畫 二十七.1、抽驗管制表',v:'112/10/06 PVC E 管抽樣合格（M-0534）',st:'ok'}]}]},
 {tab:'RCP 混凝土管',sm:'三級 B 型・瑞山水泥',v:[
-{id:'rcp',label:'管座安裝',name:'三級 B 型鋼筋混凝土管（RCP）',sub:'C 填區集水井與排水管。CNS 483 三級、B 型承插接頭，坐於 280 kgf/cm² RC 管座。',qty:'送審規格：φ500、φ600、φ800 × 2400 mm，三級 B 型',scale:'示意比例：φ800 mm，管長截短',sl:['分離','承插到位'],b:'rcp',specs:[
+{id:'rcp',label:'管座安裝',name:'三級 B 型鋼筋混凝土管（RCP）',sub:'C 填區集水井與排水管。CNS 483 三級、B 型承插接頭，坐於 280 kgf/cm² RC 管座。',qty:'送審規格：φ500、φ600、φ800 × 2400 mm，三級 B 型',scale:'φ800 mm，管承依 BE-10；近側溝壁省略',sl:['分離','承插到位'],b:'rcp',specs:[
 {a:'body',t:'管種',r:'集水井接管及排水管採 RCP 管（三級），依 CNS 483 A1001。',s:'設計圖 BE-08、BE-10',v:'瑞山水泥 台正字第 07089 號（800×2400 厚三級 B 型），ISO 9001:2015',st:'ok'},
 {a:'dims',t:'尺度 φ800',r:'內徑 800±4、管厚 100（−2／+4）、有效長 2400（−5／+10）mm；承口 D1 900±2、插口 D2 884±1 mm。',s:'CNS 483（BSMI 正字標記檢驗報告）',v:'799、102、2398 mm；D1 900、D2 884 mm',st:'ok'},
 {a:null,t:'尺度 φ600／φ500',r:'φ600：內徑 600±4、管厚 87（−2／+4）、D1 687±2、D2 671±1 mm；φ500：內徑 500±4、管厚 71（−2／+4）mm；長 2400（−5／+10）mm。',s:'瑞山報告 20230035、20240004',v:'φ600：599.5、87.7、686.5、671.0；φ500：499.0、72.7；長 2400 mm',st:'ok'},
 {a:'bore',t:'吸水率',r:'≤8%。',s:'CNS 483',v:'3.5%（φ800）',st:'ok'},
 {a:'joint',t:'B 型承插與接縫',r:'插口推入承口到底；集水井接管處以填縫料（聚硫膠或變性 PU）處理。',s:'BE-08～BE-10 說明 5',st:'req'},
-{a:'cradle',t:'RC 管座',r:'280 kgf/cm² RC 管座，下設碎石級配底層；集水井混凝土 fc′ ≥280 kgf/cm²、第 II 型水泥。',s:'BE-08「60∮RCP 管承斷面圖」、說明 3',st:'req'},
-{a:'base',t:'打底',r:'打底混凝土 fc′ ≥140 kgf/cm²、第 I 型水泥；碎石級配底層 10～15 cm。',s:'BE-08～BE-10 說明',st:'req'},
+{a:'cradle',t:'RC 管座',r:'280 kgf/cm² RC 管座：φ800 底寬 110 cm、管底厚 15 cm、13-#4＋#4@20；φ600 底寬 90 cm、11-#4＋#4@20。集水井混凝土 fc′ ≥280 kgf/cm²、第 II 型水泥。',s:'BE-08「60∮」、BE-10「80∮」RCP 管承斷面圖、說明 3',st:'req'},
+{a:'base',t:'底層',r:'管座下碎石級配底層 15 cm（φ800 寬 120 cm、φ600 寬 100 cm）；集水井另加 5 cm 打底混凝土 fc′ ≥140 kgf/cm²、第 I 型水泥。',s:'BE-08～BE-10 說明',st:'req'},
 {a:'submit',t:'送審方式',r:'預鑄鋼筋混凝土管於資料送審時書面審查，提供檢驗合格證明文件；不符者重新提送。',s:'監造計畫 三十八',v:'工信備忘錄 (113)臺北港字第 03-005 號，113/03/14 檢送',st:'ok'}]},
 {id:'rcpt',label:'三點外壓試驗',name:'RCP 外壓強度試驗（CNS 484）',sub:'上方載重梁加壓至裂紋強度，再至破壞強度。三級管破壞強度須為裂紋強度 1.5 倍。',qty:'規範值依監造計畫第三十八項；實測值取自 BSMI 與瑞山 TAF 1612 實驗室報告',scale:'示意比例：φ800×2400 mm',sl:['加壓前','破壞載重'],b:'rcpt',specs:[
 {a:'beam',t:'裂紋強度（三級）',r:'φ800 ≥52、φ600 ≥39、φ500 ≥33 kN/m。',s:'監造計畫 三十八.1；CNS 483 表 11',v:'52.5（BSMI）、39.4、33.5 kN/m',st:'ok'},
@@ -247,7 +247,7 @@ function setAct(i,scroll){
 /* ---------- 3D ---------- */
 const view=$('#view');
 let ok=typeof THREE!=='undefined';
-let R,S,C,O,root,clipOn=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,ph=0,tv=playing?0:1,last=performance.now();
+let R,S,C,O,root,US=1,clipOn=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,ph=0,tv=playing?0:1,last=performance.now();
 const clip=ok?[new THREE.Plane(new THREE.Vector3(0,0,-1),0)]:[];
 const sm=(a,b,t)=>{let x=Math.min(1,Math.max(0,(t-a)/(b-a)));return x*x*(3-2*x)};
 const lp=(a,b,k)=>a+(b-a)*k;
@@ -264,91 +264,121 @@ function anc(p,x,y,z){const o=new THREE.Object3D();o.position.set(x,y,z);p.add(o
 function extr(shape,depth,mat){const geo=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:40});const m=new THREE.Mesh(geo,mat);m.rotation.y=-Math.PI/2;m.position.x=depth/2;return wrap(m)}
 function label(txt,w,h,col,bg){const c=document.createElement('canvas');c.width=1024;c.height=64;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,1024,64);x.fillStyle=col;x.font='600 34px "Noto Sans TC",sans-serif';x.textBaseline='middle';x.fillText(txt,16,34);const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));return m}
 
+
+/* ---------- 實景：以公尺建模，掛在各管材模型下 ---------- */
+const TG=THREE,sr=q=>()=>(q=(q*16807)%2147483647)/2147483647;
+function mtr(g,u){const s=new THREE.Group();s.scale.setScalar(1/u);s.userData.site=1;g.add(s);return s}
+const bxm=(p,x0,x1,y0,y1,z0,z1,m)=>{const q=new THREE.Mesh(THREE.Round(x1-x0,y1-y0,z1-z0),m);q.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);p.add(q);return q};
+const secX=(p,pts,x0,x1,m)=>{const s=new THREE.Shape(pts.map(a=>new THREE.Vector2(-a[0],a[1]))),ge=new THREE.ExtrudeGeometry(s,{depth:x1-x0,bevelEnabled:false});ge.rotateY(Math.PI/2);const q=new THREE.Mesh(ge,m);q.position.x=x0;p.add(q);return q};
+const cone=(p,x,y,z)=>{const c=new THREE.Mesh(new THREE.ConeGeometry(.17,.68,16),M(0xff5a14,{metalness:0}));c.position.set(x,y+.36,z);p.add(c);const b=new THREE.Mesh(new THREE.BoxGeometry(.38,.04,.38),M(0x2a2c2e,{metalness:0}));b.position.set(x,y+.02,z);p.add(b);const w=new THREE.Mesh(new THREE.CylinderGeometry(.075,.105,.14,16),M(0xf4f4f2,{metalness:0}));w.position.set(x,y+.4,z);p.add(w)};
+const mSoil=()=>M(0x86755a,{roughness:1,metalness:0}),mGrd=()=>M(0x8f897c,{roughness:1,metalness:0});
+/* 管溝：遠側溝壁與地面；近側省略以便觀看 */
+function trench(p,o){const back=[[o.zb,o.yb],[o.zt,o.yg],[-60,o.yg],[-60,o.yb-3],[40,o.yb-3],[40,o.yb]];secX(p,back,-60,60,mSoil());bxm(p,-60,60,o.yg-.02,o.yg+.012,-60,o.zt-.02,mGrd());
+ const r=sr(17),a=[];for(let i=0;i<260;i++){const x=(r()-.5)*9,k=r();a.push([x,o.yb+(o.yg-o.yb)*k,o.zb+(o.zt-o.zb)*k,.012+r()*.03])}const st=REAL.stones(p,a);st.material.color.setHex(0x9c927e);
+ if(o.shore){const m=M(0x6f5a48,{metalness:.35,roughness:.6});for(let x=-7;x<7;x+=.4){bxm(p,x,x+.2,o.yb-.2,o.yg+.3,o.zb+.005,o.zb+.03,m);bxm(p,x+.2,x+.4,o.yb-.2,o.yg+.3,o.zb+.05,o.zb+.075,m)}bxm(p,-7,7,o.yg-.35,o.yg-.2,o.zb+.08,o.zb+.2,M(0x7d8489,{metalness:.4}))}
+ return p}
+function yard(p,y,o={}){const q=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mGrd());q.rotation.x=-Math.PI/2;q.position.y=y;p.add(q);for(const x of o.sup||[]){bxm(p,x-.05,x+.05,y,o.top,-.25,.25,M(0x9a7a50,{metalness:0,roughness:.9}))}cone(p,-1.9,y,-2.2);cone(p,2.3,y,-2.4);return p}
+function pipeRack(p,x,y,z,r,L,m,rows){for(let k=0;k<rows;k++)for(let i=0;i<rows*2-k;i++){const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,24,1,true),m);t.rotation.z=Math.PI/2;t.position.set(x,y+.08+r+k*r*1.74,z-(i+k/2)*r*2.02);p.add(t)}for(const d of[-L*.35,L*.35])bxm(p,x+d-.05,x+d+.05,y,y+.08,z-rows*4.2*r,z+r,M(0x9a7a50,{metalness:0,roughness:.9}))}
 const B={
 dip(){const g=new THREE.Group(),A={};
-  const iron=M(0x1c1e22,{roughness:.5,metalness:.35}),cem=M(0x9d9b93,{roughness:.95}),rub=M(0x4a2e28,{roughness:.9}),gl=M(0x454a51,{metalness:.55,roughness:.4}),bo=M(0x8c939b,{metalness:.8,roughness:.3}),sand=M(0xd8c59b,{roughness:1,transparent:true,opacity:.5,depthWrite:false});
+  const iron=M(0x1c1e22,{roughness:.5,metalness:.35}),cem=M(0x9d9b93,{roughness:.95}),rub=M(0x4a2e28,{roughness:.9}),gl=M(0x454a51,{metalness:.55,roughness:.4}),bo=M(0x8c939b,{metalness:.8,roughness:.3}),sand=M(0xd8c59b,{roughness:1,metalness:0});
   const Bp=new THREE.Group();g.add(Bp);
   Bp.add(lathe([[1.24,0],[1.16,.18],[1.115,.3],[1.115,.9],[1.04,.93],[1.04,3.9],[1.1,3.9],[1.1,1.05],[1.32,.86],[1.32,.24],[1.7,.24],[1.7,0],[1.24,0]],iron));
   const lb=tube(1,1.04,2.97,cem);lb.position.x=2.415;Bp.add(lb);
-  const P=new THREE.Group();g.add(P);const pa=tube(1.04,1.1,4,iron);pa.position.x=-1.15;P.add(pa);const la=tube(1,1.04,4,cem);la.position.x=-1.15;P.add(la);
+  const P=new THREE.Group();g.add(P);const pa=tube(1.04,1.1,40,iron);pa.position.x=-19.15;P.add(pa);const la=tube(1,1.04,40,cem);la.position.x=-19.15;P.add(la);
   const Rg=new THREE.Group();const rm=new THREE.Mesh(new THREE.TorusGeometry(1.18,.075,14,72),rub);rm.rotation.y=Math.PI/2;Rg.add(rm);g.add(Rg);
   const G=lathe([[1.13,0],[1.7,0],[1.7,.22],[1.32,.22],[1.2,.32],[1.13,.32],[1.13,0]],gl);g.add(G);
   const Bo=new THREE.Group();g.add(Bo);let b0;
   for(let i=0;i<6;i++){const a=i/6*Math.PI*2,b=new THREE.Group(),s=rodX(.065,.95,bo);s.position.x=-.125;b.add(s);const h=box(.1,.14,.32,bo);h.position.x=.34;b.add(h);const n=rodX(.11,.12,bo,6);n.position.x=-.43;b.add(n);b.position.set(0,Math.cos(a)*1.5,Math.sin(a)*1.5);Bo.add(b);if(i===1)b0=b}
-  const sd=box(9.5,1,3.4,sand);sd.position.set(-.8,-1.6,0);g.add(sd);
-  A.body=anc(P,-1.5,1.1,0);A.socket=anc(Bp,.6,1.32,0);A.ring=anc(Rg,0,-1.25,0);A.gland=anc(G,.1,1.2,-1.2);A.bolt=anc(b0,.34,.08,0);A.lining=anc(P,-2.2,-1,0);A.coat=anc(Bp,3,0,1.1);A.mark=anc(Bp,2.1,1.1,0);A.end=anc(Bp,3.9,.6,0);A.bed=anc(g,-3.6,-1.6,1.7);A.cover=anc(P,-2.9,1.1,0);A.sample=anc(Bp,3.4,-1.1,0);
-  return{g,A,cam:[2,4.4,12.8],tgt:[-.8,0,0],upd(t){P.position.x=lp(-3.4,0,sm(.05,.4,t));Rg.position.x=lp(-1.0,.12,sm(.38,.55,t));G.position.x=lp(-1.9,-.36,sm(.5,.7,t));Bo.position.x=lp(-2.8,0,sm(.66,.92,t))},ro(t){return t<.4?'① 插口管插入承口':t<.55?'② 橡膠圈就位':t<.7?'③ 壓圈推入':t<.95?'④ 鎖緊 T 頭螺栓':'接合完成'}}},
+  const sd=box(120,1,6.2,sand);sd.position.set(0,-1.62,0);g.add(sd);
+  const far=tube(1.04,1.1,60,iron);far.position.x=33.8;g.add(far);
+  const T=mtr(g,.1);trench(T,{yb:-.212,yg:.91,zb:-.31,zt:-.71});{const sec=(y0,y1,k)=>{const w=y=>.31+(y+.21)/1.12*.4;return[[-w(y0),y0],[w(y0),y0],[w(y1),y1],[-w(y1),y1]]};secX(T,sec(-.21,.51),.62,6,M(0xb9b4a4,{roughness:1,metalness:0}));secX(T,sec(.51,.91),.9,6,mSoil());bxm(T,.62,6,.51,.514,-.075,.075,M(0xf2c200,{roughness:.6,metalness:0}));}
+  REAL.man(T,-1.7,.92,-1.55,.4,{w:1,lj:0,pt:1});REAL.man(T,-2.5,.92,-1.8,.6,{lj:0,y:1});for(const x of[-3.4,-.4,1.6])cone(T,x,.92,-1.05);pipeRack(T,2.6,.92,-4,.11,6,iron,3);
+  A.body=anc(P,-1.5,1.1,0);A.socket=anc(Bp,.6,1.32,0);A.ring=anc(Rg,0,-1.25,0);A.gland=anc(G,.1,1.2,-1.2);A.bolt=anc(b0,.34,.08,0);A.lining=anc(P,-2.2,-1,0);A.coat=anc(Bp,3,0,1.1);A.mark=anc(Bp,2.1,1.1,0);A.end=anc(Bp,3.9,.6,0);A.bed=anc(g,6.1,3.4,2.2);A.cover=anc(g,8.9,8,3);A.sample=anc(Bp,3.4,-1.1,0);
+  return{g,A,u:.1,cam:[-9.5,11.5,19.5],tgt:[2.6,2.8,0],upd(t){P.position.x=lp(-3.4,0,sm(.05,.4,t));Rg.position.x=lp(-1.0,.12,sm(.38,.55,t));G.position.x=lp(-1.9,-.36,sm(.5,.7,t));Bo.position.x=lp(-2.8,0,sm(.66,.92,t))},ro(t){return t<.4?'① 插口管插入承口':t<.55?'② 橡膠圈就位':t<.7?'③ 壓圈推入':t<.95?'④ 鎖緊 T 頭螺栓':'接合完成'}}},
 hdpe(){const g=new THREE.Group(),A={};
   const hd=M(0x16181c,{roughness:.55}),blu=M(0x1f5fff,{roughness:.5}),cp=M(0x2c2f35,{roughness:.5}),cu=M(0xc47a3a,{metalness:.7,roughness:.3,emissive:0xff5a00,emissiveIntensity:0}),tm=M(0xd9d4c7,{roughness:.6}),ind=M(0xffc400,{roughness:.5});
-  const mk=sx=>{const p=new THREE.Group();const t=tube(.9,1.1,5.3,hd);t.position.x=sx*2.7;p.add(t);for(const a of [0,2.09,4.19]){const s=box(5.3,.03,.15,blu);s.position.set(sx*2.7,Math.cos(a)*1.105,Math.sin(a)*1.105);s.rotation.x=a;p.add(s)}g.add(p);return p};
+  const mk=sx=>{const p=new THREE.Group();const t=tube(.9,1.1,30,hd);t.position.x=sx*15.05;p.add(t);for(const a of [0,2.09,4.19]){const s=box(30,.03,.15,blu);s.position.set(sx*15.05,Math.cos(a)*1.105,Math.sin(a)*1.105);s.rotation.x=a;p.add(s)}g.add(p);return p};
   const PL=mk(-1),PR=mk(1);
   const lab=label('自來水用・HDPE・標稱管徑・使用壓力・廠名・製造年月・製造編號',3.6,.225,'#ffffff','rgba(0,0,0,0)');lab.rotation.x=-Math.PI/2;lab.rotation.z=0;lab.position.set(-3.2,1.122,.36);PL.add(lab);
   const C=tube(1.12,1.42,3.2,cp);g.add(C);
   for(const s of [-1,1])for(let k=0;k<6;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(1.14,.028,8,64),cu);r.rotation.y=Math.PI/2;r.position.x=s*(.4+k*.18);g.add(r)}
-  const T=[],I=[];for(const s of [-1,1]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.45,20),tm);t.position.set(s*1.25,1.62,0);g.add(t);T.push(t);const i=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.24,14),ind);i.position.set(s*.55,1.3,0);g.add(i);I.push(i)}
-  A.body=anc(PL,-4.7,1.1,0);A.coupler=anc(C,0,-1.42,0);A.mark=anc(PL,-2.2,1.12,.4);A.wall=anc(PR,4.3,0,1.1);A.bore=anc(PR,3.6,-.9,0);A.end=anc(PL,-5.35,.5,0);A.term=anc(T[1],0,.25,0);A.store=anc(PR,5.35,.5,0);A.press=anc(PR,2.2,1.1,0);A.sample=anc(PL,-3.6,-1.1,0);
-  return{g,A,cam:[1.6,5.6,16.5],tgt:[0,0,0],upd(t){PL.position.x=lp(-3.4,0,sm(.08,.4,t));PR.position.x=lp(3.4,0,sm(.08,.4,t));cu.emissiveIntensity=2.2*sm(.45,.7,t)*(1-.85*sm(.8,1,t));I.forEach(i=>i.position.y=1.3+.32*sm(.72,.9,t))},ro(t){return t<.42?'插入電銲套至定位':t<.75?'通電熔接中':'冷卻：熔接指示銷凸出'}}},
+  let cbl;const Tm=[],I=[];for(const s of [-1,1]){const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.45,20),tm);t.position.set(s*1.25,1.62,0);g.add(t);Tm.push(t);const i=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.24,14),ind);i.position.set(s*.55,1.3,0);g.add(i);I.push(i)}
+  const T=mtr(g,.05);yard(T,-.17,{sup:[-.9,-.32,.32,.9],top:-.056});{const ctl=new THREE.Group();T.add(ctl);bxm(ctl,.42,.82,-.17,.12,-.62,-.36,M(0xe0a51a,{metalness:.1,roughness:.5}));bxm(ctl,.48,.76,.0,.09,-.36,-.352,M(0x1a2126,{metalness:.2,roughness:.2}));for(const s of[-1,1]){const c=new THREE.CatmullRomCurve3([new THREE.Vector3(s*.0625,.105,0),new THREE.Vector3(s*.0625+.03,.2,-.03),new THREE.Vector3(.35+s*.03,.02,-.2),new THREE.Vector3(.6+s*.05,.05,-.36)]);const w=new THREE.Mesh(new THREE.TubeGeometry(c,40,.007,8),M(s<0?0xc22a1e:0x1a1c1e,{metalness:0}));ctl.add(w)}cbl=ctl}REAL.man(T,-1.0,-.17,-1.7,.5,{w:1,lj:0});REAL.man(T,1.3,-.17,-1.9,-.4,{lj:0,y:1});pipeRack(T,.2,-.17,-3.6,.055,6,hd,5);pipeRack(T,-4.6,-.17,-5,.08,6,hd,4);
+  A.body=anc(PL,-4.7,1.1,0);A.coupler=anc(C,0,-1.42,0);A.mark=anc(PL,-2.2,1.12,.4);A.wall=anc(PR,4.3,0,1.1);A.bore=anc(PR,3.6,-.9,0);A.end=anc(PL,-5.35,.5,0);A.term=anc(Tm[1],0,.25,0);A.store=anc(PR,5.35,.5,0);A.press=anc(PR,2.2,1.1,0);A.sample=anc(PL,-3.6,-1.1,0);
+  return{g,A,u:.05,cam:[-3.5,5.6,19],tgt:[0,1.6,0],upd(t){cbl.visible=t>.42&&t<.78;PL.position.x=lp(-3.4,0,sm(.08,.4,t));PR.position.x=lp(3.4,0,sm(.08,.4,t));cu.emissiveIntensity=2.2*sm(.45,.7,t)*(1-.85*sm(.8,1,t));I.forEach(i=>i.position.y=1.3+.32*sm(.72,.9,t))},ro(t){return t<.42?'插入電銲套至定位':t<.75?'通電熔接中':'冷卻：熔接指示銷凸出'}}},
 pip(){const g=new THREE.Group(),A={};
   const hd=M(0x17191d,{roughness:.6}),cols=[0xe07020,0x2050d0,0x8a9098,0xe9e6df];
   const pts=[];for(let x=-5;x<=5.0001;x+=.05)pts.push([2.12+.14*(.5+.5*Math.sin(x*Math.PI*2/.7)),x]);
   const prof=[[1.95,-5],[1.95,5],...pts.reverse(),[1.95,-5]];
-  const Mo=lathe(prof,hd,80);g.add(Mo);
+  const Mo=lathe(prof,hd,80);g.add(Mo);const T=mtr(g,.025);yard(T,-.3,{});for(const x of[-.35,-.08,.1])bxm(T,x-.03,x+.03,-.3,-.057,-.2,.2,M(0x9a7a50,{metalness:0,roughness:.9}));REAL.man(T,-.9,-.3,-1.6,.5,{w:1,lj:0});REAL.man(T,.9,-.3,-1.9,-.3,{lj:0,y:1});for(const[x,z]of[[-1.9,-3],[-.4,-3.4],[1.4,-3.1]])for(let k=0;k<6;k++){const c=new THREE.Mesh(new THREE.TorusGeometry(.55,.057,14,60),hd);c.rotation.x=Math.PI/2;c.position.set(x,-.24+k*.112,z);T.add(c)}
   const D=[];[[1,1],[1,-1],[-1,-1],[-1,1]].forEach((p,i)=>{const d=new THREE.Group();const t=tube(.636,.72,11,M(cols[i],{roughness:.5}),40);d.add(t);d.position.set(0,p[0]*.78,p[1]*.78);g.add(d);D.push(d)});
   A.mother=anc(Mo,-3,2.26,0);A.rib=anc(Mo,2.6,0,2.26);A.duct=anc(D[0],4.8,.72,0);A.duct2=anc(D[1],3.2,0,.72);A.sample=anc(Mo,4.6,-2.2,0);
-  return{g,A,cam:[3,7.5,24],tgt:[-2.2,0,0],upd(t){D.forEach((d,i)=>d.position.x=lp(-9,0,sm(.08+i*.1,.42+i*.1,t)))},ro(t){return t<.75?'子管穿入母管':'4 支 D36 子管就位'}}},
+  return{g,A,u:.025,cam:[-8,8,28],tgt:[-2.2,2.2,0],upd(t){D.forEach((d,i)=>d.position.x=lp(-9,0,sm(.08+i*.1,.42+i*.1,t)))},ro(t){return t<.75?'子管穿入母管':'4 支 D36 子管就位'}}},
 pvc(){const g=new THREE.Group(),A={};
-  const pv=M(0x7d848c,{roughness:.45}),pv2=M(0x656b73,{roughness:.45}),glue=M(0xffd23a,{roughness:.4,transparent:true,opacity:0,emissive:0x6a4b00,emissiveIntensity:.4}),con=M(0x9f9a8f,{roughness:1}),enc=M(0xc9c4b6,{roughness:1,transparent:true,opacity:0,depthWrite:false}),grv=M(0xa79d88,{roughness:1}),wr=M(0xb8bcc2,{metalness:.8,roughness:.3}),tp=M(0xf2c200,{roughness:.6});
-  const cd=z=>{const t=tube(1.008,1.14,14,pv);t.position.z=z;g.add(t);return t};const cF=cd(3.08),cB=cd(-3.08);
-  const Lp=new THREE.Group();g.add(Lp);const lt=tube(1.008,1.14,6.8,pv);lt.position.x=-3.6;Lp.add(lt);const bl=tube(1.15,1.3,1.4,pv2);bl.position.x=.5;Lp.add(bl);
-  const Rp=new THREE.Group();g.add(Rp);const rt=tube(1.008,1.14,7,pv);rt.position.x=3.5;Rp.add(rt);const gb=tube(1.14,1.17,1,glue);gb.position.x=.5;Rp.add(gb);
-  const sh=new THREE.Shape();sh.moveTo(-5.6,-1.9);sh.lineTo(5.6,-1.9);sh.lineTo(5.6,0);for(const z of [3.08,0,-3.08]){sh.lineTo(z+1.16,0);sh.absarc(z,0,1.16,0,Math.PI,true)}sh.lineTo(-5.6,0);sh.closePath();
-  for(const x of [-4.6,4.6]){const s=extr(sh,1.2,con);s.position.x=x;g.add(s);const w1=rodX(.035,.035,wr);const top=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,10.2,8),wr);top.rotation.x=Math.PI/2;top.position.set(x,1.22,0);g.add(top);for(const z of [-5.1,5.1]){const v=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.1,8),wr);v.position.set(x,-.33,z);g.add(v)}}
-  const E=box(14,4.6,12,enc);E.position.y=.2;g.add(E);const gv=box(14,1.3,12,grv);gv.position.y=-2.75;g.add(gv);
-  const T=box(14,.03,1.6,tp);T.position.y=3.6;g.add(T);
-  A.body=anc(cF,-5.4,1.14,0);A.dims=anc(Rp,7,1.14,0);A.crush=anc(cB,-1.8,1.14,0);A.elec=anc(cF,2.4,1.14,0);A.bell=anc(Lp,1.2,1.3,0);A.spacer=anc(g,-4.6,-1.2,5.6);A.encase=anc(g,6.2,2.5,6);A.tape=anc(g,-2.5,3.62,0);A.entry=anc(cF,5.6,-1.14,0);
-  return{g,A,cam:[10,10.5,21],tgt:[0,-.2,0],upd(t){glue.opacity=sm(.1,.25,t);Rp.position.x=lp(4.4,.2,sm(.3,.62,t));enc.opacity=.3*sm(.72,.92,t)},ro(t){return t<.28?'插入端塗黏劑':t<.64?'插入承口 ≥50 mm':t<.72?'安放隔離板':'140 kgf/cm² PC 包覆'}}},
+  const pv=M(0x8b9299,{roughness:.45,metalness:0}),pv2=M(0x737a82,{roughness:.45,metalness:0}),glue=M(0xffd23a,{roughness:.4,transparent:true,opacity:0,emissive:0x6a4b00,emissiveIntensity:.4}),con=M(0xb0aa9e,{roughness:1,metalness:0}),enc=M(0xc4beb0,{roughness:1,metalness:0}),wr=M(0xb8bcc2,{metalness:.8,roughness:.3}),tp=M(0xf2c200,{roughness:.6,metalness:0}),rb=M(0x8a4b2a,{metalness:.4,roughness:.7});
+  const c3=3.2,cd=(y,z,L=76,x=30)=>{const t=tube(1.008,1.14,L,pv);t.position.set(x,y,z);g.add(t);return t};const cF=cd(0,c3),cB=cd(c3,-c3);cd(0,0);cd(0,-c3);cd(c3,c3);
+  const Lp=new THREE.Group();g.add(Lp);Lp.position.y=c3;const lt=tube(1.008,1.14,8,pv);lt.position.x=-4.2;Lp.add(lt);const bl=tube(1.15,1.3,1.4,pv2);bl.position.x=.5;Lp.add(bl);
+  const Rp=new THREE.Group();g.add(Rp);Rp.position.y=c3;const rt=tube(1.008,1.14,68,pv);rt.position.x=34;Rp.add(rt);const gb=tube(1.14,1.17,1,glue);gb.position.x=.5;Rp.add(gb);
+  const H=5.6,sh=(y0,y1,lo,hi)=>{const s=new THREE.Shape();s.moveTo(-H,y0);if(lo)for(const z of[-c3,0,c3])s.absarc(z,y0,1.2,Math.PI,0,true);s.lineTo(H,y0);s.lineTo(H,y1);if(hi)for(const z of[c3,0,-c3])s.absarc(z,y1,1.2,0,Math.PI,true);s.lineTo(-H,y1);s.closePath();return s};
+  const Top=new THREE.Group();g.add(Top);
+  for(const x of [-5,3.4]){const a=extr(sh(-2.4,0,0,1),1.6,con),m=extr(sh(0,c3,1,1),1.6,con),t=extr(sh(c3,c3+2.4,1,0),1.6,con);a.position.x=m.position.x=t.position.x=x;g.add(a,m);Top.add(t);for(const z of[-5.3,5.3]){const v=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,8.4,8),wr);v.position.set(x,1.7,z);Top.add(v)}for(const y of[-2.45,5.65]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,10.7,8),wr);w.rotation.x=Math.PI/2;w.position.set(x,y,0);Top.add(w)}}
+  for(const z of[-c3,0,c3]){const r=rodX(.095,76,rb,8);r.position.set(30,-2.95,z);g.add(r)}for(let x=-7;x<66;x+=6){const r=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,11.6,8),rb);r.rotation.x=Math.PI/2;r.position.set(x,-3.13,0);g.add(r)}
+  const E=box(60,9.3,13.2,enc);g.add(E);
+  const S=mtr(g,.05);trench(S,{yb:-.285,yg:.68,zb:-.33,zt:-.335,shore:1});bxm(S,-8,8,-.285,-.185,-.33,.33,M(0x9c927e,{roughness:1,metalness:0}));
+  const TP=new THREE.Group();S.add(TP);for(const z of[-.17,.17])bxm(TP,.75,4,.43,.434,z-.12,z+.12,tp);bxm(TP,.95,4,.281,.43,-.33,.33,mSoil());bxm(TP,1.15,4,.436,.68,-.33,.33,mSoil());
+  REAL.man(S,-1.2,.69,-1.3,.5,{w:1,lj:0,pt:1});REAL.man(S,-2,.69,-1.6,.6,{lj:0,y:1});cone(S,-.2,.69,-.85);cone(S,1.7,.69,-.85);pipeRack(S,1.4,.69,-3.2,.057,4,pv,5);
+  A.body=anc(cF,-37,1.14,0);A.dims=anc(cF,-33,1.14,0);A.crush=anc(cB,-32.6,1.14,0);A.elec=anc(cB,-36,1.14,0);A.bell=anc(Lp,.6,1.3,0);A.spacer=anc(g,-5.8,-1.6,4.6);A.encase=anc(g,9.2,4.2,6.6);A.tape=anc(g,16,8.7,3.4);A.entry=anc(cF,-30,-1.14,0);
+  return{g,A,hide:(a,t)=>a==='encase'&&t<.9||a==='tape'&&t<.97,u:.05,cam:[-15,13,23],tgt:[3.2,2.2,0],upd(t){glue.opacity=sm(.1,.25,t);Rp.position.x=lp(4.4,.2,sm(.3,.62,t));const a=sm(.62,.74,t);Top.position.y=lp(4,0,a);Top.visible=t>.6;const e=sm(.76,.95,t);E.visible=e>.005;E.scale.x=Math.max(.01,e);E.position.set(lp(66,8.8,e)+30*Math.max(.01,e)-(e<1?0:0),.95,0);TP.visible=t>.97},ro(t){return t<.28?'插入端塗黏劑':t<.64?'插入承口 ≥50 mm':t<.76?'上層隔離板就位、鍍鋅鐵線綁紮':t<.97?'澆置 140 kgf/cm² PC 包覆':'PC 上方 ≥15 cm 鋪警示帶'}}},
 rcp(){const g=new THREE.Group(),A={};
-  const rc=M(0x8f8b82,{roughness:.95}),cr=M(0xb0aa9e,{roughness:1}),gv=M(0x9c927e,{roughness:1});
+  const rc=M(0x9d998f,{roughness:.95,metalness:0}),cr=M(0xc4beb0,{roughness:1,metalness:0}),gv=M(0x9c927e,{roughness:1,metalness:0});
   const Bp=lathe([[2.25,0],[2.25,.6],[2,.66],[2,6],[2.5,6],[2.5,.95],[2.85,.75],[2.85,0],[2.25,0]],rc);g.add(Bp);
   const Ap=lathe([[2,-6],[2,.55],[2.21,.55],[2.21,-.05],[2.5,-.15],[2.5,-6],[2,-6]],rc);g.add(Ap);
-  const a0=Math.atan2(-1.25,2.222);const sh=new THREE.Shape();sh.moveTo(-3.3,-3.2);sh.lineTo(3.3,-3.2);sh.lineTo(3.3,-1.25);sh.lineTo(2.222,-1.25);sh.absarc(0,0,2.55,a0,Math.PI-a0,true);sh.lineTo(-3.3,-1.25);sh.closePath();
-  const cd=extr(sh,13,cr);g.add(cd);const gr=box(13,.75,7.4,gv);gr.position.y=-3.575;g.add(gr);
-  A.body=anc(Bp,4,2.5,0);A.dims=anc(Bp,6,2.25,0);A.bore=anc(Bp,3,-2,0);A.joint=anc(Ap,.3,2.21,0);A.cradle=anc(g,-3,-2.2,3.3);A.base=anc(g,3,-3.6,3.7);A.submit=anc(Ap,-4.2,2.5,0);
-  return{g,A,cam:[9,8.5,26],tgt:[0,-.8,0],upd(t){Ap.position.x=lp(-3.8,.03,sm(.12,.7,t))},ro(t){return t<.7?'插口推入承口':'B 型接頭到位'}}},
+  const a0=Math.atan2(-1.408,2.066);const sh=new THREE.Shape();sh.moveTo(-2.75,-3.25);sh.lineTo(2.75,-3.25);sh.lineTo(2.75,-1.75);sh.absarc(0,0,2.51,a0,-Math.PI-a0,true);sh.lineTo(-2.75,-1.75);sh.closePath();
+  const cd=extr(sh,60,cr);cd.position.x=20;g.add(cd);const gr=box(62,.75,6,gv);gr.position.set(20,-3.625,0);g.add(gr);
+  const more=tube(2,2.5,48,rc);more.position.x=30.1;g.add(more);for(const x of[18,30]){const c=tube(2.45,2.85,.75,rc);c.position.x=x;g.add(c)}
+  const T=mtr(g,.2);trench(T,{yb:-.8,yg:.92,zb:-.75,zt:-.755,shore:1});REAL.rail(T,-7,-1.25,7,-1.25,.92);REAL.man(T,-2.6,.93,-2.1,.5,{y:1,lj:0,up:1});REAL.man(T,-3.5,.93,-2.3,.6,{w:1,lj:0});{const yl=M(0xf0b323,{metalness:.1});for(const z of[-.0,.42])bxm(T,2.55+z,2.59+z,-.8,1.85,-.64,-.6,yl);for(let y=-.6;y<1.8;y+=.3)bxm(T,2.57,2.99,y,y+.03,-.64,-.6,yl)}
+  {const r=M(0x8f8b82,{roughness:.95,metalness:0});for(let i=0;i<3;i++){const q=tube(.4,.5,2.4,r);q.position.set(1.2,.92+.55,-3.6-i*1.02);T.add(q)}for(let i=0;i<2;i++){const q=tube(.4,.5,2.4,r);q.position.set(1.2,.92+1.42,-4.1-i*1.02);T.add(q)}}
+  const SL=new THREE.Group();g.add(SL);{const b=M(0x3f6fb5,{metalness:0,roughness:.7});for(const x of[-4.6,-1.4]){const r=new THREE.Mesh(new THREE.TorusGeometry(2.53,.05,8,60),b);r.scale.z=5;r.rotation.y=Math.PI/2;r.position.x=x;SL.add(r);const a=new THREE.Vector3(x,2.5,0),e=new THREE.Vector3(-3,14,0),d=e.clone().sub(a),c=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,d.length(),8),b);c.position.copy(a).add(e).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());SL.add(c)}const w=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,60,8),M(0x222426,{metalness:.5}));w.position.set(-3,44,0);SL.add(w);const hk=new THREE.Mesh(new THREE.TorusGeometry(.5,.14,10,24),M(0xf0b323));hk.position.set(-3,14.4,0);SL.add(hk)}
+  A.body=anc(Bp,4,2.5,0);A.dims=anc(Bp,6,2.25,0);A.bore=anc(Bp,3,-2,0);A.joint=anc(Ap,.3,2.21,0);A.cradle=anc(g,-6,-2.6,2.75);A.base=anc(g,1,-3.62,3);A.submit=anc(Ap,-4.2,2.5,0);
+  return{g,A,u:.2,cam:[-14,8.5,24],tgt:[.6,-.2,0],upd(t){Ap.position.x=lp(-3.8,.03,sm(.12,.7,t));Ap.position.y=lp(1.2,0,sm(.0,.12,t));SL.position.copy(Ap.position);SL.visible=t<.93},ro(t){return t<.7?'插口推入承口':'B 型接頭到位'}}},
 rcpt(){const g=new THREE.Group(),A={};
-  const rc=M(0x8f8b82,{roughness:.95}),st=M(0x3d4249,{metalness:.6,roughness:.4}),rd=M(0xe00000,{roughness:.5,transparent:true,opacity:0}),ar=M(0x1240e0,{roughness:.5});
-  const p=tube(2,2.5,12,rc,72);g.add(p);
+  const rc=M(0x9d998f,{roughness:.95,metalness:0}),st=M(0x5d6266,{metalness:.45,roughness:.5}),rd=M(0xe00000,{roughness:.5,transparent:true,opacity:0}),ar=M(0x1240e0,{roughness:.5});
+  const p=tube(2,2.5,12,rc,72);g.add(p);const T=mtr(g,.2);{const fl=M(0xb9b5aa,{roughness:.95,metalness:0}),bl=M(0x2f5f8a,{metalness:.3,roughness:.5});bxm(T,-12,12,-1.1,-.795,-6,9,fl);bxm(T,-12,12,-.8,5,-3.4,-3.2,M(0xd6d3ca,{roughness:.95,metalness:0}));for(const x of[-1.55,1.55])for(const z of[-.8,.8])bxm(T,x-.09,x+.09,-.8,2.2,z-.09,z+.09,bl);for(const z of[-.8,.8])bxm(T,-1.7,1.7,2.05,2.35,z-.1,z+.1,bl);bxm(T,-.45,.45,2.02,2.3,-.75,.75,bl);bxm(T,1.95,2.5,-.8,.35,-1.6,-1.2,M(0xdedcd4,{metalness:.1}));bxm(T,2.02,2.43,.0,.27,-1.2,-1.19,M(0x14202a,{metalness:.3,roughness:.2}));REAL.man(T,2.2,-.795,-.75,2.9,{w:1,lj:0,pt:1});REAL.man(T,3,-.795,-.9,-2.6,{lj:0,y:1});for(let i=0;i<3;i++){const q=tube(.4,.5,2.4,rc);q.position.set(-4.6,-.3,-.6-i*1.05);T.add(q)}}
+  const ram=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,1,24),M(0xc9ced3,{metalness:.75,roughness:.25}));g.add(ram);
   for(const z of [-.9,.9]){const s=box(12,.3,.3,st);s.position.set(0,-2.62,z);g.add(s)}
-  const bs=box(13,1.2,.4,st);bs.position.y=-3.37;g.add(bs);
+  const bs=box(13,1.2,2.8,st);bs.position.y=-3.37;g.add(bs);
   const Bm=new THREE.Group();g.add(Bm);const bm=box(12.4,.5,1,st);Bm.add(bm);
   for(const x of [-4,0,4]){const c=new THREE.Mesh(new THREE.ConeGeometry(.28,.6,20),ar);c.rotation.x=Math.PI;c.position.set(x,1.05,0);Bm.add(c);const sh=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,1,10),ar);sh.position.set(x,1.85,0);Bm.add(sh)}
   const ck=box(10.5,.03,.05,rd);ck.position.set(0,1.985,0);g.add(ck);const ck2=box(10.5,.03,.05,rd);ck2.position.set(0,-1.985,0);g.add(ck2);
   A.beam=anc(Bm,-5.2,.25,.5);A.crack=anc(g,1.5,1.98,0);A.pipe=anc(g,-3,0,2.5);A.strip=anc(g,4.6,-2.62,.9);A.water=anc(g,6,1.2,1.4);
   let L=0;
-  return{g,A,cam:[9,6,23],tgt:[0,0,0],upd(t){Bm.position.y=2.75+1.6*(1-sm(0,.25,t));L=t<.25?0:t<.6?52.5*sm(.25,.6,t):52.5+25.9*sm(.65,.95,t);rd.opacity=sm(.55,.62,t)},ro(t){return t<.25?'載重梁下降':t<.6?`裂紋載重 ${L.toFixed(1)} kN/m`:t<.65?'φ800 裂紋強度 52.5 kN/m（≥52）':`破壞載重 ${L.toFixed(1)} kN/m${t>.94?'（≥78）':''}`}}},
+  return{g,A,u:.2,cam:[11,7,24],tgt:[.6,.9,0],upd(t){Bm.position.y=2.75+1.6*(1-sm(0,.25,t));{const a=Bm.position.y+.25;ram.scale.y=10.2-a;ram.position.y=(10.2+a)/2}L=t<.25?0:t<.6?52.5*sm(.25,.6,t):52.5+25.9*sm(.65,.95,t);rd.opacity=sm(.55,.62,t)},ro(t){return t<.25?'載重梁下降':t<.6?`裂紋載重 ${L.toFixed(1)} kN/m`:t<.65?'φ800 裂紋強度 52.5 kN/m（≥52）':`破壞載重 ${L.toFixed(1)} kN/m${t>.94?'（≥78）':''}`}}},
 flex(){const g=new THREE.Group(),A={},dyn=[];
   const nr=M(0x202124,{roughness:.85}),sus=M(0xd3d7dc,{metalness:.9,roughness:.25}),stl=M(0x50565e,{metalness:.6,roughness:.4}),bw=M(0x9aa0a6,{metalness:.8,roughness:.3}),cord=new THREE.MeshBasicMaterial({color:0xc9a46a,wireframe:true});
   const X=7.56,rf=x=>1.35+.72*[-4.6,0,4.6].reduce((s,c)=>s+Math.exp(-(((x-c)/1.15)**2)),0)+.3*Math.max(0,(Math.abs(x)-6.6)/.96);
   const pts=[[1.02,-X],[1.02,X]];for(let x=X;x>=-X-1e-6;x-=.08)pts.push([rf(x),x]);pts.push([1.02,-X]);
+  const T=mtr(g,.05);yard(T,-.28,{});{const w=M(0x9a7a50,{metalness:0,roughness:.9});for(const x of[-.47,.47])bxm(T,x-.05,x+.05,-.28,-.057,-.16,x>0?.52:.16,w)}REAL.man(T,-1.1,-.28,-1.8,.5,{w:1,lj:0});REAL.man(T,1.2,-.28,-2,-.4,{lj:0,y:1});for(let k=0;k<3;k++)for(let i=0;i<4-k;i++){const q=tube(.05,.068,.8,nr);q.position.set(-.2,-.2+k*.15,-2.9-(i+k/2)*.25);T.add(q)}
   const mkD=(pp,mat,seg)=>{const geo=new THREE.LatheGeometry(pp.map(p=>new THREE.Vector2(p[0],p[1])),seg);geo.rotateZ(-Math.PI/2);const m=new THREE.Mesh(geo,mat);g.add(m);dyn.push({geo,base:geo.attributes.position.array.slice()});return m};
   mkD(pts,nr,72);
   const rp=[];for(let x=-X+.2;x<=X-.2;x+=.12)rp.push([1.15+(rf(x)-1.35)*.8,x]);mkD(rp,cord,36);
   const bead=[];for(const s of [-1,1]){const b=new THREE.Mesh(new THREE.TorusGeometry(1.55,.06,8,48),bw);b.rotation.y=Math.PI/2;b.position.x=s*7.1;g.add(b);bead.push(b)}
-  const side=s=>{const G=new THREE.Group();const f=tube(1.02,2.38,.44,sus);f.position.x=s*7.78;G.add(f);const m=tube(1.0,2.38,.4,stl);m.position.x=s*8.2;G.add(m);const pp=tube(.95,1.1,3,stl);pp.position.x=s*9.9;G.add(pp);let b0;for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2,b=new THREE.Group(),r=rodX(.1,1.3,sus);b.add(r);const n=rodX(.17,.16,sus,6);n.position.x=s*.66;b.add(n);b.position.set(s*8.0,Math.cos(a)*1.95,Math.sin(a)*1.95);G.add(b);if(!i)b0=b}g.add(G);return{G,b0}};
+  const side=s=>{const G=new THREE.Group();const f=tube(1.02,2.38,.44,sus);f.position.x=s*7.78;G.add(f);const m=tube(1.0,2.38,.4,stl);m.position.x=s*8.2;G.add(m);const pp=tube(.95,1.1,30,stl);pp.position.x=s*23.4;G.add(pp);let b0;for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2,b=new THREE.Group(),r=rodX(.1,1.3,sus);b.add(r);const n=rodX(.17,.16,sus,6);n.position.x=s*.66;b.add(n);b.position.set(s*8.0,Math.cos(a)*1.95,Math.sin(a)*1.95);G.add(b);if(!i)b0=b}g.add(G);return{G,b0}};
   const Ls=side(-1),Rs=side(1);
   const ad=(x,y,z)=>{const o=anc(g,x,y,z);dyn.push({o,x,z});return o};
   A.body=ad(-4.6,rf(-4.6),0);A.flange=anc(Ls.G,-7.78,-2.38,0);A.bolt=anc(Ls.b0,0,.1,0);A.pcd=anc(Rs.G,7.78,0,2.38);A.bore=ad(0,-1.02,0);A.rein=ad(-2.3,0,1.2);A.press=ad(0,rf(0),0);A.mat=anc(Rs.G,7.78,2.38,0);A.corr=anc(Ls.G,-10.6,-1.1,0);
   let d=0;const off=x=>{const s=Math.min(1,Math.max(0,(x+X)/(2*X)));return d*s*s*(3-2*s)};
-  return{g,A,cam:[3,9.5,30],tgt:[0,0,2.5],upd(t){d=6*t;Rs.G.position.z=d;bead[1].position.z=off(7.1);bead[0].position.z=off(-7.1);
+  return{g,A,u:.05,cam:[-7,10.5,31],tgt:[0,2,1],upd(t){d=6*t;Rs.G.position.z=d;bead[1].position.z=off(7.1);bead[0].position.z=off(-7.1);
     for(const e of dyn){if(e.geo){const p=e.geo.attributes.position,a=p.array,b=e.base;for(let i=0;i<a.length;i+=3)a[i+2]=b[i+2]+off(b[i]);p.needsUpdate=true;e.geo.computeVertexNormals()}else e.o.position.z=e.z+off(e.x)}},
     ro(t){return`偏位 ${Math.round(t*300)} mm`}}}
 };
 
 function build(){
   if(root){S.remove(root);root.traverse(o=>{if(o.geometry)o.geometry.dispose()})}
-  const V=FAM[fi].v[vi];cur=B[V.b]();root=cur.g;S.add(root);resetCam();cur.upd(tv);
+  const V=FAM[fi].v[vi];cur=B[V.b]();root=cur.g;US=cur.u;root.scale.setScalar(US);S.add(root);O.minDistance=2.5*US;O.maxDistance=70*US;resetCam();setCut();cur.upd(tv);
 }
-function resetCam(){const a=view.clientWidth/Math.max(1,view.clientHeight),k=Math.max(1,Math.pow(1.45/a,.85));const t=new THREE.Vector3(...cur.tgt),p=new THREE.Vector3(...cur.cam).sub(t).multiplyScalar(k).add(t);C.position.copy(p);O.target.copy(t);O.update()}
+function setCut(){const go=o=>{if(o.userData.site)return;if(o.isMesh){o.material.clippingPlanes=clipOn?clip:null;o.material.clipShadows=true;o.material.needsUpdate=true}o.children.forEach(go)};go(root)}
+function resetCam(){const a=view.clientWidth/Math.max(1,view.clientHeight),k=Math.max(1,Math.pow(1.45/a,.85));const t=new THREE.Vector3(...cur.tgt).multiplyScalar(US),p=new THREE.Vector3(...cur.cam).multiplyScalar(US).sub(t).multiplyScalar(k).add(t);C.position.copy(p);O.target.copy(t);O.update()}
 function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 
 function select(f,v,keepAct){fi=f;vi=v;act=-1;
@@ -357,19 +387,19 @@ function select(f,v,keepAct){fi=f;vi=v;act=-1;
 
 const pv=ok?new THREE.Vector3():null;
 function pins(){const V=FAM[fi].v[vi],w=view.clientWidth,h=view.clientHeight;
-  document.querySelectorAll('.pin').forEach(el=>{const s=V.specs[+el.dataset.i],o=cur.A[s.a];if(!o){el.style.display='none';return}
+  document.querySelectorAll('.pin').forEach(el=>{const s=V.specs[+el.dataset.i],o=cur.A[s.a];if(!o||cur.hide&&cur.hide(s.a,tv)){el.style.display='none';return}
     o.getWorldPosition(pv);pv.project(C);const vis=pv.z<1&&Math.abs(pv.x)<1.05&&Math.abs(pv.y)<1.05;el.style.display=vis?'':'none';
-    el.style.transform=`translate(${((pv.x*.5+.5)*w).toFixed(1)}px,${((-pv.y*.5+.5)*h).toFixed(1)}px)`})}
+    el.style.transform=`translate(${((pv.x*.5+.5)*w).toFixed(1)}px,${((-pv.y*.5+.5)*h).toFixed(1)}px)`;el.style.marginTop=''});REAL.spread([...document.querySelectorAll('.pin')].filter(e=>e.style.display!=='none'),[$('#vars'),$('#read'),document.getElementById('hqBtn'),$('#scale')].filter(Boolean).map(e=>e.getBoundingClientRect()));document.querySelectorAll('.pin').forEach(e=>{if(e.style.marginTop)e.style.marginTop=(parseFloat(e.style.marginTop)-14)+'px'})}
 function tick(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(playing){ph=(ph+dt/11)%1;const p=ph;tv=p<.08?0:p<.45?sm(.08,.45,p):p<.68?1:p<.92?1-sm(.68,.92,p):0;$('#rg').value=Math.round(tv*1000)}
   cur.upd(tv);$('#read').textContent=cur.ro?cur.ro(tv):'';
   O.update();R.render(S,C);pins();requestAnimationFrame(tick)}
 
 if(ok){try{
-  R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
-  S=new THREE.Scene();C=new THREE.PerspectiveCamera(35,1,.1,500);
-  S.add(new THREE.HemisphereLight(0xffffff,0x4a5470,.55));const d1=new THREE.DirectionalLight(0xffffff,.8);d1.position.set(6,10,8);S.add(d1);const d2=new THREE.DirectionalLight(0xa9bcff,.45);d2.position.set(-8,-3,-6);S.add(d2);S.add(new THREE.AmbientLight(0xffffff,.08));
-  O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.dampingFactor=.08;O.minDistance=3;O.maxDistance=60;
+  R=new THREE.WebGLRenderer({canvas:$('#cv'),antialias:true});R.localClippingEnabled=true;REAL.dry=1;R.setPixelRatio(Math.min(devicePixelRatio,2));
+  S=new THREE.Scene();C=new THREE.PerspectiveCamera(35,1,.01,2000);
+  S.add(new THREE.HemisphereLight(0xffffff,0x4a5470,.55));const d1=new THREE.DirectionalLight(0xffffff,.8);d1.position.set(-7,10,8);S.add(d1);const d2=new THREE.DirectionalLight(0xa9bcff,.45);d2.position.set(-8,-3,-6);S.add(d2);S.add(new THREE.AmbientLight(0xffffff,.08));
+  O=new THREE.OrbitControls(C,R.domElement);O.enableDamping=true;O.dampingFactor=.08;O.maxPolarAngle=1.5;O.minAzimuthAngle=-1.25;O.maxAzimuthAngle=1.25;
   size();new ResizeObserver(()=>{size();}).observe(view);
 }catch(e){ok=false}}
 if(!ok){view.insertAdjacentHTML('beforeend','<div class="fall">此瀏覽器無法載入 3D 模型（WebGL 或 three.js 未載入）。右側條文清單與下方待確認表仍可使用。</div>');$('#play').disabled=true;$('#cut').disabled=true;$('#reset').disabled=true;$('#rg').disabled=true}
@@ -387,7 +417,7 @@ $('#specs').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){cons
 $('#pins').addEventListener('click',e=>{const p=e.target.closest('.pin');if(p)setAct(+p.dataset.i,true)});
 $('#play').addEventListener('click',()=>{playing=!playing;if(playing){ph=tv>=.999?.45:tv*.37+.08}$('#play').textContent=playing?'暫停':'播放'});
 $('#rg').addEventListener('input',e=>{playing=false;$('#play').textContent='播放';tv=e.target.value/1000});
-$('#cut').addEventListener('click',()=>{clipOn=!clipOn;$('#cut').setAttribute('aria-pressed',clipOn);if(ok)R.clippingPlanes=clipOn?clip:[]});
+$('#cut').addEventListener('click',()=>{clipOn=!clipOn;$('#cut').setAttribute('aria-pressed',clipOn);if(ok)setCut()});
 $('#reset').addEventListener('click',()=>{if(ok)resetCam()});
 const go=tr=>{select(+tr.dataset.f,+tr.dataset.v);setAct(+tr.dataset.k,true);$('#tabs').scrollIntoView({behavior:'smooth'})};
 $('#chkT').addEventListener('click',e=>{const tr=e.target.closest('tr.go');if(tr)go(tr)});
@@ -395,22 +425,93 @@ $('#chkT').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
-<script>window.BOOST={"btn": "left:12px;top:12px"}</script>
+<script src="seawall-assets.js"></script>
+<script>window.BOOST={btn:"right:12px;bottom:12px",env:.6,haze:.0006,photo:{"1c1e22":["ac",3,.5,.5],"9d9b93":["conc",2,1,1],d8c59b:["sand",1.4,.7,.35],"86755a":["soil",.5,1,1],"8f897c":["gravel",.9,1,1],"9c927e":["gravel",1.4,1,1.2],b9b4a4:["conc",.9,1,1],"16181c":0,"17191d":0,"2c2f35":0,"8b9299":0,"737a82":0,"7d848c":0,"656b73":0,b0aa9e:["conc",1.6,1,1],c4beb0:["conc",.9,1,1],"9d998f":["conc",.8,1,1],"8f8b82":["conc",.8,1,1],b9b5aa:["conc",.4,1,1],d6d3ca:["conc",.2,.6,.6],"9a7a50":["paint",3,.8,.6],"6f5a48":["rust",1.2,1,.6],"202124":["ac",3,.5,.4],"8a4b2a":["rust",3,1,.6]}}</script>
 <script type="module">
 // 3D 美化模組（Three.js r186）：環境反射、陰影、接縫陰影、表面質感、海面、畫質切換
 const st=document.createElement('style');st.textContent='.hqb{position:absolute;z-index:6;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(13,31,36,.82);color:#fff;font:500 14px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}.hqb:focus-visible{outline:3px solid #f2b705;outline-offset:2px}';document.head.append(st);
 const run=()=>{for(const s of document.querySelectorAll('script[type="text/boost"]')){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}};
 try{
-const [N,{OrbitControls},{EffectComposer},{TexturePass},{GTAOPass},{ShaderPass},{CopyShader}]=await Promise.all(['three','three/addons/controls/OrbitControls.js','three/addons/postprocessing/EffectComposer.js','three/addons/postprocessing/TexturePass.js','three/addons/postprocessing/GTAOPass.js','three/addons/postprocessing/ShaderPass.js','three/addons/shaders/CopyShader.js'].map(m=>import(m)));
+const [N,{OrbitControls},{EffectComposer},{TexturePass},{GTAOPass},{ShaderPass},{CopyShader},{RoundedBoxGeometry},{Reflector}]=await Promise.all(['three','three/addons/controls/OrbitControls.js','three/addons/postprocessing/EffectComposer.js','three/addons/postprocessing/TexturePass.js','three/addons/postprocessing/GTAOPass.js','three/addons/postprocessing/ShaderPass.js','three/addons/shaders/CopyShader.js','three/addons/geometries/RoundedBoxGeometry.js','three/addons/objects/Reflector.js'].map(m=>import(m)));
 const C=Object.assign({btn:'right:12px;top:12px',env:.5,ao:1,sky:0,tex:1,linear:0},window.BOOST);
 N.ColorManagement.enabled=!C.linear;
 Object.defineProperty(N.Texture.prototype,'encoding',{set(){this.colorSpace=N.SRGBColorSpace},get(){return 3001}});
 const P=Math.PI,uT={value:0},uF={value:1};
 class Canvas2Tex extends N.CanvasTexture{constructor(...a){super(...a);if(!C.linear)this.colorSpace=N.SRGBColorSpace;this.anisotropy=8}}
-class Hemi extends N.HemisphereLight{constructor(a,b,i=1){super(a,b,i*P*.72)}}
+class Hemi extends N.HemisphereLight{constructor(a,b,i=1){super(a,b,i*P*.26)}}
 class Amb extends N.AmbientLight{constructor(a,i=1){super(a,i*P*.72)}}
-class Dir extends N.DirectionalLight{constructor(a,i=1){super(a,i*P*(C.linear?.85:1))}}
+class Dir extends N.DirectionalLight{constructor(a,i=1){super(a,i*P*1.45)}}
 class Pt extends N.PointLight{constructor(a,i=1,d=0,k=1){super(a,i*P,d,k)}}
+// ── 實拍材質 ──
+const TX={},AV={};await Promise.all(Object.entries(window.SEAWALL_TEX).map(async([k,u])=>{const im=new Image();im.src=u;await im.decode();const t=new N.Texture(im);t.needsUpdate=true;t.anisotropy=8;if(!k.endsWith('N')){t.colorSpace=N.SRGBColorSpace;const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=Math.pow(d[i+j]/255,2.2)/256;AV[k]=new N.Vector3(...a)}t.wrapS=t.wrapT=N.RepeatWrapping;TX[k]=t}));
+const flat=new N.DataTexture(new Uint8Array([128,128,255,255]),1,1);flat.needsUpdate=true;
+// 水下衰減與遠方海霧：依視線在水中走的距離
+const W=Object.assign({level:0,ext:[.13,.07,.075],front:null},C.water);
+{const S=N.ShaderChunk,f=x=>Number(x).toFixed(4);
+S.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vWP;\n#endif\n';S.fog_vertex+='\n#ifdef USE_FOG\nvWP=(inverse(viewMatrix)*vec4(mvPosition.xyz,1.)).xyz;\n#endif\n';S.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vWP;\n#endif\n';
+S.fog_fragment=`
+#ifdef USE_FOG
+{if(vWP.y<${f(W.level)}&&fract(fogNear)<.25${W.front!==null?`&&vWP.x>${f(W.front+.02)}`:''}){vec3 V=cameraPosition-vWP;float D=length(V);V/=D;float d=min(D,V.y>0.?(${f(W.level)}-vWP.y)/V.y:1e4);${W.front!==null?`if(V.x<0.)d=min(d,(${f(W.front)}-vWP.x)/V.x);`:''}
+vec3 e=exp(-d*vec3(${W.ext.map(f)}));gl_FragColor.rgb=gl_FragColor.rgb*e+linearToOutputTexel(vec4(.082,.158,.15,1.)).rgb*(1.-e);}
+gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(.485,.546,.604,1.)).rgb,1.-exp(-pow(max(vFogDepth,0.)*${f(C.haze||.0009)},1.6)));
+if(any(isnan(gl_FragColor.rgb))||any(isinf(gl_FragColor.rgb)))gl_FragColor.rgb=vec3(.4);}
+#endif
+`}
+// 三向投影貼圖：不需要 UV，物件移動時紋路跟著走；保留原材質顏色（圖例色）
+function photoFx(m,[key,sc=.2,amt=1,nk=1]){m.userData.ph=key;m.onBeforeCompile=q=>{Object.assign(q.uniforms,{pM:{value:TX[key]},pN:{value:TX[key+'N']||flat},pA:{value:AV[key]},pS:{value:sc},pK:{value:amt},pB:{value:nk}});
+q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vB,vO;').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+vB=(instanceMatrix*vec4(position,1.)).xyz;
+#else
+vB=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+#endif
+vO=normal;`);
+q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vB,vO;uniform sampler2D pM,pN;uniform vec3 pA;uniform float pS,pK,pB;uniform mat3 normalMatrix;
+vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}`).replace('#include <map_fragment>',`#include <map_fragment>
+vec3 tw=pow(abs(normalize(vO+1e-5)),vec3(5.));tw/=tw.x+tw.y+tw.z;vec3 tp=vB*pS;{vec3 c=tri(pM,tp,tw)/pA,c2=tri(pM,tp*.117+.37,tw)/pA;diffuseColor.rgb*=mix(vec3(1.),c,pK)*mix(vec3(1.),c2,pK*.35);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec2 a=texture2D(pN,tp.zy).xy*2.-1.,b=texture2D(pN,tp.xz).xy*2.-1.,c=texture2D(pN,tp.xy).xy*2.-1.;vec3 dn=vec3(0.,a.y,a.x)*tw.x+vec3(b.x,0.,-b.y)*tw.y+vec3(c.x,c.y,0.)*tw.z;normal=normalize(normal+normalMatrix*dn*pB);}`)};m.customProgramCacheKey=()=>'photo';m.needsUpdate=true}
+// 海面：平面鏡反射＋天空
+const uSea={uT,uQ:{value:1},uS:{value:new N.Vector3(-42,57,30).normalize()},uSky:{value:TX.sky},uN:{value:TX.waveN},uHole:{value:new N.Vector4()}};
+function sea(quads,o={}){const Ps=[],I=[];quads.forEach(([a,b,c,d],i)=>{Ps.push(a,-d,0,b,-d,0,b,-c,0,a,-c,0);const k=i*4;I.push(k,k+1,k+2,k,k+2,k+3)});const g=new N.BufferGeometry();g.setAttribute('position',new N.Float32BufferAttribute(Ps,3));g.setIndex(I);
+const all=I.slice();
+const near=(o.clear||[0,0]).map(v=>Number(v).toFixed(2)),axis=o.axis||'z';
+const S=new Reflector(g,{textureWidth:1024,textureHeight:640,multisample:0,clipBias:.003,shader:{name:'sea',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null}},vertexShader:`uniform mat4 textureMatrix;varying vec4 vU;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vU=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform sampler2D tDiffuse,uN,uSky;uniform float uT,uQ;uniform vec3 uS;uniform vec4 uHole;varying vec4 vU;varying vec3 vW;vec2 n2(vec2 p){return texture2D(uN,p).xy*2.-1.;}
+void main(){if(all(lessThan(abs(vW.xz-uHole.xy),uHole.zw)))discard;vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec2 p=vW.xz;float t=uT;
+vec2 g=n2(p*.013+vec2(t*.004,t*.003))*.9+n2(vec2(-p.y,p.x)*.041+vec2(-t*.009,t*.007))*.8+n2(p*.13+vec2(t*.025,-t*.02))*.55*exp(-D*.004)+n2(vec2(p.y,-p.x)*.41+vec2(t*.05,t*.04))*.35*exp(-D*.015);
+g*=.16/(1.+D*.003);vec3 N=normalize(vec3(g.x,1.,g.y));float c=max(dot(N,V),.02),F=min(.02+.98*pow(1.-c,5.),.86);
+vec3 r=reflect(-V,N);r.y=abs(r.y)+.02;r=normalize(r);vec3 sk=textureLod(uSky,vec2(atan(r.z,r.x)*.15915494+.5,asin(clamp(r.y,-1.,1.))*.31830989+.5),1.5).rgb;
+if(uQ>.5){vec4 q=vU;q.xy+=N.xz*q.w*vec2(.55,.9);sk=mix(texture2D(tDiffuse,clamp(q.xy/q.w,.002,.998)).rgb,sk,smoothstep(300.,1200.,D));}else sk*=vec3(.62,.68,.7);
+vec3 H=normalize(uS+V);float sp=pow(max(dot(N,H),0.),420.)*6.+pow(max(dot(N,H),0.),60.)*.1;
+float far=${o.clear?`smoothstep(${near[0]},${near[1]},${o.sign||''}vW.${axis})*.95`:(o.deep||.55).toFixed(2)};vec3 deep=vec3(.058,.118,.12)*(1.+.5*n2(p*.003).x);
+float fn=texture2D(uN,p*.19+vec2(t*.02,-t*.03)).x*.6+texture2D(uN,p*.53-vec2(t*.03,0.)).y*.4,foam=smoothstep(.735,.8,texture2D(uN,p*.011+t*.002).x)*smoothstep(.5,.66,fn)*.25;
+float a=1.-(1.-F)*(1.-far);vec3 col=F*sk+(1.-F)*far*deep+sp;if(!gl_FrontFacing){a=.5;col=vec3(.12,.23,.225)*a+sk*.12;}
+col=mix(col,vec3(.82,.87,.88),foam);a=mix(a,1.,foam);float hz=1.-exp(-pow(D*${Number(C.haze||.0009).toFixed(5)},1.6));col=mix(col,vec3(.485,.546,.604),hz);a=mix(a,1.,hz);gl_FragColor=vec4(col,a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}});const m=S.material;Object.assign(m.uniforms,uSea);m.transparent=true;m.premultipliedAlpha=true;m.depthWrite=false;m.side=N.DoubleSide;const br=S.onBeforeRender;let bz=false;S.onBeforeRender=function(a,b,c){if(uSea.uQ.value<.5||bz||!c.isPerspectiveCamera||Renderer.fast)return;bz=true;br.call(this,a,b,c);bz=false};S.rotation.x=-Math.PI/2;S.position.y=W.level;S.renderOrder=5;S.userData.wt=1;S.userData.hole=(x,z,a,b)=>uSea.uHole.value.set(x,z,a,b);let mk='';S.userData.mask=v=>{const k=v.map(q=>q?1:0).join('');if(k===mk)return;mk=k;g.setIndex(all.filter((_,i)=>k[Math.floor(i/6)]==='1'))};return S}
+// 作業人員、潛水員、救生圈、救生艇
+const SM=(c,r=.8,e={})=>new N.MeshStandardMaterial(Object.assign({color:c,roughness:r},e)),MM={navy:SM(0x27324a,.9),blk:SM(0x1b1d1f,.8),vest:SM(0xff6a13),vestY:SM(0xc9e21a),life:SM(0xff4a0a,.75),refl:SM(0xe9ecec,.4),skin:SM(0xb98262),hw:SM(0xf6f6f4,.35),hy:SM(0xf4c414,.35),white:SM(0xf1f1ee,.5),gls:SM(0x0e1d24,.06,{metalness:.7}),yel:SM(0xf0b323,.5)};for(const k in MM)MM[k].userData.bx=1;
+const men=[],caps=(p,r,l,m,x,y,z,rx=0,rz=0)=>{const q=new N.Mesh(new N.CapsuleGeometry(r,l,3,8),m);q.position.set(x,y,z);q.rotation.set(rx,0,rz);p.add(q);return q},rb=(p,a,b,c,m,x,y,z)=>{const q=new N.Mesh(new RoundedBoxGeometry(a,b,c,2,Math.min(a,b,c)*.35),m);q.position.set(x,y,z);p.add(q);return q};
+function man(g,x,y,z,ry=0,o={}){const w=new N.Group();for(const s of[-1,1]){caps(w,.085,.62,MM.navy,s*.1,.45,0);caps(w,.09,.12,MM.blk,s*.1,.07,.05,Math.PI/2)}caps(w,.19,.36,o.y?MM.vestY:MM.vest,0,1.14,0).scale.z=.72;
+if(o.lj!==0){for(const s of[-1,1]){rb(w,.2,.5,.13,MM.life,s*.108,1.16,.165);rb(w,.07,.4,.26,MM.life,s*.215,1.1,0);rb(w,.1,.05,.02,MM.refl,s*.11,1.34,.232)}rb(w,.42,.5,.11,MM.life,0,1.16,-.17);const c=new N.Mesh(new N.TorusGeometry(.125,.05,8,16),MM.life);c.rotation.x=Math.PI/2;c.position.set(0,1.44,-.01);w.add(c);for(const yy of[1.02,1.2])rb(w,.46,.035,.02,MM.blk,0,yy,.235)}else for(const yy of[1.02,1.2]){const b=new N.Mesh(new N.CylinderGeometry(.197,.197,.05,12,1,true),MM.refl);b.position.y=yy;b.scale.z=.74;w.add(b)}
+const arm=q=>{const a=new N.Group();a.position.set(q*.26,1.37,.02);caps(a,.056,.46,MM.navy,0,-.27,0);const h=new N.Mesh(new N.SphereGeometry(.06,8,6),MM.refl);h.position.y=-.6;a.add(h);w.add(a);return a},L=arm(-1),A=arm(1);L.rotation.set(-.25,0,-.12);A.rotation.set(o.up?-2.9:o.pt?-1.4:-.6,0,.12);
+const hd=new N.Mesh(new N.SphereGeometry(.115,12,10),MM.skin);hd.position.y=1.58;w.add(hd);const hm=new N.Mesh(new N.SphereGeometry(.15,14,8,0,Math.PI*2,0,Math.PI/2),o.w?MM.hw:MM.hy);hm.position.y=1.6;w.add(hm);const br=new N.Mesh(new N.CylinderGeometry(.17,.17,.02,14),o.w?MM.hw:MM.hy);br.position.set(0,1.61,.04);w.add(br);
+w.position.set(x,y,z);w.rotation.y=ry;g.add(w);men.push({w,ry,k:men.length,A,a0:A.rotation.x,up:o.up});return w}
+function diver(g,x,y,z,ry=0){const w=new N.Group();caps(w,.2,.5,MM.blk,0,0,0,Math.PI/2);for(const s of[-1,1]){caps(w,.09,.7,MM.blk,s*.12,-.05,-.75,Math.PI/2);rb(w,.18,.04,.5,MM.yel,s*.12,-.05,-1.35);caps(w,.06,.5,MM.blk,s*.25,-.05,.55,Math.PI/2-.2);rb(w,.1,.55,.1,MM.blk,s*.1,0,0)}const h=new N.Mesh(new N.SphereGeometry(.19,16,12),MM.yel);h.position.set(0,.05,.55);w.add(h);const f=new N.Mesh(new N.SphereGeometry(.13,12,10),MM.gls);f.position.set(0,.05,.66);w.add(f);caps(w,.1,.45,MM.yel,0,.26,-.05,Math.PI/2);
+const pts=[];for(let i=0;i<=20;i++)pts.push(new N.Vector3(Math.sin(i*.4)*.25,.3+i*(W.level-y)/20,-.2+Math.sin(i*.25)*.5));w.add(new N.Mesh(new N.TubeGeometry(new N.CatmullRomCurve3(pts),40,.022,5),MM.yel));
+const bb=[];for(let i=0;i<14;i++){const b=new N.Mesh(new N.SphereGeometry(.03+.04*(i%3)/2,8,6),new N.MeshBasicMaterial({color:0xdff4f6,transparent:true,opacity:.55}));w.add(b);bb.push(b)}w.position.set(x,y,z);w.rotation.y=ry;g.add(w);men.push({w,ry,k:men.length,bb,y0:y});return w}
+function ring(g,x,y,z,ry=0){const w=new N.Group();w.add(new N.Mesh(new N.TorusGeometry(.32,.09,10,26),MM.life));for(let k=0;k<4;k++){const b=new N.Mesh(new N.TorusGeometry(.32,.095,10,6,.32),MM.refl);b.rotation.z=k*Math.PI/2+.6;w.add(b)}w.position.set(x,y,z);w.rotation.y=ry;g.add(w);return w}
+function rescue(){const g=new N.Group(),s=new N.Shape();s.moveTo(-.9,-2.6);s.lineTo(.9,-2.6);s.lineTo(1.05,1);s.quadraticCurveTo(.9,2.6,0,3.1);s.quadraticCurveTo(-.9,2.6,-1.05,1);s.closePath();const eg=new N.ExtrudeGeometry(s,{depth:.75,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:2});eg.rotateX(Math.PI/2);eg.translate(0,.55,0);g.add(new N.Mesh(eg,MM.life));rb(g,1.4,.1,3.4,MM.white,0,.68,-.5);rb(g,.8,.8,.6,MM.white,0,1.05,.5);rb(g,.8,.35,.06,MM.gls,0,1.55,.65);rb(g,.45,.9,.4,MM.blk,0,.8,-2.9);man(g,0,.72,-.5,0,{w:1});man(g,-.4,.72,-1.6,.4);ring(g,.98,.95,-1,Math.PI/2);ring(g,-.98,.95,-1,Math.PI/2);return g}
+let ph0=0;function animate(t){for(const m of men){if(m.bb){m.w.position.y=m.y0+Math.sin(t*.8+m.k)*.12;m.bb.forEach((b,i)=>{const u=(t*.35+i/14)%1;b.position.set(Math.sin(i*2.3+t*2)*.15*u,.2+u*4,.6);b.material.opacity=.55*(1-u)});continue}m.w.rotation.y=m.ry+Math.sin(t*.5+m.k*1.7)*.2;m.A.rotation.x=m.a0+Math.sin(t*(m.up?4:1.6)+m.k*2.3)*(m.up?.14:.22);if(m.up)m.A.rotation.z=.12+Math.cos(t*4+m.k)*.14}}
+
+// 護欄：上欄杆 1.05 m、中欄杆、腳趾板
+function rail(g,x0,z0,x1,z1,y,o={}){const w=new N.Group(),L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2)),p=new N.InstancedMesh(new N.CylinderGeometry(.028,.028,1.05,8),MM.yel,n+1),m=new N.Matrix4();for(let i=0;i<=n;i++)p.setMatrixAt(i,m.makeTranslation(-L/2+L*i/n,.525,0));w.add(p);for(const[h,r]of[[1.05,.028],[.55,.022]]){const b=new N.Mesh(new N.CylinderGeometry(r,r,L,8),MM.yel);b.rotation.z=P/2;b.position.y=h;w.add(b)}const t=new N.Mesh(new N.BoxGeometry(L,.12,.03),MM.yel);t.position.y=.07;w.add(t);w.position.set((x0+x1)/2,y,(z0+z1)/2);w.rotation.y=-Math.atan2(z1-z0,x1-x0);g.add(w);if(o.ring)ring(w,0,.62,.12);return w}
+function stones(g,list){const ge=new N.IcosahedronGeometry(1,1),a=ge.attributes.position,rn=rnd(5),q=new Map();for(let i=0;i<a.count;i++){const k=[a.getX(i),a.getY(i),a.getZ(i)].map(v=>v.toFixed(2)).join();if(!q.has(k))q.set(k,.72+rn()*.45);a.setXYZ(i,a.getX(i)*q.get(k),a.getY(i)*q.get(k),a.getZ(i)*q.get(k))}ge.computeVertexNormals();const m=new N.MeshStandardMaterial({color:0x8a857b,roughness:.95}),I=new N.InstancedMesh(ge,m,list.length),M=new N.Matrix4(),Q=new N.Quaternion(),E=new N.Euler();list.forEach(([x,y,z,s],i)=>{Q.setFromEuler(E.set(rn()*6,rn()*6,rn()*6));M.compose(new N.Vector3(x,y,z),Q,new N.Vector3(s*(1+rn()*.5),s*.8,s*(.8+rn()*.5)));I.setMatrixAt(i,M);const c=.75+rn()*.4;I.setColorAt(i,new N.Color(c,c,c*.97))});g.add(I);return I}
+// 標籤避免重疊
+const spread=(els,obst=[])=>{const put=[...obst];els.map(e=>({e,r:e.getBoundingClientRect()})).filter(o=>o.r.width).sort((a,b)=>a.r.top-b.r.top).forEach(({e,r})=>{let d=0;for(let k=0;k<14;k++){const h=put.find(q=>r.left<q.right+3&&r.right>q.left-3&&r.top+d<q.bottom+2&&r.bottom+d>q.top-2);if(!h)break;d=h.bottom+3-r.top}put.push({left:r.left,right:r.right,top:r.top+d,bottom:r.bottom+d});e.style.marginTop=d?d+'px':''})};
+const REAL={men,sea,man,ring,rescue,diver,MM,rail,stones,spread};window.REAL=REAL;
 const rnd=q=>()=>(q=(q*16807)%2147483647)/2147483647;
 function skyTex(neutral){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);
 for(const [p,k] of (neutral?[[0,'#b9bfc4'],[.3,'#d9dcde'],[.49,'#f6f5f2'],[.505,'#d9d7d2'],[1,'#8f8d88']]:[[0,'#4f8fc0'],[.3,'#8fbfdc'],[.49,'#e3eeef'],[.505,'#dbe7e8'],[.62,'#c2d3d6'],[1,'#9fb3b6']]))gr.addColorStop(p,k);g.fillStyle=gr;g.fillRect(0,0,2048,1024);const rn=rnd(77);
@@ -437,28 +538,28 @@ float bn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(b
 diffuseColor.rgb*=1.+(b1-.5)*.14+((b2-.5)*.09+(b3-.5)*.07)*bd;
 vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hh=(b2+b3*.4)*.055/uF*bd;vec2 dH=vec2(dFdx(hh),dFdy(hh));vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;vec3 gd=sign(dt)*(dH.x*r1+dH.y*r2);if(abs(dt)>1e-12)normal=normalize(abs(dt)*normal-gd);}`)};m.needsUpdate=true}
 const hsl={};
-function scan(scene){scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;if(!C.linear&&m.map&&!m.map.colorSpace){m.map.colorSpace=N.SRGBColorSpace;m.map.needsUpdate=true;m.needsUpdate=true}if(!m.isMeshStandardMaterial)continue;
-if(!m.userData.bx){m.userData.bx=1;const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.color.getHSL(hsl);const g=o.geometry.parameters;if(!own&&g&&o.geometry.type==='PlaneGeometry'&&m.transparent&&g.width>=30&&hsl.h>.42&&hsl.h<.62&&hsl.s>.3){waterFx(m);o.userData.wt=1}else if(!own&&C.tex&&!m.map&&!m.normalMap&&m.roughness>=.55&&m.metalness<=.2&&(hsl.s<.4||(hsl.h>.04&&hsl.h<.16&&hsl.s<.62)))grainFx(m)}
+function scan(scene){scene.traverse(o=>{if(!o.isMesh||o.userData.wt)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;if(!C.linear&&m.map&&!m.map.colorSpace){m.map.colorSpace=N.SRGBColorSpace;m.map.needsUpdate=true;m.needsUpdate=true}if(!m.isMeshStandardMaterial)continue;
+if(!m.userData.bx){m.userData.bx=1;const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.color.getHSL(hsl);const g=o.geometry.parameters;if(!own&&g&&o.geometry.type==='PlaneGeometry'&&m.transparent&&g.width>=30&&hsl.h>.42&&hsl.h<.62&&hsl.s>.3){waterFx(m);o.userData.wt=1}else if(!own&&!m.map&&m.userData.ph!==0&&C.photo&&(C.photo[m.color.getHexString()]||m.metalness<.55)){const k=C.photo[m.color.getHexString()];if(k!==0)photoFx(m,k||(hsl.l>.8?['paint',.14,.5,.3]:['paint',.14,.8,.4]))}else if(!own&&C.tex&&!m.map&&!m.normalMap&&m.roughness>=.55&&m.metalness<=.2&&(hsl.s<.4||(hsl.h>.04&&hsl.h<.16&&hsl.s<.62)))grainFx(m)}
 if(m.clippingPlanes&&m.clippingPlanes.length)m.clipShadows=true}
 const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m)return;if(m.isShadowMaterial)return;const solid=m.isMeshStandardMaterial&&!(m.transparent&&m.opacity<.95)&&!o.userData.wt;o.castShadow=solid;o.receiveShadow=m.isMeshStandardMaterial&&!o.userData.wt})}
 class Renderer extends N.WebGLRenderer{constructor(o){super(o);const R=this,raw=R.render.bind(R),rawPR=R.setPixelRatio.bind(R);let hq=!matchMedia('(max-width:800px),(pointer:coarse)').matches,auto=true,want=1,busy=false,rt,comp,ao,sun,ready=0,n=0,t0=0,fc=0,key='',btn,own=false,bgKey='';
 R.shadowMap.enabled=true;R.shadowMap.type=N.PCFShadowMap;R.toneMapping=N.NeutralToneMapping;
 const pr=()=>rawPR(Math.min(hq?1.5:1,want));R.setPixelRatio=v=>{want=v;pr()};
 const size=new N.Vector2(),buf=new N.Vector2(),dir=new N.Vector3(),tg=new N.Vector3(),fw=new N.Vector3();
-const setHQ=v=>{hq=v;R.getSize(size);pr();if(sun){sun.shadow.mapSize.set(v?2048:1024,v?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(btn){btn.textContent='畫質：'+(v?'高畫質':'流暢');btn.setAttribute('aria-pressed',v)}};
-function init(scene,cam){ready=1;const sky=skyTex(!C.sky);own=!scene.background;if(own)R.toneMapping=N.NoToneMapping;scene.environment=sky;scene.environmentIntensity=C.env;if(C.sky&&scene.background)scene.background=sky;
+const setHQ=v=>{hq=v;uSea.uQ.value=v?1:0;R.getSize(size);pr();if(sun){sun.shadow.mapSize.set(v?2048:1024,v?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(btn){btn.textContent='畫質：'+(v?'高畫質':'流暢');btn.setAttribute('aria-pressed',v)}};
+function init(scene,cam){ready=1;const sky=TX.sky;sky.mapping=N.EquirectangularReflectionMapping;sky.wrapT=N.ClampToEdgeWrapping;scene.background=sky;scene.backgroundIntensity=1.3;scene.fog=new N.Fog(0xb9c3cc,110,600);own=false;if(own)R.toneMapping=N.NoToneMapping;scene.environment=sky;scene.environmentIntensity=C.env;
 scene.traverse(o=>{if(o.isDirectionalLight&&(!sun||o.intensity>sun.intensity))sun=o});if(sun){sun.castShadow=true;sun.shadow.bias=-.0004;dir.copy(sun.position).sub(sun.target.position).normalize();if(!sun.target.parent)scene.add(sun.target)}
 const box=R.domElement.parentElement;if(box){if(getComputedStyle(box).position==='static')box.style.position='relative';btn=document.createElement('button');btn.type='button';btn.className='hqb';btn.id='hqBtn';btn.style.cssText=C.btn;btn.onclick=e=>{e.stopPropagation();auto=false;setHQ(!hq)};for(const ev of['pointerdown','click','dblclick'])btn.addEventListener(ev,e=>e.stopPropagation());box.append(btn)}setHQ(hq)}
 // 透明畫布改為直接畫出網頁底色，水面等半透明物件才會正確混色
 const paintBg=scene=>{let e=R.domElement.parentElement,k='';for(;e&&!k;e=e.parentElement){const c=getComputedStyle(e),g=c.backgroundImage;if(g.includes('gradient'))k=g;else if(!/, 0\)$|transparent/.test(c.backgroundColor))k=c.backgroundColor}k=k||'rgb(255, 255, 255)';if(k===bgKey)return;bgKey=k;const cs=k.match(/(rgba?|color|oklab|oklch)\([^)]*\)|#[0-9a-f]+/g)||['#fff'],c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');if(cs.length>1){const l=g.createLinearGradient(0,0,0,256);cs.forEach((v,i)=>l.addColorStop(i/(cs.length-1),v));g.fillStyle=l}else g.fillStyle=cs[0];g.fillRect(0,0,4,256);const t=new N.CanvasTexture(c);t.colorSpace=N.SRGBColorSpace;if(scene.background)scene.background.dispose();scene.background=t};
-R.render=(scene,cam)=>{if(busy||!scene.isScene||R.getRenderTarget())return raw(scene,cam);const now=performance.now();if(!ready)init(scene,cam);if(n++%4===0){scan(scene);if(own)paintBg(scene)}uT.value=now/1000;
+R.render=(scene,cam)=>{if(busy||!scene.isScene||R.getRenderTarget())return raw(scene,cam);const now=performance.now();if(!ready)init(scene,cam);if(n++%4===0){scan(scene);if(own)paintBg(scene)}uT.value=now/1000;animate(now/1000);scene.fog.near=window.REAL.dry?110.5:window.REAL.inBox?110.125:110;
 cam.getWorldDirection(fw);const ctl=R.ctl,d=ctl?cam.position.distanceTo(ctl.target):cam.position.length();if(ctl)tg.copy(ctl.target);else tg.copy(cam.position).addScaledVector(fw,d);if(n===2||n===1)uF.value=C.freq||45/Math.max(d,1e-3);
 if(sun){const e=Math.pow(1.3,Math.ceil(Math.log(d*(C.shadow||1))/Math.log(1.3))),q=e/8,k=[Math.round(tg.x/q),Math.round(tg.y/q),Math.round(tg.z/q),e].join();if(k!==key){key=k;sun.target.position.set(Math.round(tg.x/q)*q,Math.round(tg.y/q)*q,Math.round(tg.z/q)*q);sun.position.copy(sun.target.position).addScaledVector(dir,e*3);Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:e*.2,far:e*6});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=e/450}}
 busy=true;try{if(!hq)raw(scene,cam);else{R.getDrawingBufferSize(buf);if(!comp){rt=new N.WebGLRenderTarget(4,4,{colorSpace:N.SRGBColorSpace,samples:4,depthTexture:new N.DepthTexture(4,4,N.UnsignedIntType)});rt.isXRRenderTarget=true;rt.texture.internalFormat='RGBA8';comp=new EffectComposer(R,new N.WebGLRenderTarget(4,4));comp.setPixelRatio(1);comp.addPass(new TexturePass(rt.texture));ao=new GTAOPass(scene,cam,4,4,undefined,{radius:1,distanceExponent:1.4,thickness:1,scale:1.2,samples:10},{radius:5,samples:10});ao.setGBuffer(rt.depthTexture,undefined);ao.enabled=!!C.ao;ao.blendIntensity=.6;comp.addPass(ao);comp.addPass(new ShaderPass(CopyShader))}
 if(rt.width!==buf.x||rt.height!==buf.y){rt.setSize(buf.x,buf.y);comp.setSize(buf.x,buf.y)}ao.updateGtaoMaterial({radius:d*.03,thickness:d*.03});R.setRenderTarget(rt);R.clear();raw(scene,cam);R.setRenderTarget(null);comp.render()}}finally{busy=false}
 fc++;if(fc===2)t0=now;if(document.hidden){fc=0}else if(fc>2&&now-t0>4000){if(auto&&hq&&(fc-2)/(now-t0)*1000<20)setHQ(false);fc=2;t0=now}};Renderer.last=R}}
 class Orbit extends OrbitControls{constructor(c,d){super(c,d);if(Renderer.last)Renderer.last.ctl=this}}
-window.THREE={...N,OrbitControls:Orbit,CanvasTexture:Canvas2Tex,HemisphereLight:Hemi,AmbientLight:Amb,DirectionalLight:Dir,PointLight:Pt,WebGLRenderer:Renderer,sRGBEncoding:3001,LinearEncoding:3000};
+window.THREE={...N,Round:(w,h,d)=>{const m=Math.min(w,h,d);return m>.3?new RoundedBoxGeometry(w,h,d,2,Math.min(.1,m*.16)):new N.BoxGeometry(w,h,d)},OrbitControls:Orbit,CanvasTexture:Canvas2Tex,HemisphereLight:Hemi,AmbientLight:Amb,DirectionalLight:Dir,PointLight:Pt,WebGLRenderer:Renderer,sRGBEncoding:3001,LinearEncoding:3000};
 }catch(e){console.error('3D 模組載入失敗',e)}
 run();
 </script>
