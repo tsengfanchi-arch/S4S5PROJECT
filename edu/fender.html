@@ -39,7 +39,7 @@ button:focus-visible,.tag:focus-visible{outline:3px solid var(--acc);outline-off
 .hud{position:absolute;right:12px;top:12px;background:#0b1d26e6;color:#e6ecef;border-radius:8px;padding:10px 14px;font-size:14px;display:none;min-width:230px}
 .hud b{color:var(--acc);font-size:22px}
 .hud .r{display:flex;justify-content:space-between;gap:12px}
-.hint{position:absolute;left:12px;top:12px;color:#a9bcc6;font-size:13px;max-width:60%}
+.hint{position:absolute;left:12px;top:12px;color:#fff;background:#0b1d26d9;padding:5px 10px;border-radius:6px;font-size:13px;max-width:60%}
 aside{display:flex;flex-direction:column;gap:12px}
 .parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .part{display:flex;gap:8px;align-items:center;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:14px;text-align:left;color:var(--ink);font-family:inherit}
@@ -100,21 +100,22 @@ th{font-size:13px;color:var(--mut);font-weight:500}
 <section class="band">
 <h2>五型性能試驗總表</h2>
 <div class="scroll"><table class="sum">
-<thead><tr><th>型號</th><th>契約 E（T-m）</th><th>契約 R（T）</th><th>BV 實測 E</th><th>BV 實測 R</th><th>出貨座數</th><th>應試驗</th><th>已試驗</th><th></th></tr></thead>
+<thead><tr><th>型號</th><th>契約 E（T-m）</th><th>契約 R（T）</th><th>BV 實測 E</th><th>BV 實測 R</th><th>座數</th><th>應試驗</th><th>已試驗</th><th></th></tr></thead>
 <tbody id="sumb"></tbody></table></div>
-<p class="src">600H 以下：每 10 座抽 1 座，不足 10 座仍抽 1 座（附表一）；1000H：每座均需試驗，第三公證全程監督錄影（監造計畫第五章）。座數取自 BV IR01-01、IR01-02、IR01-04。</p>
+<p class="src">600H 以下：每 10 座抽 1 座，不足 10 座仍抽 1 座（附表一）；1000H：每座均需試驗，第三公證全程監督錄影（監造計畫第五章）。座數取自 BV IR01-01、IR01-02、IR01-04；600H×3500L 42 座為設計數量，取自南一數量計算（114.08.05），尚未試驗。</p>
 </section>
 
 <section class="band">
 <h2>監造查核提醒</h2>
 <div class="flags">
-<div><b>① SX 嵌入鋼板：已確認 SS400</b>材質與監造計畫、設計圖一致。四型 SX 製作圖物料清單仍標 S275，建議更正圖面；並以附表五（抗拉≧4,100、降伏≧2,400 kgf/cm²、伸長率≧17%、180°彎曲）核對 SS400 鋼材證明。</div>
+<div><b>① SX 嵌入鋼板：已確認 SS400</b>材質與監造計畫、設計圖一致。SX 製作圖物料清單仍標 S275，建議更正圖面；並以附表五（抗拉≧4,100、降伏≧2,400 kgf/cm²、伸長率≧17%、180°彎曲）核對 SS400 鋼材證明。</div>
 <div><b>② SX 橡膠物性在原廠實驗室做</b>BV IR01-01 註明 SX 膠料試驗在 Doshin 廠內實驗室、BV 見證，且取樣自 SX500H×2500L。依 02394 章 2.1.2(12)(13)，國外試驗原則採公立或獨立認證試驗室，廠內試驗須經工程司同意。另請確認其他 SX 型號是否共用同一批膠料。</div>
 <div><b>③ CSS1150H 54 座：已釐清</b>53 座為工程用（配 53 組前面板），另 1 座為切片試驗座。依 02394 章 2.1.2(15)，該座由工廠預切割、進場後現場切除取樣（試片 2 片：送驗 1 片、工程司留存 1 片），切片後即烙印廢棄，費用已含於單價。</div>
 <div><b>④ CSS1150H 面板與鍊條</b>CE-01 規定面板須承受 30 t/m² 均佈面壓並提送計算書；鋼架 SS400 或 A36 熱浸鍍鋅符合 CNS 10007（審查表第 18 項：附著量≧610 g/m²）。BV 報告看到焊道 NDT 與鋼板試驗，鍍鋅量量測紀錄請另行核對。</div>
 <div><b>⑤ 進場後待辦</b>每批進場成品切 1 座做材料試驗並烙印廢棄；所有成品全數量尺度；316 不銹鋼螺栓與錨栓進場另抽樣送驗；安裝前刮除岸壁貝殼與海生物；安裝許可差法線 ±5 cm、高程 ±2 cm、面板前後 ±3 cm。</div>
+<div><b>⑥ 600H 以南一碼頭圖說為準</b>C 填區舊圖 DC-01 在 SC01 沉箱前標 600H×3000L（3 座，BV 實測 R 144.8 T、E 38.4 T-m），南一 EB-01、ED-13 改為 600H×3500L，R≦175 T、E≧37 T-m。南一監造計畫修訂二版第五章抽驗標準仍列 600H×3000L，建議更正。</div>
 </div>
-<p class="src">依據：施工說明書 第02394章 2.1.2、3.1.2、附表一～六；一般條款 10（防舷材乙級公證）；第四次變更設計 AF-11、AF-12、DG-03、CE-01；監造計畫修訂七版 第五章；防舷材資料審查（五版）附件3～8；BV 報告 BVM24/0341-IR01-01、IR01-02（SX）、IR01-04（CSS1150H）馬來西亞公證版；Doshin／Quality Profile 尺寸報告。模型依製作圖尺寸簡化繪製，僅供說明；安裝方向依設計圖立面（長邊垂直）。</p>
+<p class="src">依據：施工說明書 第02394章 2.1.2、3.1.2、附表一～六；一般條款 10（防舷材乙級公證）；第四次變更設計 AF-11、AF-12、DG-03、CE-01；南一碼頭細部設計圖（114.09）EB-01、EB-04、ED-13；施工說明書（定稿）第02394章；監造計畫修訂七版 第五章；防舷材資料審查（五版）附件3～8；BV 報告 BVM24/0341-IR01-01、IR01-02（SX）、IR01-04（CSS1150H）馬來西亞公證版；Doshin／Quality Profile 尺寸報告。模型依製作圖尺寸簡化繪製，僅供說明；安裝方向依設計圖立面（長邊垂直）。</p>
 </section>
 
 <script type="text/boost">
@@ -125,7 +126,7 @@ const SX={
  sx400:{tab:'SX400H×2500L',sm:'永久護岸 AF-11',H:400,W:800,top:320,L:2500,Lb:2700,tf:40,pw:262,pl:2670,pt:22,bd:39,bl:425,row:640,pitch:800,end:150,n:4,E:12,R:83,cE:13.9,cR:83,tE:'14.7',tR:'80.4',qty:4,need:1,done:1,dwg:'DRP-TE-SD-002094',dims:[['高度 400','＋4%／－2%','392～416'],['底寬 800','＋4%／－2%','784～832'],['頂長 2500','＋4%／－2%','2450～2600'],['底長 2700','＋4%／－2%','2646～2808'],['頂寬 320','＋4%／－2%','314～333'],['螺孔間距 800','±2 mm（製作圖）','798～802']]},
  sx5017:{tab:'SX500H×1750L',sm:'永久護岸 AF-12',H:500,W:1000,top:400,L:1750,Lb:2000,tf:45,pw:332,pl:1970,pt:25,bd:45,bl:490,row:800,pitch:825,end:175,n:3,E:13,R:73,cE:15.3,cR:72.7,tE:'15.8～15.9',tR:'70.0～70.2',qty:19,need:2,done:2,dwg:'DRP-TE-SD-002096',dims:[['高度 500','＋4%／－2%','490～520'],['底寬 1000','＋4%／－2%','980～1040'],['頂長 1750','＋4%／－2%','1715～1820'],['底長 2000','＋4%／－2%','1960～2080'],['頂寬 400','＋4%／－2%','392～416'],['螺孔間距 825','±2 mm（製作圖）','823～827']]},
  sx5025:{tab:'SX500H×2500L',sm:'DG-03／AF-12',H:500,W:1000,top:400,L:2500,Lb:2750,tf:45,pw:332,pl:2720,pt:25,bd:45,bl:490,row:800,pitch:800,end:175,n:4,E:19,R:104,cE:21.8,cR:103.8,tE:'22.8～23.1',tR:'99.3～100.7',qty:196,need:20,done:20,dwg:'DRP-TE-SD-002095',dims:[['高度 A 500','＋4%／－2%','490～520'],['底寬 B 1000','＋4%／－2%','980～1040'],['頂長 C 2500','＋4%／－2%','2450～2600'],['底長 D 2750','＋4%／－2%','2695～2860'],['頂寬 F 400','＋4%／－2%','392～416'],['螺孔間距 G 800','±2 mm','798～802']]},
- sx600:{tab:'SX600H×3000L',sm:'沉箱碼頭',H:600,W:1200,top:480,L:3000,Lb:3300,tf:50,pw:402,pl:3270,pt:28,bd:45,bl:445,row:960,pitch:725,end:200,n:5,E:32,R:150,cE:37.5,cR:149.4,tE:'38.4',tR:'144.8',qty:3,need:1,done:1,dwg:'DRP-TE-SD-002097',dims:[['高度 600','＋4%／－2%','588～624'],['底寬 1200','＋4%／－2%','1176～1248'],['頂長 3000','＋4%／－2%','2940～3120'],['底長 3300','＋4%／－2%','3234～3432'],['頂寬 480','＋4%／－2%','470～499'],['螺孔間距 725','±2 mm（製作圖）','723～727']]}
+ sx600:{s1:1,tab:'600H×3500L',sm:'南一碼頭 ED-13',H:600,W:1200,top:450,L:3500,Lb:3800,tf:50,pw:402,pl:3770,pt:28,bd:44.45,bl:350,row:1010,pitch:692,end:170,n:6,E:37,R:175,cE:'—',cR:'—',tE:'尚無試驗值',tR:'尚無試驗值',qty:42,need:5,done:0,dwg:'ED-13',dims:[['高度 600','＋4%／－2%','588～624'],['底寬 1200','＋4%／－2%','1176～1248'],['頂長 3500','＋4%／－2%','3430～3640'],['底長 3800','＋4%／－2%','3724～3952'],['頂寬 450','＋4%／－2%','441～468'],['螺孔間距 692','＋4 mm','692～696']]}
 };
 function sxParts(m){const ok=m.done>=m.need;return[
 {id:'body',n:'1',name:'V形橡膠本體',short:'橡膠本體',meta:`SX${m.H}H × ${m.W}W × ${m.L}/${m.Lb}L，天然橡膠 H1 級（${m.dwg}）`,rows:RUB_SX,
@@ -148,6 +149,15 @@ function sxParts(m){const ok=m.done>=m.need;return[
 {id:'dim',n:'7',name:'成品尺度許可差',short:'尺度許可差',meta:'附表六；全數成品量測（附表一）',rows:m.dims.map(d=>[d[0],d[1],d[2],'ok']),
  note:'附表一：尺度量測對象為所有成品。壓縮後高度需長時間回復，故尺寸於壓縮試驗前由製造商量測、BV 見證；進場後監造仍應抽查。',cl:'右欄為許可範圍；Doshin 尺寸報告各批全數 G（Good）。'}]}
 
+// 600H×3500L：依南一碼頭 ED-13、施工說明書（定稿）第 02394 章
+function s1Parts(m){const W='待送審',B=sxParts(m),g=id=>B.find(p=>p.id===id),set=(id,o)=>Object.assign(g(id),o);
+set('body',{name:'600H 橡膠本體',meta:'600H × 1200W × 3500／3800L，天然或合成橡膠（ED-13）',rows:RUB_SX.map(x=>[x[0],x[1],'待試驗','wr']),cl:'尚無送審及試驗資料；左欄為附表二契約規定。'});
+set('face',{meta:'頂面寬 450 mm、長 3500 mm',rows:[['反作用力 R','≦175 T','待試驗','wr'],['吸收能量 E','≧37 T-m','待試驗','wr'],['抽樣比例','每 10 座抽 1（共 42 座）','0 座／應 5 座','wr'],['監督方式','工程司全程監督、全程錄影','待辦理','wr']],note:'ED-13 說明 1：以 A 型繪製供參考，得採其他型式，但須提性能型錄及詳細圖說，經工程司及使用單位（海巡署）同意後才可製作。替選限 A 型、W 型、V 型。',cl:'契約值：ED-13、施工說明書（定稿）02394 附表。「船舶靠泊壓縮」為示意，變形量沿用 SX 型 52.5%。'});
+set('plate',{meta:'28 mm 厚，SS400（ED-13 詳圖 A）；長寬待製作圖',rows:g('plate').rows.map(x=>[x[0],x[1],W,'wr']),note:'02394章 2.1.2(11)：鋼板整塊製成不可銲接，寬、長略小於底部，留小孔供橡膠包裹並防水。',cl:'附表五 鋼板檢驗規格（CNS 2947）。'});
+set('bolt',{meta:'W1-3/4″，SS316 L 型錨碇螺栓，埋入 350 mm，12 支',rows:[['材質','316 或 316L 不銹鋼',W,'wr'],['進場抽驗','進場時另辦抽樣送驗','進場時辦理','wr'],['間距','6 支一列，@692 mm；兩列相距 1010 mm','現場量測','wr'],['化學螺栓','1-3/4″，埋入 350 mm（詳圖）',W,'wr']],cl:'ED-13 錨碇螺栓詳圖、化學螺栓詳圖。'});
+set('nut',{name:'固定螺栓與墊片',short:'固定螺栓・墊片',meta:'W1-3/4″ 六角頭固定螺栓、圓形墊片 110∮×6 mm、方形墊片 110×110×6 mm，SS316',rows:[['材質','316 或 316L 不銹鋼',W,'wr'],['密合方式','依 ED-13 詳圖 A','安裝後目視','wr'],['計量','含於每座單價','—','ok']],cl:'ED-13 材料表。'});
+set('base',{meta:'280 kgf/cm² 水中不分離混凝土；基座 C 39 處、基座 D 3 處',rows:[['基座 C','寬 1.8 m × 高 2.5 m，#6@200，植筋 #6','SC01、SC03 沉箱','wr'],['基座 D','寬 1.8 m × 高 4.0 m，#7@200，植筋 #7','S21 沉箱','wr'],['防舷材高程','中心 EL.+2.25 m；基座底 EL.±0.00 m','現場量測','wr'],...g('base').rows],note:'依設計圖長邊垂直安裝，防舷材底部範圍 EL.+0.35～+4.15 m；EL.+2.50 m 以上固定在冠牆上，以下固定在基座 C。',cl:'ED-13 防舷材基座 C、D；南一數量計算。'});
+set('dim',{rows:m.dims.map(d=>[d[0],d[1],d[2],'wr']),cl:'右欄為許可範圍；成品尚待量測。'});return B}
 const CSS={tab:'CSS1150H×2000L',sm:'沉箱碼頭 CE-01',E:52,R:139,tE:'56.8～57.8',tR:'102.2～103.9',qty:54,need:53,done:53};
 const cssParts=[
 {id:'body',n:'1',name:'CSS1150H 橡膠護舷',short:'橡膠護舷',meta:'H1150，凸緣 Ø1400，橡膠等級 F0.5，54 座（9826-001～054）＝工程用 53 座＋切片試驗 1 座',rows:[
@@ -178,13 +188,12 @@ const MODELS=[...Object.entries(SX).map(([k,m])=>({key:k,...m,css:false})),{key:
 const view=document.getElementById('view'),cv=document.getElementById('cv');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
 const S=new THREE.Scene();S.background=new THREE.Color(0x0f2a36);S.fog=new THREE.Fog(0x0f2a36,12,30);
-const C=new THREE.PerspectiveCamera(35,1,0.05,80);
-const OC=new THREE.OrbitControls(C,cv);OC.enableDamping=true;
+const C=new THREE.PerspectiveCamera(35,1,.1,3000);
+const OC=new THREE.OrbitControls(C,cv);OC.enableDamping=true;OC.minDistance=1.5;OC.maxDistance=45;
 S.add(new THREE.HemisphereLight(0xdfefff,0x203038,0.75));
-const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(6,5,5);S.add(dl);
+const dl=new THREE.DirectionalLight(0xffffff,0.9);dl.position.set(4.2,5.7,3);S.add(dl);
 const dl2=new THREE.DirectionalLight(0x9fc4d6,0.35);dl2.position.set(-4,2,-5);S.add(dl2);
-const water=new THREE.Mesh(new THREE.PlaneGeometry(50,50),new THREE.MeshStandardMaterial({color:0x174354,roughness:0.35,metalness:0.1,transparent:true,opacity:0.85}));
-water.rotation.x=-Math.PI/2;S.add(water);
+const water=REAL.sea([[-3,1500,-1500,1500]],{deep:.85});S.add(water);REAL.dry=1;
 const k=0.001;
 const M=(c,r,m,o)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,transparent:(o||1)<1,opacity:o||1});
 let root=null,groups={},P=[],OFF={},anchors={},model=null,deform=()=>{},extra=()=>{};
@@ -201,7 +210,7 @@ function buildSX(m){
   if(y>f){const t=(y-f)/span;z*=1-t*tap;x*=1+0.32*d*Math.sin(Math.PI*Math.min(1,t));y=f+(y-f)*(1-d)}
   pos.setXYZ(i,x*k,y*k,z*k)}pos.needsUpdate=true;bg.computeVertexNormals()};deform(0);
  const rub=M(0x1d1f21,0.85,0);g.body.add(new THREE.Mesh(bg,rub));
- const mk=document.createElement('canvas');mk.width=512;mk.height=64;const c2=mk.getContext('2d');c2.fillStyle='#d8d8d8';c2.font='bold 32px sans-serif';c2.fillText(`DOSHIN SX${m.H}H  ${m.L}L  2024`,8,44);
+ const mk=document.createElement('canvas');mk.width=512;mk.height=64;const c2=mk.getContext('2d');c2.fillStyle='#d8d8d8';c2.font='bold 32px sans-serif';c2.fillText(m.s1?`${m.H}H  ${m.L}L`:`DOSHIN SX${m.H}H  ${m.L}L  2024`,8,44);
  const mkM=new THREE.Mesh(new THREE.PlaneGeometry(m.L*k*0.5,m.H*k*0.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(mk),transparent:true}));
  const sideX=(330*m.H/500+m.top/2)/2*k*1.03;mkM.position.set(sideX,m.H*k*0.5,0);mkM.rotation.set(0,Math.PI/2,0);g.body.add(mkM);
  const face=new THREE.Mesh(new THREE.BoxGeometry(m.top*k,0.006,m.L*k),M(0x2b2e30,0.6,0));face.position.y=m.H*k+0.003;g.face.add(face);
@@ -219,7 +228,7 @@ function buildSX(m){
   const w=new THREE.Mesh(new THREE.CylinderGeometry(r*2.4,r*2.4,0.006,24),nm);w.position.set(x*k,f*k+0.003,z*k);g.nut.add(w);
   const n=new THREE.Mesh(new THREE.CylinderGeometry(r*1.8,r*1.8,m.bd*0.85*k,6),nm);n.position.set(x*k,f*k+0.006+m.bd*0.42*k,z*k);g.nut.add(n)}));
  const wall=new THREE.Mesh(new THREE.BoxGeometry(m.W*k+0.3,0.6,m.Lb*k+0.4),M(0xb9b6ae,0.95,0,0.92));wall.position.set(0,-0.3,0);g.base.add(wall);
- const quay=new THREE.Mesh(new THREE.BoxGeometry(5.5,1.4,m.Lb*k+3.5),M(0x9e9b93,0.95,0));quay.position.set(0,-1.3,-0.6);g.base.add(quay);
+ bigQuay(-.6,-.6+(m.Lb*k+3.5)/2);
  const dm=new THREE.LineBasicMaterial({color:0xffd400}),H=m.H*k,Lb=m.Lb*k,L=m.L*k,W=m.W*k;
  const ln=(a,b)=>g.dim.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),dm));
  ln([W/2+0.12,0,-Lb/2],[W/2+0.12,H,-Lb/2]);ln([-W/2,-0.03,Lb/2+0.1],[W/2,-0.03,Lb/2+0.1]);ln([0,H+0.06,-L/2],[0,H+0.06,L/2]);ln([-m.top*k/2,H+0.06,L/2+0.08],[m.top*k/2,H+0.06,L/2+0.08]);
@@ -230,6 +239,11 @@ function buildSX(m){
  return {hull:[m.W*k*1.4,0.12,m.Lb*k*1.3],H}
 }
 
+// 岸壁與碼頭面（local：y＝向海、z＝向上）
+function bigQuay(y0,z1){const q=groups.quay,A=(w,d,h,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,d,h),m);o.position.set(x,y,z);q.add(o);return o},c=M(0x9e9b93,.95,0),c2=M(0xb9b6ae,.95,0);
+ A(400,400,14,c,0,y0-200,z1-7.5);A(400,.7,.5,c2,0,y0-.3,z1-.25);for(let x=-175;x<=175;x+=25)A(.03,.03,14,M(0x55524c,.9,0),x+8,y0+.002,z1-7.5);
+ const yl=M(0xe3b62a,.7,0),bk=M(0x26292b,.7,0);for(let i=-20;i<20;i++)A(1.15,.22,.24,i&1?bk:yl,i*1.2+.6,y0-.35,z1+.12);
+ [[-9,1],[9,1]].forEach(([x])=>{const m=M(0x2a2f33,.5,.4),b=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.42,0],[.42,.07],[.3,.1],[.2,.175],[.175,.43],[.28,.5],[.28,.58],[.2,.613],[0,.613]].map(p=>new THREE.Vector2(...p)),64),m);b.rotation.x=Math.PI/2;b.position.set(x,y0-1.6,z1);q.add(b)})}
 function buildCSS(){
  const g=groups,H=1.15;
  // rubber cell: lathe profile along local y (axis), radius
@@ -258,7 +272,7 @@ function buildCSS(){
  chain([0.6,0.02,0.75],[0.6,H+0.08,pz-1.55],0.014);chain([-0.6,0.02,0.75],[-0.6,H+0.08,pz-1.55],0.014);
  [0.8,-0.8].forEach(x=>{const u=new THREE.Mesh(new THREE.TorusGeometry(0.06,0.015,8,16,Math.PI),bm);u.position.set(x,0.02,0.85);u.rotation.y=Math.PI/2;g.chain.add(u)});
  // wall
- const wall=new THREE.Mesh(new THREE.BoxGeometry(3.0,1.4,4.7),M(0xb9b6ae,0.95,0,0.95));wall.position.set(0,-0.7,-1.05);g.base.add(wall);
+ const wall=new THREE.Mesh(new THREE.BoxGeometry(3.0,.12,4.7),M(0xb9b6ae,0.95,0));wall.position.set(0,-0.055,-1.05);g.base.add(wall);bigQuay(-.01,1.3);
  const dm=new THREE.LineBasicMaterial({color:0xffd400});
  const ln=(a,b)=>g.dim.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...a),new THREE.Vector3(...b)]),dm));
  ln([0.85,0,0],[0.85,H,0]);ln([-0.7,-0.03,0.8],[0.7,-0.03,0.8]);ln([-1.0,H+0.32,pz+1.75],[1.0,H+0.32,pz+1.75]);ln([1.08,H+0.32,pz-1.7],[1.08,H+0.32,pz+1.7]);
@@ -274,7 +288,7 @@ function buildCSS(){
 const tabs=document.getElementById('tabs'),partsEl=document.getElementById('parts'),card=document.getElementById('card'),tagsEl=document.getElementById('tags');
 tabs.innerHTML=MODELS.map(m=>`<button data-k="${m.key}"><b>${m.tab}</b><small>${m.sm}</small></button>`).join('');
 tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)load(b.dataset.k)});
-document.getElementById('sumb').innerHTML=MODELS.map(m=>`<tr><td>${m.tab}</td><td class="n">≧${m.E}</td><td class="n">≦${m.R}</td><td class="n">${m.tE}</td><td class="n">${m.tR}</td><td class="n">${m.qty}${m.css?'（含切片 1）':''}</td><td class="n">${m.need}</td><td class="n">${m.done}</td><td class="ok">符合</td></tr>`).join('');
+document.getElementById('sumb').innerHTML=MODELS.map(m=>`<tr><td>${m.tab}</td><td class="n">≧${m.E}</td><td class="n">≦${m.R}</td><td class="n">${m.tE}</td><td class="n">${m.tR}</td><td class="n">${m.qty}${m.css?'（含切片 1）':''}</td><td class="n">${m.need}</td><td class="n">${m.done}</td><td${m.s1?' style="color:#a86400;font-weight:700"':' class="ok"'}>${m.s1?'待試驗':'符合'}</td></tr>`).join('');
 
 let hull,hullDim,cur=null,ex=0,exT=0,cmp=0,cmpT=0,topH=0.5;
 function load(key){
@@ -282,14 +296,14 @@ function load(key){
  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===key));
  if(root){S.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose()})}
  root=new THREE.Group();root.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,1),new THREE.Vector3(1,0,0),new THREE.Vector3(0,1,0)));S.add(root);
- P=model.css?cssParts:sxParts(model);groups={};P.forEach(p=>{groups[p.id]=new THREE.Group();root.add(groups[p.id])});
+ P=model.css?cssParts:model.s1?s1Parts(model):sxParts(model);groups={};groups.quay=new THREE.Group();root.add(groups.quay);P.forEach(p=>{groups[p.id]=new THREE.Group();root.add(groups[p.id])});
  const r=model.css?buildCSS():buildSX(model);topH=r.H;
- hull=new THREE.Mesh(new THREE.BoxGeometry(...r.hull),M(0x9a3b30,0.7,0.2,0.38));hull.visible=false;root.add(hull);
+ hull=new THREE.Group();{const w=r.hull[0]*4.4,A=(d,h,m,y,z)=>{const o=new THREE.Mesh(THREE.Round(w,d,h),m);o.position.set(0,y,z);hull.add(o);return o},n=M(0x27435c,.55,.1),rd=M(0x8a2f28,.6,.1),wt=M(0xeceae4,.6,0),b0=water.position.y;A(2.2,5.4,n,1.04,b0+3.5);A(2.2,3,rd,1.04,b0-.7);A(2.2,.12,wt,1.035,b0+.85);A(.16,.16,n,2.05,b0+6.6);for(let i=0;i<=14;i++){const p=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,1,8),wt);p.rotation.x=Math.PI/2;p.position.set(-w/2+w*i/14,.25,b0+6.7);hull.add(p)}A(.05,.05,wt,.25,b0+7.2)}hull.visible=false;root.add(hull);
  tagsEl.innerHTML='';P.forEach(p=>{const t=document.createElement('div');t.className='tag';t.tabIndex=0;t.textContent=p.n;const s=document.createElement('span');s.textContent=p.short;t.appendChild(s);tagsEl.appendChild(t);p.tag=t;
   t.addEventListener('click',()=>sel(p.id));t.addEventListener('keydown',e=>{if(e.key==='Enter')sel(p.id)})});
  partsEl.innerHTML=P.map(p=>`<button class="part" data-id="${p.id}"><i>${p.n}</i>${p.name}</button>`).join('');
  document.getElementById('hr').textContent='≦'+model.R+' T';document.getElementById('he').textContent='≧'+model.E+' T-m';
- document.getElementById('ht').textContent=model.tR+' T／'+model.tE+' T-m';
+ document.getElementById('ht').textContent=model.s1?'尚無試驗值':model.tR+' T／'+model.tE+' T-m';
  document.getElementById('hint').textContent=`依設計圖直立安裝（長邊垂直）。拖曳旋轉・滾輪縮放・點黃色編號看規範`;
  ex=exT=cmp=cmpT=0;sl.value=0;bExp.textContent='▶ 播放分解';home();sel('body');
 }
@@ -298,14 +312,14 @@ function sel(id){cur=id;const p=P.find(x=>x.id===id);
  document.querySelectorAll('.part').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
  P.forEach(q=>q.tag.classList.toggle('on',q.id===id));
  card.innerHTML=`<h2>${p.n}　${p.name}</h2><p class="m">${model.tab}｜${p.meta}</p><table><thead><tr><th>項目</th><th>合約規定</th><th>送審／實測</th><th></th></tr></thead><tbody>${p.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="${r[3]}">${r[3]==='ok'?'符合':'待確認'}</td></tr>`).join('')}</tbody></table><p class="note">${p.note}</p><p class="cl">${p.cl}</p>`;
- Object.entries(groups).forEach(([gid,g])=>g.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(gid===id?0x2e2400:0)}));
+ Object.entries(groups).forEach(([gid,g])=>g.traverse(o=>{if(o.material&&o.material.emissive)o.material.emissive.setHex(gid===id&&gid!=='base'?0x0b0a08:0)}));
 }
-function home(){const big=model&&model.css?1.35:(model?model.Lb/2750:1);C.position.set(6.4*big+1,3.6*big,6.4*big);OC.target.set(0.9,-0.2,0);OC.update()}
+function home(){const big=model&&model.css?1.35:(model?model.Lb/2750:1);if(cmpT){C.position.set(model.css?.95:.62,1.15*big,7.4*big);OC.target.set(model.css?.7:.35,model.css?-.5:-.1,0)}else{C.position.set(5.1*big+.4,2.1*big,6.6*big);OC.target.set(.75,model&&model.css?-.45:-0.1,0)};OC.update()}
 
 const sl=document.getElementById('sl'),bExp=document.getElementById('bExp'),bCmp=document.getElementById('bCmp'),hud=document.getElementById('hud');
 sl.addEventListener('input',()=>{exT=sl.value/100;cmpT=0});
 bExp.addEventListener('click',()=>{exT=exT>0.5?0:1;cmpT=0;bExp.textContent=exT?'◀ 組合復原':'▶ 播放分解'});
-bCmp.addEventListener('click',()=>{exT=0;sl.value=0;bExp.textContent='▶ 播放分解';cmpT=cmpT?0:1;sel(model.css?'body':'face')});
+bCmp.addEventListener('click',()=>{exT=0;sl.value=0;bExp.textContent='▶ 播放分解';cmpT=cmpT?0:1;home();sel(model.css?'body':'face')});
 document.getElementById('bReset').addEventListener('click',home);
 const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function size(){const w=view.clientWidth,h=view.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
@@ -314,41 +328,112 @@ const v=new THREE.Vector3();
 function loop(){
  ex+=(exT-ex)*(red?1:0.06);cmp+=(cmpT-cmp)*(red?1:0.035);if(Math.abs(exT-ex)<0.002)ex=exT;
  sl.value=Math.round(ex*100);const e=ex*ex*(3-2*ex),d=0.525*cmp;
- Object.entries(OFF).forEach(([id,o])=>groups[id]&&groups[id].position.set(o[0]*e,o[1]*e,o[2]*e));
+ Object.entries(OFF).forEach(([id,o])=>groups[id]&&groups[id].position.set(o[0]*e,o[1]*e,o[2]*e));groups.quay.position.y=OFF.base[1]*e-.004;
  deform(d);extra(e,d);
  if(!model.css)groups.face.position.y+=-(model.H-model.tf)*k*d;
  groups.dim.visible=cur==='dim'||ex>0.3;
  hull.visible=cmpT>0||cmp>0.01;
  const top=model.css?(1.15*(1-d)+0.27):(model.tf*k+(model.H-model.tf)*k*(1-d));
- hull.position.set(0,top+0.07+0.4*(1-Math.min(1,cmp*3)),model.css?-0.7:0);
+ hull.position.set(0,top+0.07+1.5*(1-Math.min(1,cmp*3)),model.css?-0.7:0);
  hud.style.display=hull.visible?'block':'none';document.getElementById('hd').textContent=(d*100).toFixed(1)+'%';
  document.getElementById('hres').style.display=cmp>0.97?'flex':'none';
  OC.update();R.render(S,C);
  const W=view.clientWidth,H=view.clientHeight;root.updateMatrixWorld();
  P.forEach(p=>{const a=anchors[p.id];v.set(a[0],a[1],a[2]);groups[p.id].localToWorld(v);v.project(C);
   const vis=v.z<1&&!(p.id==='dim'&&!groups.dim.visible);p.tag.style.display=vis?'block':'none';
-  p.tag.style.left=((v.x+1)/2*W)+'px';p.tag.style.top=((1-v.y)/2*H)+'px'});
+  p.tag.style.left=((v.x+1)/2*W)+'px';p.tag.style.top=((1-v.y)/2*H)+'px';p.tag.style.marginTop=''});const bh=[document.querySelector('.hint'),document.getElementById('hqBtn')].filter(Boolean).map(e=>e.getBoundingClientRect());REAL.spread(P.filter(p=>p.tag.style.display!=='none').map(p=>({style:p.tag.style,getBoundingClientRect(){const a=p.tag.getBoundingClientRect(),b=p.tag.firstElementChild.getBoundingClientRect();return{left:a.left,right:Math.max(a.right,b.right),top:Math.min(a.top,b.width?b.top:a.top),bottom:Math.max(a.bottom,b.bottom),width:a.width}}})),bh);
  requestAnimationFrame(loop)}
 load('sx5025');loop();
 }
 </script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
-<script>window.BOOST={"btn": "left:12px;top:52px"}</script>
+<script src="seawall-assets.js"></script>
+<script>window.BOOST={btn:"left:12px;top:52px",env:.6,haze:.0012,water:{level:-2,ext:[.12,.06,.065]},photo:{b9b6ae:["conc",.45,1,1],"9e9b93":["conc",.3,1,1],"1d1f21":["paint",.7,.7,.6],"2b2e30":["paint",1.2,.7,.5],"8d979c":["paint",1.2,.6,.4],"4c6a78":["paint",.5,.9,.6],e9eef0:["paint",.5,.35,.3],"9a3b30":["rust",.3,.8,.6]}}</script>
 <script type="module">
 // 3D 美化模組（Three.js r186）：環境反射、陰影、接縫陰影、表面質感、海面、畫質切換
 const st=document.createElement('style');st.textContent='.hqb{position:absolute;z-index:6;min-height:36px;padding:4px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(13,31,36,.82);color:#fff;font:500 14px "Noto Sans TC",system-ui,sans-serif;cursor:pointer}.hqb:focus-visible{outline:3px solid #f2b705;outline-offset:2px}';document.head.append(st);
 const run=()=>{for(const s of document.querySelectorAll('script[type="text/boost"]')){const n=document.createElement('script');n.textContent=s.textContent;s.replaceWith(n)}};
 try{
-const [N,{OrbitControls},{EffectComposer},{TexturePass},{GTAOPass},{ShaderPass},{CopyShader}]=await Promise.all(['three','three/addons/controls/OrbitControls.js','three/addons/postprocessing/EffectComposer.js','three/addons/postprocessing/TexturePass.js','three/addons/postprocessing/GTAOPass.js','three/addons/postprocessing/ShaderPass.js','three/addons/shaders/CopyShader.js'].map(m=>import(m)));
+const [N,{OrbitControls},{EffectComposer},{TexturePass},{GTAOPass},{ShaderPass},{CopyShader},{RoundedBoxGeometry},{Reflector}]=await Promise.all(['three','three/addons/controls/OrbitControls.js','three/addons/postprocessing/EffectComposer.js','three/addons/postprocessing/TexturePass.js','three/addons/postprocessing/GTAOPass.js','three/addons/postprocessing/ShaderPass.js','three/addons/shaders/CopyShader.js','three/addons/geometries/RoundedBoxGeometry.js','three/addons/objects/Reflector.js'].map(m=>import(m)));
 const C=Object.assign({btn:'right:12px;top:12px',env:.5,ao:1,sky:0,tex:1,linear:0},window.BOOST);
 N.ColorManagement.enabled=!C.linear;
 Object.defineProperty(N.Texture.prototype,'encoding',{set(){this.colorSpace=N.SRGBColorSpace},get(){return 3001}});
 const P=Math.PI,uT={value:0},uF={value:1};
 class Canvas2Tex extends N.CanvasTexture{constructor(...a){super(...a);if(!C.linear)this.colorSpace=N.SRGBColorSpace;this.anisotropy=8}}
-class Hemi extends N.HemisphereLight{constructor(a,b,i=1){super(a,b,i*P*.72)}}
+class Hemi extends N.HemisphereLight{constructor(a,b,i=1){super(a,b,i*P*.26)}}
 class Amb extends N.AmbientLight{constructor(a,i=1){super(a,i*P*.72)}}
-class Dir extends N.DirectionalLight{constructor(a,i=1){super(a,i*P*(C.linear?.85:1))}}
+class Dir extends N.DirectionalLight{constructor(a,i=1){super(a,i*P*1.45)}}
 class Pt extends N.PointLight{constructor(a,i=1,d=0,k=1){super(a,i*P,d,k)}}
+// ── 實拍材質 ──
+const TX={},AV={};await Promise.all(Object.entries(window.SEAWALL_TEX).map(async([k,u])=>{const im=new Image();im.src=u;await im.decode();const t=new N.Texture(im);t.needsUpdate=true;t.anisotropy=8;if(!k.endsWith('N')){t.colorSpace=N.SRGBColorSpace;const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,16,16);const d=g.getImageData(0,0,16,16).data,a=[0,0,0];for(let i=0;i<d.length;i+=4)for(let j=0;j<3;j++)a[j]+=Math.pow(d[i+j]/255,2.2)/256;AV[k]=new N.Vector3(...a)}t.wrapS=t.wrapT=N.RepeatWrapping;TX[k]=t}));
+const flat=new N.DataTexture(new Uint8Array([128,128,255,255]),1,1);flat.needsUpdate=true;
+// 水下衰減與遠方海霧：依視線在水中走的距離
+const W=Object.assign({level:0,ext:[.13,.07,.075],front:null},C.water);
+{const S=N.ShaderChunk,f=x=>Number(x).toFixed(4);
+S.fog_pars_vertex+='\n#ifdef USE_FOG\nvarying vec3 vWP;\n#endif\n';S.fog_vertex+='\n#ifdef USE_FOG\nvWP=(inverse(viewMatrix)*vec4(mvPosition.xyz,1.)).xyz;\n#endif\n';S.fog_pars_fragment+='\n#ifdef USE_FOG\nvarying vec3 vWP;\n#endif\n';
+S.fog_fragment=`
+#ifdef USE_FOG
+{if(vWP.y<${f(W.level)}&&fract(fogNear)<.25${W.front!==null?`&&vWP.x>${f(W.front+.02)}`:''}){vec3 V=cameraPosition-vWP;float D=length(V);V/=D;float d=min(D,V.y>0.?(${f(W.level)}-vWP.y)/V.y:1e4);${W.front!==null?`if(V.x<0.)d=min(d,(${f(W.front)}-vWP.x)/V.x);`:''}
+vec3 e=exp(-d*vec3(${W.ext.map(f)}));gl_FragColor.rgb=gl_FragColor.rgb*e+linearToOutputTexel(vec4(.082,.158,.15,1.)).rgb*(1.-e);}
+gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(.485,.546,.604,1.)).rgb,1.-exp(-pow(max(vFogDepth,0.)*${f(C.haze||.0009)},1.6)));
+if(any(isnan(gl_FragColor.rgb))||any(isinf(gl_FragColor.rgb)))gl_FragColor.rgb=vec3(.4);}
+#endif
+`}
+// 三向投影貼圖：不需要 UV，物件移動時紋路跟著走；保留原材質顏色（圖例色）
+function photoFx(m,[key,sc=.2,amt=1,nk=1]){m.userData.ph=key;m.onBeforeCompile=q=>{Object.assign(q.uniforms,{pM:{value:TX[key]},pN:{value:TX[key+'N']||flat},pA:{value:AV[key]},pS:{value:sc},pK:{value:amt},pB:{value:nk}});
+q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vB,vO;').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+vB=(instanceMatrix*vec4(position,1.)).xyz;
+#else
+vB=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+#endif
+vO=normal;`);
+q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vB,vO;uniform sampler2D pM,pN;uniform vec3 pA;uniform float pS,pK,pB;uniform mat3 normalMatrix;
+vec3 tri(sampler2D t,vec3 p,vec3 w){return texture2D(t,p.zy).rgb*w.x+texture2D(t,p.xz).rgb*w.y+texture2D(t,p.xy).rgb*w.z;}`).replace('#include <map_fragment>',`#include <map_fragment>
+vec3 tw=pow(abs(normalize(vO+1e-5)),vec3(5.));tw/=tw.x+tw.y+tw.z;vec3 tp=vB*pS;{vec3 c=tri(pM,tp,tw)/pA,c2=tri(pM,tp*.117+.37,tw)/pA;diffuseColor.rgb*=mix(vec3(1.),c,pK)*mix(vec3(1.),c2,pK*.35);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec2 a=texture2D(pN,tp.zy).xy*2.-1.,b=texture2D(pN,tp.xz).xy*2.-1.,c=texture2D(pN,tp.xy).xy*2.-1.;vec3 dn=vec3(0.,a.y,a.x)*tw.x+vec3(b.x,0.,-b.y)*tw.y+vec3(c.x,c.y,0.)*tw.z;normal=normalize(normal+normalMatrix*dn*pB);}`)};m.customProgramCacheKey=()=>'photo';m.needsUpdate=true}
+// 海面：平面鏡反射＋天空
+const uSea={uT,uQ:{value:1},uS:{value:new N.Vector3(-42,57,30).normalize()},uSky:{value:TX.sky},uN:{value:TX.waveN},uHole:{value:new N.Vector4()}};
+function sea(quads,o={}){const Ps=[],I=[];quads.forEach(([a,b,c,d],i)=>{Ps.push(a,-d,0,b,-d,0,b,-c,0,a,-c,0);const k=i*4;I.push(k,k+1,k+2,k,k+2,k+3)});const g=new N.BufferGeometry();g.setAttribute('position',new N.Float32BufferAttribute(Ps,3));g.setIndex(I);
+const all=I.slice();
+const near=(o.clear||[0,0]).map(v=>Number(v).toFixed(2)),axis=o.axis||'z';
+const S=new Reflector(g,{textureWidth:1024,textureHeight:640,multisample:0,clipBias:.003,shader:{name:'sea',uniforms:{color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null}},vertexShader:`uniform mat4 textureMatrix;varying vec4 vU;varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vU=textureMatrix*vec4(position,1.);gl_Position=projectionMatrix*viewMatrix*w;}`,
+fragmentShader:`uniform sampler2D tDiffuse,uN,uSky;uniform float uT,uQ;uniform vec3 uS;uniform vec4 uHole;varying vec4 vU;varying vec3 vW;vec2 n2(vec2 p){return texture2D(uN,p).xy*2.-1.;}
+void main(){if(all(lessThan(abs(vW.xz-uHole.xy),uHole.zw)))discard;vec3 V=cameraPosition-vW;float D=length(V);V/=D;vec2 p=vW.xz;float t=uT;
+vec2 g=n2(p*.013+vec2(t*.004,t*.003))*.9+n2(vec2(-p.y,p.x)*.041+vec2(-t*.009,t*.007))*.8+n2(p*.13+vec2(t*.025,-t*.02))*.55*exp(-D*.004)+n2(vec2(p.y,-p.x)*.41+vec2(t*.05,t*.04))*.35*exp(-D*.015);
+g*=.16/(1.+D*.003);vec3 N=normalize(vec3(g.x,1.,g.y));float c=max(dot(N,V),.02),F=min(.02+.98*pow(1.-c,5.),.86);
+vec3 r=reflect(-V,N);r.y=abs(r.y)+.02;r=normalize(r);vec3 sk=textureLod(uSky,vec2(atan(r.z,r.x)*.15915494+.5,asin(clamp(r.y,-1.,1.))*.31830989+.5),1.5).rgb;
+if(uQ>.5){vec4 q=vU;q.xy+=N.xz*q.w*vec2(.55,.9);sk=mix(texture2D(tDiffuse,clamp(q.xy/q.w,.002,.998)).rgb,sk,smoothstep(300.,1200.,D));}else sk*=vec3(.62,.68,.7);
+vec3 H=normalize(uS+V);float sp=pow(max(dot(N,H),0.),420.)*6.+pow(max(dot(N,H),0.),60.)*.1;
+float far=${o.clear?`smoothstep(${near[0]},${near[1]},${o.sign||''}vW.${axis})*.95`:(o.deep||.55).toFixed(2)};vec3 deep=vec3(.058,.118,.12)*(1.+.5*n2(p*.003).x);
+float fn=texture2D(uN,p*.19+vec2(t*.02,-t*.03)).x*.6+texture2D(uN,p*.53-vec2(t*.03,0.)).y*.4,foam=smoothstep(.735,.8,texture2D(uN,p*.011+t*.002).x)*smoothstep(.5,.66,fn)*.25;
+float a=1.-(1.-F)*(1.-far);vec3 col=F*sk+(1.-F)*far*deep+sp;if(!gl_FrontFacing){a=.5;col=vec3(.12,.23,.225)*a+sk*.12;}
+col=mix(col,vec3(.82,.87,.88),foam);a=mix(a,1.,foam);float hz=1.-exp(-pow(D*${Number(C.haze||.0009).toFixed(5)},1.6));col=mix(col,vec3(.485,.546,.604),hz);a=mix(a,1.,hz);gl_FragColor=vec4(col,a);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}`}});const m=S.material;Object.assign(m.uniforms,uSea);m.transparent=true;m.premultipliedAlpha=true;m.depthWrite=false;m.side=N.DoubleSide;const br=S.onBeforeRender;let bz=false;S.onBeforeRender=function(a,b,c){if(uSea.uQ.value<.5||bz||!c.isPerspectiveCamera||Renderer.fast)return;bz=true;br.call(this,a,b,c);bz=false};S.rotation.x=-Math.PI/2;S.position.y=W.level;S.renderOrder=5;S.userData.wt=1;S.userData.hole=(x,z,a,b)=>uSea.uHole.value.set(x,z,a,b);let mk='';S.userData.mask=v=>{const k=v.map(q=>q?1:0).join('');if(k===mk)return;mk=k;g.setIndex(all.filter((_,i)=>k[Math.floor(i/6)]==='1'))};return S}
+// 作業人員、潛水員、救生圈、救生艇
+const SM=(c,r=.8,e={})=>new N.MeshStandardMaterial(Object.assign({color:c,roughness:r},e)),MM={navy:SM(0x27324a,.9),blk:SM(0x1b1d1f,.8),vest:SM(0xff6a13),vestY:SM(0xc9e21a),life:SM(0xff4a0a,.75),refl:SM(0xe9ecec,.4),skin:SM(0xb98262),hw:SM(0xf6f6f4,.35),hy:SM(0xf4c414,.35),white:SM(0xf1f1ee,.5),gls:SM(0x0e1d24,.06,{metalness:.7}),yel:SM(0xf0b323,.5)};for(const k in MM)MM[k].userData.bx=1;
+const men=[],caps=(p,r,l,m,x,y,z,rx=0,rz=0)=>{const q=new N.Mesh(new N.CapsuleGeometry(r,l,3,8),m);q.position.set(x,y,z);q.rotation.set(rx,0,rz);p.add(q);return q},rb=(p,a,b,c,m,x,y,z)=>{const q=new N.Mesh(new RoundedBoxGeometry(a,b,c,2,Math.min(a,b,c)*.35),m);q.position.set(x,y,z);p.add(q);return q};
+function man(g,x,y,z,ry=0,o={}){const w=new N.Group();for(const s of[-1,1]){caps(w,.085,.62,MM.navy,s*.1,.45,0);caps(w,.09,.12,MM.blk,s*.1,.07,.05,Math.PI/2)}caps(w,.19,.36,o.y?MM.vestY:MM.vest,0,1.14,0).scale.z=.72;
+if(o.lj!==0){for(const s of[-1,1]){rb(w,.2,.5,.13,MM.life,s*.108,1.16,.165);rb(w,.07,.4,.26,MM.life,s*.215,1.1,0);rb(w,.1,.05,.02,MM.refl,s*.11,1.34,.232)}rb(w,.42,.5,.11,MM.life,0,1.16,-.17);const c=new N.Mesh(new N.TorusGeometry(.125,.05,8,16),MM.life);c.rotation.x=Math.PI/2;c.position.set(0,1.44,-.01);w.add(c);for(const yy of[1.02,1.2])rb(w,.46,.035,.02,MM.blk,0,yy,.235)}else for(const yy of[1.02,1.2]){const b=new N.Mesh(new N.CylinderGeometry(.197,.197,.05,12,1,true),MM.refl);b.position.y=yy;b.scale.z=.74;w.add(b)}
+const arm=q=>{const a=new N.Group();a.position.set(q*.26,1.37,.02);caps(a,.056,.46,MM.navy,0,-.27,0);const h=new N.Mesh(new N.SphereGeometry(.06,8,6),MM.refl);h.position.y=-.6;a.add(h);w.add(a);return a},L=arm(-1),A=arm(1);L.rotation.set(-.25,0,-.12);A.rotation.set(o.up?-2.9:o.pt?-1.4:-.6,0,.12);
+const hd=new N.Mesh(new N.SphereGeometry(.115,12,10),MM.skin);hd.position.y=1.58;w.add(hd);const hm=new N.Mesh(new N.SphereGeometry(.15,14,8,0,Math.PI*2,0,Math.PI/2),o.w?MM.hw:MM.hy);hm.position.y=1.6;w.add(hm);const br=new N.Mesh(new N.CylinderGeometry(.17,.17,.02,14),o.w?MM.hw:MM.hy);br.position.set(0,1.61,.04);w.add(br);
+w.position.set(x,y,z);w.rotation.y=ry;g.add(w);men.push({w,ry,k:men.length,A,a0:A.rotation.x,up:o.up});return w}
+function diver(g,x,y,z,ry=0){const w=new N.Group();caps(w,.2,.5,MM.blk,0,0,0,Math.PI/2);for(const s of[-1,1]){caps(w,.09,.7,MM.blk,s*.12,-.05,-.75,Math.PI/2);rb(w,.18,.04,.5,MM.yel,s*.12,-.05,-1.35);caps(w,.06,.5,MM.blk,s*.25,-.05,.55,Math.PI/2-.2);rb(w,.1,.55,.1,MM.blk,s*.1,0,0)}const h=new N.Mesh(new N.SphereGeometry(.19,16,12),MM.yel);h.position.set(0,.05,.55);w.add(h);const f=new N.Mesh(new N.SphereGeometry(.13,12,10),MM.gls);f.position.set(0,.05,.66);w.add(f);caps(w,.1,.45,MM.yel,0,.26,-.05,Math.PI/2);
+const pts=[];for(let i=0;i<=20;i++)pts.push(new N.Vector3(Math.sin(i*.4)*.25,.3+i*(W.level-y)/20,-.2+Math.sin(i*.25)*.5));w.add(new N.Mesh(new N.TubeGeometry(new N.CatmullRomCurve3(pts),40,.022,5),MM.yel));
+const bb=[];for(let i=0;i<14;i++){const b=new N.Mesh(new N.SphereGeometry(.03+.04*(i%3)/2,8,6),new N.MeshBasicMaterial({color:0xdff4f6,transparent:true,opacity:.55}));w.add(b);bb.push(b)}w.position.set(x,y,z);w.rotation.y=ry;g.add(w);men.push({w,ry,k:men.length,bb,y0:y});return w}
+function ring(g,x,y,z,ry=0){const w=new N.Group();w.add(new N.Mesh(new N.TorusGeometry(.32,.09,10,26),MM.life));for(let k=0;k<4;k++){const b=new N.Mesh(new N.TorusGeometry(.32,.095,10,6,.32),MM.refl);b.rotation.z=k*Math.PI/2+.6;w.add(b)}w.position.set(x,y,z);w.rotation.y=ry;g.add(w);return w}
+function rescue(){const g=new N.Group(),s=new N.Shape();s.moveTo(-.9,-2.6);s.lineTo(.9,-2.6);s.lineTo(1.05,1);s.quadraticCurveTo(.9,2.6,0,3.1);s.quadraticCurveTo(-.9,2.6,-1.05,1);s.closePath();const eg=new N.ExtrudeGeometry(s,{depth:.75,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:2});eg.rotateX(Math.PI/2);eg.translate(0,.55,0);g.add(new N.Mesh(eg,MM.life));rb(g,1.4,.1,3.4,MM.white,0,.68,-.5);rb(g,.8,.8,.6,MM.white,0,1.05,.5);rb(g,.8,.35,.06,MM.gls,0,1.55,.65);rb(g,.45,.9,.4,MM.blk,0,.8,-2.9);man(g,0,.72,-.5,0,{w:1});man(g,-.4,.72,-1.6,.4);ring(g,.98,.95,-1,Math.PI/2);ring(g,-.98,.95,-1,Math.PI/2);return g}
+let ph0=0;function animate(t){for(const m of men){if(m.bb){m.w.position.y=m.y0+Math.sin(t*.8+m.k)*.12;m.bb.forEach((b,i)=>{const u=(t*.35+i/14)%1;b.position.set(Math.sin(i*2.3+t*2)*.15*u,.2+u*4,.6);b.material.opacity=.55*(1-u)});continue}m.w.rotation.y=m.ry+Math.sin(t*.5+m.k*1.7)*.2;m.A.rotation.x=m.a0+Math.sin(t*(m.up?4:1.6)+m.k*2.3)*(m.up?.14:.22);if(m.up)m.A.rotation.z=.12+Math.cos(t*4+m.k)*.14}}
+
+// 護欄：上欄杆 1.05 m、中欄杆、腳趾板
+function rail(g,x0,z0,x1,z1,y,o={}){const w=new N.Group(),L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/2)),p=new N.InstancedMesh(new N.CylinderGeometry(.028,.028,1.05,8),MM.yel,n+1),m=new N.Matrix4();for(let i=0;i<=n;i++)p.setMatrixAt(i,m.makeTranslation(-L/2+L*i/n,.525,0));w.add(p);for(const[h,r]of[[1.05,.028],[.55,.022]]){const b=new N.Mesh(new N.CylinderGeometry(r,r,L,8),MM.yel);b.rotation.z=P/2;b.position.y=h;w.add(b)}const t=new N.Mesh(new N.BoxGeometry(L,.12,.03),MM.yel);t.position.y=.07;w.add(t);w.position.set((x0+x1)/2,y,(z0+z1)/2);w.rotation.y=-Math.atan2(z1-z0,x1-x0);g.add(w);if(o.ring)ring(w,0,.62,.12);return w}
+function stones(g,list){const ge=new N.IcosahedronGeometry(1,1),a=ge.attributes.position,rn=rnd(5),q=new Map();for(let i=0;i<a.count;i++){const k=[a.getX(i),a.getY(i),a.getZ(i)].map(v=>v.toFixed(2)).join();if(!q.has(k))q.set(k,.72+rn()*.45);a.setXYZ(i,a.getX(i)*q.get(k),a.getY(i)*q.get(k),a.getZ(i)*q.get(k))}ge.computeVertexNormals();const m=new N.MeshStandardMaterial({color:0x8a857b,roughness:.95}),I=new N.InstancedMesh(ge,m,list.length),M=new N.Matrix4(),Q=new N.Quaternion(),E=new N.Euler();list.forEach(([x,y,z,s],i)=>{Q.setFromEuler(E.set(rn()*6,rn()*6,rn()*6));M.compose(new N.Vector3(x,y,z),Q,new N.Vector3(s*(1+rn()*.5),s*.8,s*(.8+rn()*.5)));I.setMatrixAt(i,M);const c=.75+rn()*.4;I.setColorAt(i,new N.Color(c,c,c*.97))});g.add(I);return I}
+// 標籤避免重疊
+const spread=(els,obst=[])=>{const put=[...obst];els.map(e=>({e,r:e.getBoundingClientRect()})).filter(o=>o.r.width).sort((a,b)=>a.r.top-b.r.top).forEach(({e,r})=>{let d=0;for(let k=0;k<14;k++){const h=put.find(q=>r.left<q.right+3&&r.right>q.left-3&&r.top+d<q.bottom+2&&r.bottom+d>q.top-2);if(!h)break;d=h.bottom+3-r.top}put.push({left:r.left,right:r.right,top:r.top+d,bottom:r.bottom+d});e.style.marginTop=d?d+'px':''})};
+const REAL={men,sea,man,ring,rescue,diver,MM,rail,stones,spread};window.REAL=REAL;
 const rnd=q=>()=>(q=(q*16807)%2147483647)/2147483647;
 function skyTex(neutral){const c=document.createElement('canvas');c.width=2048;c.height=1024;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,1024);
 for(const [p,k] of (neutral?[[0,'#b9bfc4'],[.3,'#d9dcde'],[.49,'#f6f5f2'],[.505,'#d9d7d2'],[1,'#8f8d88']]:[[0,'#4f8fc0'],[.3,'#8fbfdc'],[.49,'#e3eeef'],[.505,'#dbe7e8'],[.62,'#c2d3d6'],[1,'#9fb3b6']]))gr.addColorStop(p,k);g.fillStyle=gr;g.fillRect(0,0,2048,1024);const rn=rnd(77);
@@ -375,28 +460,28 @@ float bn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(b
 diffuseColor.rgb*=1.+(b1-.5)*.14+((b2-.5)*.09+(b3-.5)*.07)*bd;
 vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float hh=(b2+b3*.4)*.055/uF*bd;vec2 dH=vec2(dFdx(hh),dFdy(hh));vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1)*faceDirection;vec3 gd=sign(dt)*(dH.x*r1+dH.y*r2);if(abs(dt)>1e-12)normal=normalize(abs(dt)*normal-gd);}`)};m.needsUpdate=true}
 const hsl={};
-function scan(scene){scene.traverse(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;if(!C.linear&&m.map&&!m.map.colorSpace){m.map.colorSpace=N.SRGBColorSpace;m.map.needsUpdate=true;m.needsUpdate=true}if(!m.isMeshStandardMaterial)continue;
-if(!m.userData.bx){m.userData.bx=1;const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.color.getHSL(hsl);const g=o.geometry.parameters;if(!own&&g&&o.geometry.type==='PlaneGeometry'&&m.transparent&&g.width>=30&&hsl.h>.42&&hsl.h<.62&&hsl.s>.3){waterFx(m);o.userData.wt=1}else if(!own&&C.tex&&!m.map&&!m.normalMap&&m.roughness>=.55&&m.metalness<=.2&&(hsl.s<.4||(hsl.h>.04&&hsl.h<.16&&hsl.s<.62)))grainFx(m)}
+function scan(scene){scene.traverse(o=>{if(!o.isMesh||o.userData.wt)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){if(!m)continue;if(!C.linear&&m.map&&!m.map.colorSpace){m.map.colorSpace=N.SRGBColorSpace;m.map.needsUpdate=true;m.needsUpdate=true}if(!m.isMeshStandardMaterial)continue;
+if(!m.userData.bx){m.userData.bx=1;const own=Object.prototype.hasOwnProperty.call(m,'onBeforeCompile');m.color.getHSL(hsl);const g=o.geometry.parameters;if(!own&&g&&o.geometry.type==='PlaneGeometry'&&m.transparent&&g.width>=30&&hsl.h>.42&&hsl.h<.62&&hsl.s>.3){waterFx(m);o.userData.wt=1}else if(!own&&!m.map&&m.userData.ph!==0&&C.photo&&(C.photo[m.color.getHexString()]||m.metalness<.55)){const k=C.photo[m.color.getHexString()];if(k!==0)photoFx(m,k||(hsl.l>.8?['paint',.14,.5,.3]:['paint',.14,.8,.4]))}else if(!own&&C.tex&&!m.map&&!m.normalMap&&m.roughness>=.55&&m.metalness<=.2&&(hsl.s<.4||(hsl.h>.04&&hsl.h<.16&&hsl.s<.62)))grainFx(m)}
 if(m.clippingPlanes&&m.clippingPlanes.length)m.clipShadows=true}
 const m=Array.isArray(o.material)?o.material[0]:o.material;if(!m)return;if(m.isShadowMaterial)return;const solid=m.isMeshStandardMaterial&&!(m.transparent&&m.opacity<.95)&&!o.userData.wt;o.castShadow=solid;o.receiveShadow=m.isMeshStandardMaterial&&!o.userData.wt})}
 class Renderer extends N.WebGLRenderer{constructor(o){super(o);const R=this,raw=R.render.bind(R),rawPR=R.setPixelRatio.bind(R);let hq=!matchMedia('(max-width:800px),(pointer:coarse)').matches,auto=true,want=1,busy=false,rt,comp,ao,sun,ready=0,n=0,t0=0,fc=0,key='',btn,own=false,bgKey='';
 R.shadowMap.enabled=true;R.shadowMap.type=N.PCFShadowMap;R.toneMapping=N.NeutralToneMapping;
 const pr=()=>rawPR(Math.min(hq?1.5:1,want));R.setPixelRatio=v=>{want=v;pr()};
 const size=new N.Vector2(),buf=new N.Vector2(),dir=new N.Vector3(),tg=new N.Vector3(),fw=new N.Vector3();
-const setHQ=v=>{hq=v;R.getSize(size);pr();if(sun){sun.shadow.mapSize.set(v?2048:1024,v?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(btn){btn.textContent='畫質：'+(v?'高畫質':'流暢');btn.setAttribute('aria-pressed',v)}};
-function init(scene,cam){ready=1;const sky=skyTex(!C.sky);own=!scene.background;if(own)R.toneMapping=N.NoToneMapping;scene.environment=sky;scene.environmentIntensity=C.env;if(C.sky&&scene.background)scene.background=sky;
+const setHQ=v=>{hq=v;uSea.uQ.value=v?1:0;R.getSize(size);pr();if(sun){sun.shadow.mapSize.set(v?2048:1024,v?2048:1024);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}if(btn){btn.textContent='畫質：'+(v?'高畫質':'流暢');btn.setAttribute('aria-pressed',v)}};
+function init(scene,cam){ready=1;const sky=TX.sky;sky.mapping=N.EquirectangularReflectionMapping;sky.wrapT=N.ClampToEdgeWrapping;scene.background=sky;scene.backgroundIntensity=1.3;scene.fog=new N.Fog(0xb9c3cc,110,600);own=false;if(own)R.toneMapping=N.NoToneMapping;scene.environment=sky;scene.environmentIntensity=C.env;
 scene.traverse(o=>{if(o.isDirectionalLight&&(!sun||o.intensity>sun.intensity))sun=o});if(sun){sun.castShadow=true;sun.shadow.bias=-.0004;dir.copy(sun.position).sub(sun.target.position).normalize();if(!sun.target.parent)scene.add(sun.target)}
 const box=R.domElement.parentElement;if(box){if(getComputedStyle(box).position==='static')box.style.position='relative';btn=document.createElement('button');btn.type='button';btn.className='hqb';btn.id='hqBtn';btn.style.cssText=C.btn;btn.onclick=e=>{e.stopPropagation();auto=false;setHQ(!hq)};for(const ev of['pointerdown','click','dblclick'])btn.addEventListener(ev,e=>e.stopPropagation());box.append(btn)}setHQ(hq)}
 // 透明畫布改為直接畫出網頁底色，水面等半透明物件才會正確混色
 const paintBg=scene=>{let e=R.domElement.parentElement,k='';for(;e&&!k;e=e.parentElement){const c=getComputedStyle(e),g=c.backgroundImage;if(g.includes('gradient'))k=g;else if(!/, 0\)$|transparent/.test(c.backgroundColor))k=c.backgroundColor}k=k||'rgb(255, 255, 255)';if(k===bgKey)return;bgKey=k;const cs=k.match(/(rgba?|color|oklab|oklch)\([^)]*\)|#[0-9a-f]+/g)||['#fff'],c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d');if(cs.length>1){const l=g.createLinearGradient(0,0,0,256);cs.forEach((v,i)=>l.addColorStop(i/(cs.length-1),v));g.fillStyle=l}else g.fillStyle=cs[0];g.fillRect(0,0,4,256);const t=new N.CanvasTexture(c);t.colorSpace=N.SRGBColorSpace;if(scene.background)scene.background.dispose();scene.background=t};
-R.render=(scene,cam)=>{if(busy||!scene.isScene||R.getRenderTarget())return raw(scene,cam);const now=performance.now();if(!ready)init(scene,cam);if(n++%4===0){scan(scene);if(own)paintBg(scene)}uT.value=now/1000;
+R.render=(scene,cam)=>{if(busy||!scene.isScene||R.getRenderTarget())return raw(scene,cam);const now=performance.now();if(!ready)init(scene,cam);if(n++%4===0){scan(scene);if(own)paintBg(scene)}uT.value=now/1000;animate(now/1000);scene.fog.near=window.REAL.dry?110.5:window.REAL.inBox?110.125:110;
 cam.getWorldDirection(fw);const ctl=R.ctl,d=ctl?cam.position.distanceTo(ctl.target):cam.position.length();if(ctl)tg.copy(ctl.target);else tg.copy(cam.position).addScaledVector(fw,d);if(n===2||n===1)uF.value=C.freq||45/Math.max(d,1e-3);
 if(sun){const e=Math.pow(1.3,Math.ceil(Math.log(d*(C.shadow||1))/Math.log(1.3))),q=e/8,k=[Math.round(tg.x/q),Math.round(tg.y/q),Math.round(tg.z/q),e].join();if(k!==key){key=k;sun.target.position.set(Math.round(tg.x/q)*q,Math.round(tg.y/q)*q,Math.round(tg.z/q)*q);sun.position.copy(sun.target.position).addScaledVector(dir,e*3);Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:e*.2,far:e*6});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=e/450}}
 busy=true;try{if(!hq)raw(scene,cam);else{R.getDrawingBufferSize(buf);if(!comp){rt=new N.WebGLRenderTarget(4,4,{colorSpace:N.SRGBColorSpace,samples:4,depthTexture:new N.DepthTexture(4,4,N.UnsignedIntType)});rt.isXRRenderTarget=true;rt.texture.internalFormat='RGBA8';comp=new EffectComposer(R,new N.WebGLRenderTarget(4,4));comp.setPixelRatio(1);comp.addPass(new TexturePass(rt.texture));ao=new GTAOPass(scene,cam,4,4,undefined,{radius:1,distanceExponent:1.4,thickness:1,scale:1.2,samples:10},{radius:5,samples:10});ao.setGBuffer(rt.depthTexture,undefined);ao.enabled=!!C.ao;ao.blendIntensity=.6;comp.addPass(ao);comp.addPass(new ShaderPass(CopyShader))}
 if(rt.width!==buf.x||rt.height!==buf.y){rt.setSize(buf.x,buf.y);comp.setSize(buf.x,buf.y)}ao.updateGtaoMaterial({radius:d*.03,thickness:d*.03});R.setRenderTarget(rt);R.clear();raw(scene,cam);R.setRenderTarget(null);comp.render()}}finally{busy=false}
 fc++;if(fc===2)t0=now;if(document.hidden){fc=0}else if(fc>2&&now-t0>4000){if(auto&&hq&&(fc-2)/(now-t0)*1000<20)setHQ(false);fc=2;t0=now}};Renderer.last=R}}
 class Orbit extends OrbitControls{constructor(c,d){super(c,d);if(Renderer.last)Renderer.last.ctl=this}}
-window.THREE={...N,OrbitControls:Orbit,CanvasTexture:Canvas2Tex,HemisphereLight:Hemi,AmbientLight:Amb,DirectionalLight:Dir,PointLight:Pt,WebGLRenderer:Renderer,sRGBEncoding:3001,LinearEncoding:3000};
+window.THREE={...N,Round:(w,h,d)=>{const m=Math.min(w,h,d);return m>.3?new RoundedBoxGeometry(w,h,d,2,Math.min(.1,m*.16)):new N.BoxGeometry(w,h,d)},OrbitControls:Orbit,CanvasTexture:Canvas2Tex,HemisphereLight:Hemi,AmbientLight:Amb,DirectionalLight:Dir,PointLight:Pt,WebGLRenderer:Renderer,sRGBEncoding:3001,LinearEncoding:3000};
 }catch(e){console.error('3D 模組載入失敗',e)}
 run();
 </script>
