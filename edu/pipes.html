@@ -160,7 +160,7 @@ const FAM=[
 {a:'coat',t:'外面塗裝',r:'依 CNS 4939 環氧樹脂柏油漆，總厚 ≥0.15 mm。',s:'02514 §2.2.1(6)B',v:'報價：管外黑色環氧樹脂柏油漆；附東本塗料出廠報告',st:'ok'},
 {a:'mark',t:'管身標示',r:'鑄製或刻印，不得焊貼或黏貼：自來水用字樣、種類符號、管徑、使用壓力、年份末二位、廠名、製造編號（順號且不重號）。',s:'02514 §2.2.1(7)',st:'req'},
 {a:'end',t:'試壓與漏水量',r:'最高許可使用壓力 10 kgf/cm²；1.5 倍超過 10 時以 10 kgf/cm² 試壓 1 小時；容許漏水量 L = NDP/600（公升/時）。',s:'02505 §3.4.3',st:'req'},
-{a:'bed',t:'回填與警示帶',r:'設計圖：警示帶以下回填控制性低強度混凝土（CLSM），溝底寬 D+40 cm，管頂上 40 cm 放警示帶。說明書：管底砂 ≥10 cm、管頂 40 cm 內回填砂料，警示帶 φ75～400 1 條；併排給水管間距 ≥25 cm，與他種埋設物 ≥30 cm。',s:'BF-08 管溝開挖示意圖；02505 §3.3.1(2)、§3.5.1～3.5.2',v:'回填材料說明書寫砂、設計圖寫 CLSM，兩者不一致，建議請設計單位確認。用於金屬管時 CLSM 須做氯離子試驗（03377 表一）。',st:'chk'},
+{a:'bed',t:'回填與警示帶',r:'設計圖 BF-08：管頂上 40 cm 放警示帶，警示帶以下回填 CLSM，溝底寬 D+40 cm（管側各 20 cm）。說明書的砂料回填有「除設計圖另有註明外」但書，所以依設計圖用 CLSM。φ75～400 警示帶 1 條；併排給水管間距 ≥25 cm，與他種埋設物 ≥30 cm。金屬管用 CLSM 回填，須做氯離子試驗。',s:'BF-08 管溝開挖示意圖；02505 §3.3.1(2)、§3.5.1～3.5.2；03377 表一',st:'req'},
 {a:'cover',t:'最小覆土深度',r:'人行道 ≥50 cm、巷道 ≥70 cm、快車道 ≥120 cm；慢車道說明書為 ≥100 cm，設計圖 BF-08 為 ≥120 cm。',s:'02505 §3.3.1(11)；BF-08 管溝開挖示意圖',v:'說明書與設計圖不一致；依「設計圖另有規定者從其規定」，建議以 120 cm 查核並請設計單位確認',st:'chk'},
 {a:'sample',t:'材料抽驗',r:'DI 給水管每種管材抽驗一次；拉伸 CNS 2111／2112 4 號試片、勃氏硬度 CNS 2113、石墨球化率 CNS 2869 §11.6.4。',s:'監造計畫 二十八.2；02514 §2.3.6',v:'113/4/24 抽樣，結果合格（M-0854）',st:'ok'}]}]},
 {tab:'HDPE 管',sm:'給水管／管中管・雄宇事業',v:[
@@ -290,9 +290,9 @@ dip(){const g=new THREE.Group(),A={};
   const G=lathe([[1.13,0],[1.7,0],[1.7,.22],[1.32,.22],[1.2,.32],[1.13,.32],[1.13,0]],gl);g.add(G);
   const Bo=new THREE.Group();g.add(Bo);let b0;
   for(let i=0;i<6;i++){const a=i/6*Math.PI*2,b=new THREE.Group(),s=rodX(.065,.95,bo);s.position.x=-.125;b.add(s);const h=box(.1,.14,.32,bo);h.position.x=.34;b.add(h);const n=rodX(.11,.12,bo,6);n.position.x=-.43;b.add(n);b.position.set(0,Math.cos(a)*1.5,Math.sin(a)*1.5);Bo.add(b);if(i===1)b0=b}
-  const sd=box(120,1,6.2,sand);sd.position.set(0,-1.62,0);g.add(sd);
+  
   const far=tube(1.04,1.1,60,iron);far.position.x=33.8;g.add(far);
-  const T=mtr(g,.1);trench(T,{yb:-.212,yg:.91,zb:-.31,zt:-.71});{const sec=(y0,y1,k)=>{const w=y=>.31+(y+.21)/1.12*.4;return[[-w(y0),y0],[w(y0),y0],[w(y1),y1],[-w(y1),y1]]};secX(T,sec(-.21,.51),.62,6,M(0xb9b4a4,{roughness:1,metalness:0}));secX(T,sec(.51,.91),.9,6,mSoil());bxm(T,.62,6,.51,.514,-.075,.075,M(0xf2c200,{roughness:.6,metalness:0}));}
+  const T=mtr(g,.1);trench(T,{yb:-.2,yg:.91,zb:-.31,zt:-.82});{const m=mSoil();bxm(T,-30,-.62,-.3,-.11,-.33,40,m);bxm(T,.28,30,-.3,-.11,-.33,40,m);bxm(T,-.62,.28,-.3,-.11,.34,40,m)}{const sec=(y0,y1,k)=>{const w=y=>.31+(y+.11)*.5;return[[-w(y0),y0],[w(y0),y0],[w(y1),y1],[-w(y1),y1]]};secX(T,sec(-.11,.51),.62,6,M(0xb9b4a4,{roughness:1,metalness:0}));secX(T,sec(.51,.91),.9,6,mSoil());bxm(T,.62,6,.51,.514,-.075,.075,M(0xf2c200,{roughness:.6,metalness:0}));}
   REAL.man(T,-1.7,.92,-1.55,.4,{w:1,lj:0,pt:1});REAL.man(T,-2.5,.92,-1.8,.6,{lj:0,y:1});for(const x of[-3.4,-.4,1.6])cone(T,x,.92,-1.05);pipeRack(T,2.6,.92,-4,.11,6,iron,3);
   A.body=anc(P,-1.5,1.1,0);A.socket=anc(Bp,.6,1.32,0);A.ring=anc(Rg,0,-1.25,0);A.gland=anc(G,.1,1.2,-1.2);A.bolt=anc(b0,.34,.08,0);A.lining=anc(P,-2.2,-1,0);A.coat=anc(Bp,3,0,1.1);A.mark=anc(Bp,2.1,1.1,0);A.end=anc(Bp,3.9,.6,0);A.bed=anc(g,6.1,3.4,2.2);A.cover=anc(g,8.9,8,3);A.sample=anc(Bp,3.4,-1.1,0);
   return{g,A,u:.1,cam:[-9.5,11.5,19.5],tgt:[2.6,2.8,0],upd(t){P.position.x=lp(-3.4,0,sm(.05,.4,t));Rg.position.x=lp(-1.0,.12,sm(.38,.55,t));G.position.x=lp(-1.9,-.36,sm(.5,.7,t));Bo.position.x=lp(-2.8,0,sm(.66,.92,t))},ro(t){return t<.4?'① 插口管插入承口':t<.55?'② 橡膠圈就位':t<.7?'③ 壓圈推入':t<.95?'④ 鎖緊 T 頭螺栓':'接合完成'}}},
