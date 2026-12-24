@@ -72,14 +72,15 @@ button,input{font-family:inherit;font-size:inherit;color:inherit;}
 .risk .sec-name,.sec-big-num.risk{color:var(--risk);}
 
 /* ── 文件清單 ── */
-.cards-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;}
+.cards-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:12px;}
 .card{position:relative;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:3px;min-width:0;transition:border-color .15s,background .15s;}
-.card-body{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:start;gap:0 10px;padding:15px 18px;flex:1;}
-.card-code{font-family:var(--num);font-size:15px;font-weight:600;color:var(--teal);white-space:nowrap;align-self:start;line-height:1.75rem;}
-.card-row{min-width:0;}
+.card-body{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:0 12px;min-height:108px;padding:14px 18px;flex:1;}
+.card-code{font-family:var(--num);font-size:15px;font-weight:600;color:var(--teal);white-space:nowrap;grid-column:1;line-height:1.4;}
+.card-row{min-width:0;grid-column:1;}
 .card-name{font-size:1.09rem;font-weight:700;line-height:1.75rem;color:var(--sea);}
 .card-desc{font-size:14px;line-height:1.55;color:var(--sub);}
-.card-footer{display:flex;align-items:center;align-self:center;}
+#mainContent > section:not(#sec-training) :is(.card-name,.card-desc){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-footer{display:flex;align-items:center;grid-column:2;grid-row:1/3;}
 .card-arrow{font-size:0;width:20px;height:20px;background:var(--teal);-webkit-mask:var(--go) center/contain no-repeat;mask:var(--go) center/contain no-repeat;--go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E");}
 a.card:hover,div.card[onclick^=prompt]:hover{border-color:var(--teal);background:#f3fafb;}
 a.card:hover .card-name{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;}
@@ -92,16 +93,32 @@ div.card[onclick^=prompt]{cursor:pointer;border-style:dashed;}
 .risk-card .card-arrow{background:var(--risk);}
 a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
 
-/* 子連結直接攤開 */
-.card-expandable .card-body{flex:none;padding-bottom:4px;}
-.card-sub{display:flex;flex-wrap:wrap;gap:8px;padding:8px 18px 16px 90px;}
+/* 子連結：點一下往下展開，不推擠其他格子 */
+.card-expandable .card-body{cursor:pointer;}
+.card-more{grid-column:2;grid-row:1/3;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--teal);white-space:nowrap;}
+.card-more::after{content:"";width:20px;height:20px;background:currentColor;-webkit-mask:var(--go) center/contain no-repeat;mask:var(--go) center/contain no-repeat;--go:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");transition:transform .15s;}
+.risk-card .card-more{color:var(--risk);}
+.card-expandable:hover,.card-expandable.open{border-color:var(--teal);}
+.card-expandable.risk-card:hover,.card-expandable.risk-card.open{border-color:var(--risk);}
+.card-expandable.open{z-index:20;}
+.card-expandable.open .card-more::after{transform:rotate(180deg);}
+.card-sub{display:none;position:absolute;left:-1px;right:-1px;top:100%;padding:6px;background:#fff;border:1px solid var(--teal);border-top:0;border-radius:0 0 3px 3px;box-shadow:0 14px 30px rgba(6,32,52,.22);}
+.risk-card .card-sub{border-color:var(--risk);left:-4px;}
+.card-expandable.open .card-sub{display:block;}
 .sub-chip{display:inline-flex;align-items:center;min-height:36px;padding:4px 13px;border-radius:3px;background:#e4f0f2;font-size:15px;font-weight:500;line-height:1.4;color:#074e5b;transition:background .15s,color .15s;}
 .sub-chip .chip-icon{display:none;}
 .sub-chip:hover{background:var(--teal);color:#fff;}
 .sub-chip.missing{background:none;border:1px dashed #9db0b9;color:var(--sub);}
 .risk-card .sub-chip{background:#f9e3de;color:#8c2410;}
 .risk-card .sub-chip:hover{background:var(--risk);color:#fff;}
-.sub-chip.hit{box-shadow:0 0 0 2px var(--yellow);}
+.card-sub .sub-chip{display:flex;min-height:44px;padding:6px 12px;background:none;border:0;}
+.card-sub .sub-chip:hover{background:var(--teal);color:#fff;}
+.risk-card .card-sub .sub-chip:hover{background:var(--risk);}
+.card-sub .sub-chip.missing,.card-sub .sub-chip.missing:hover{background:none;color:var(--sub);}
+/* 搜尋時直接列出符合的子連結 */
+.card.has-hit .card-sub{display:block;position:static;border:0;border-top:1px solid var(--line);box-shadow:none;}
+.card.has-hit:not(.open) .sub-chip:not(.hit){display:none;}
+.card.has-hit .sub-chip.hit{font-weight:700;}
 
 /* ── 教育訓練：3D 畫面縮圖 ── */
 #sec-training{display:block;}
@@ -110,7 +127,8 @@ a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
 #sec-training .cards-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
 #sec-training .card{overflow:hidden;}
 .card-thumb{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;background:var(--sea-2);}
-#sec-training .card-body{grid-template-columns:minmax(0,1fr);align-content:start;padding:12px 16px 16px;}
+#sec-training .card-body{grid-template-columns:minmax(0,1fr);align-content:start;min-height:112px;padding:12px 16px 14px;}
+#sec-training .card-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;}
 #sec-training .card-footer{display:none;}
 #sec-training .card-code{line-height:1.4;}
 
@@ -146,6 +164,7 @@ a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
 .modal button.ok{background:var(--sea);border-color:var(--sea);color:#fff;font-weight:700;}
 
 @media(max-width:1180px){
+  .cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
   .search-inner{flex-wrap:wrap;}
   .s-box{flex:1;}
   .ftags{order:3;flex:0 0 100%;}
@@ -165,14 +184,12 @@ a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
   .hero-info{bottom:8px;font-size:12px;}
   .search-inner{padding-top:10px;padding-bottom:6px;}
   .ftags{margin:0 calc(var(--gut)*-1);padding:3px var(--gut);flex-basis:calc(100% + var(--gut)*2);}
-  .cards-grid{grid-template-columns:minmax(0,1fr);}
+  .cards-grid{grid-template-columns:minmax(0,1fr);gap:10px;}
   #sec-training .cards-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
-  #sec-training .card-body{padding:10px 12px 14px;}
+  #sec-training .card-body{min-height:0;padding:10px 12px 14px;}
   #sec-training .card-name{font-size:1rem;line-height:1.45;}
   #sec-training .card-desc{display:none;}
-  .card-body{padding:13px 14px;grid-template-columns:54px minmax(0,1fr) auto;}
-  .card-sub{padding:8px 14px 14px;}
-  .sub-chip{min-height:42px;}
+  .card-body{min-height:98px;padding:12px 16px;}
   #loginOverlay{justify-content:center;background-position:0 0,20% 45%;}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;}}
@@ -298,7 +315,7 @@ a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
           <div class="card-row">
             <div class="card-info">
               <div class="card-name">設計圖及完工示意圖</div>
-              <div class="card-desc">原始設計、變更設計、南一碼頭、3D 完工示意</div>
+              <div class="card-desc">原始設計、變更設計、3D 完工示意</div>
             </div>
           </div>
         </div>
@@ -361,7 +378,7 @@ a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
           <div class="card-row">
             <div class="card-info">
               <div class="card-name">施工抽查</div>
-              <div class="card-desc">抽查資料夾、施工抽查目錄（Excel）</div>
+              <div class="card-desc">抽查資料夾、施工抽查目錄</div>
             </div>
           </div>
         </div>
@@ -377,7 +394,7 @@ a.card.risk-card:hover{border-color:var(--risk);background:var(--risk-bg);}
           <div class="card-row">
             <div class="card-info">
               <div class="card-name">材料抽檢</div>
-              <div class="card-desc">S1、S4S5 抽檢資料夾、材料設備目錄（Excel）</div>
+              <div class="card-desc">S1、S4S5 抽檢、材料設備目錄</div>
             </div>
           </div>
         </div>
@@ -979,8 +996,33 @@ function tick() {
 }
 tick(); setInterval(tick, 30000);
 
-/* 子連結已直接攤開，保留函式給舊格式卡片用 */
-function toggleCard() {}
+/* ─── 子連結選單 ───────────────────────────── */
+function closeCards(except) {
+  document.querySelectorAll('.card-expandable.open').forEach(function(c) {
+    if (c !== except) { c.classList.remove('open'); c.querySelector('.card-body').setAttribute('aria-expanded', 'false'); }
+  });
+}
+function toggleCard() {} /* 保留給舊格式卡片用 */
+document.querySelectorAll('.card-expandable').forEach(function(c) {
+  var body = c.querySelector('.card-body');
+  var more = document.createElement('span');
+  more.className = 'card-more';
+  more.textContent = c.querySelectorAll('.sub-chip').length + ' 項';
+  body.appendChild(more);
+  body.setAttribute('role', 'button');
+  body.setAttribute('tabindex', '0');
+  body.setAttribute('aria-expanded', 'false');
+  function flip() {
+    closeCards(c);
+    body.setAttribute('aria-expanded', String(c.classList.toggle('open')));
+  }
+  body.addEventListener('click', flip);
+  body.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+  });
+});
+document.addEventListener('click', function(e) { if (!e.target.closest('.card-expandable')) closeCards(); });
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeCards(); });
 
 /* ─── 搜尋 & 篩選 ──────────────────────────── */
 var activeFilter = 'all';
@@ -990,6 +1032,7 @@ function applySearch() {
   var raw = document.getElementById('searchInput').value.trim();
   var words = raw.toLowerCase().split(/\s+/).filter(Boolean);
   var n = 0;
+  closeCards();
   document.getElementById('searchKeyword').textContent = raw;
 
   allCards.forEach(function(c) {
@@ -998,10 +1041,14 @@ function applySearch() {
              words.every(function(w) { return text.indexOf(w) >= 0; });
     c.classList.toggle('hidden', !ok);
     if (ok) n++;
+    var hits = 0;
     c.querySelectorAll('.sub-chip').forEach(function(s) {
       var t = s.textContent.toLowerCase();
-      s.classList.toggle('hit', words.some(function(w) { return t.indexOf(w) >= 0; }));
+      var hit = words.some(function(w) { return t.indexOf(w) >= 0; });
+      s.classList.toggle('hit', hit);
+      if (hit) hits++;
     });
+    c.classList.toggle('has-hit', hits > 0);
   });
   document.querySelectorAll('main > section').forEach(function(sec) {
     sec.classList.toggle('hidden', !sec.querySelector('.card:not(.hidden)'));
