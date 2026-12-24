@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鋼筋 3D 動畫總覽</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#1b1c1a);--ink:light-dark(#1d1e1b,#f0efe9);--mut:light-dark(#5b5c55,#b3b3a8);--con:light-dark(#d9d7ce,#2b2d29);--line:light-dark(#c3c1b6,#44463f);--on:light-dark(#1d1e1b,#f0efe9);--onink:light-dark(#fff,#1b1c1a);--sel:light-dark(#ffe45c,#5c5000);--lap:light-dark(#d1006a,#ff5cab);--d3:light-dark(#1b7f4f,#5fd39a);--d4:light-dark(#7746b8,#bd9bf2);--d5:light-dark(#00607f,#4cc3e8);--d6:light-dark(#c24a00,#ff8a4a);--d7:light-dark(#8f6a00,#e8bf3c);--d8:light-dark(#ad1f1f,#ff7d74);--d0:light-dark(#66635a,#b9b6aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}button[aria-pressed=true],button[aria-current=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+:focus-visible{outline:3px solid var(--lap);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:2px 20px;align-items:baseline;padding:12px 16px}h1{font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.1;margin:0}header p{margin:0;color:var(--mut);font-size:15px}
+#app{display:grid;grid-template-columns:minmax(0,1fr)}
+#nav{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 12px}#nav h2{flex:none;font-size:15px;margin:0;align-self:center;padding:0 4px 0 10px}#nav button{flex:none;font-size:15px}#nav small{display:none}
+#view{position:relative;background:var(--con);height:min(58vh,540px);overflow:hidden}#view canvas{display:block;touch-action:none;outline-offset:-3px}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tags button{position:absolute;min-height:26px;padding:0 7px;font-size:13px;font-weight:700;line-height:24px;background:var(--bg);color:var(--ink);white-space:nowrap;border-width:1.5px}
+#cap{position:absolute;left:14px;top:10px;pointer-events:none;max-width:calc(100% - 28px)}#cap b{display:block;font-weight:900;font-size:clamp(18px,2.2vw,26px);line-height:1.2}#cap span{font-size:15px}
+#bar{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--line)}#bar input{flex:1;height:44px;accent-color:var(--lap)}#play{min-width:76px;font-weight:700}
+#steps{display:flex;gap:6px;overflow-x:auto;padding:0 16px 10px}#steps button{flex:none;font-size:15px}
+#opt{display:flex;flex-wrap:wrap;gap:6px 8px;padding:0 16px 12px;align-items:center}#opt button{font-size:14px;padding:0 12px}
+#key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}#key i{display:inline-block;width:22px;height:8px;border-radius:9px;margin-right:5px;vertical-align:middle}
+#side{padding:6px 16px 26px}#side h2{font-size:22px;line-height:1.25;margin:10px 0 2px}#side h3{font-size:16px;margin:18px 0 4px;padding-top:8px;border-top:2px solid var(--ink)}#side p{margin:4px 0;font-size:15px}#side ul{margin:4px 0;padding-left:1.2em;font-size:15px}#side li{margin-bottom:5px}
+.st{font-weight:700;font-size:14px!important;padding:6px 10px;background:var(--con);border-radius:4px}.st.no{background:var(--sel)}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:8px 4px;align-items:baseline}.r:first-of-type{border-top:0}.r[aria-pressed=true]{background:var(--sel);color:var(--ink)}.r b{font-size:16px}.r em{font-style:normal;font-weight:900;font-size:18px}.r span{grid-column:1/3;font-size:14px;color:var(--mut)}.r[aria-pressed=true] span{color:var(--ink)}
+@media(min-width:1000px){#top{height:100vh;min-height:640px;display:flex;flex-direction:column}#app{flex:1;min-height:0;grid-template-columns:236px minmax(0,1fr) 340px}#nav{flex-direction:column;overflow-y:auto;gap:0;padding:0 8px 16px 16px}#nav h2{align-self:stretch;padding:14px 0 6px;font-size:16px}#nav button{border:0;border-radius:4px;text-align:left;padding:7px 10px;line-height:1.35}#nav small{display:block;font-size:13px;opacity:.75}#mid{display:flex;flex-direction:column;min-height:0}#view{flex:1;height:auto;min-height:260px}#side{overflow-y:auto}}
+</style>
+<div id="top">
+<header><h1>鋼筋 3D 動畫總覽</h1><p>S04～S05 碼頭、永久護岸、後線公共設施、南一碼頭</p></header>
+<main id="app">
+<nav id="nav" aria-label="選構件"></nav>
+<div id="mid">
+<div id="view"><svg id="lead" aria-hidden="true"></svg><div id="cap"><b></b><span></span></div><div id="tags"></div></div>
+<div id="bar"><button id="play">暫停</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="時間軸"><button id="spd" aria-label="播放速度">1 倍</button></div>
+<div id="steps" aria-label="施工步驟"></div>
+<div id="opt"><button id="auto" aria-pressed="false">自動播下一個</button><button id="tg" aria-pressed="true">編號</button><button id="cc" aria-pressed="true">混凝土</button><button id="tk" aria-pressed="false">鋼筋加粗</button><button id="rst">視角歸位</button><div id="key"></div></div>
+</div>
+<aside id="side" aria-live="polite"></aside>
+</main></div>
+<style>
+#more{background:var(--con);padding:clamp(24px,4vw,44px) max(16px,4vw)}#more>div{max-width:1240px;margin:auto;display:grid;gap:24px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}#more h2{font-size:24px;line-height:1.2;margin:0 0 10px}#more p{margin:0 0 10px}table{border-collapse:collapse;width:100%}td,th{border-top:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top;font-size:15px}
+</style>
+<section id="more"><div>
+<div><h2>還沒畫的構件</h2><p>這些構件還沒做成動畫。號數、間距、支數和原圖，可以到「監造查驗工具」的「各工項鋼筋」分頁看。</p>
+<table><tr><th>構件</th><th>要看的圖</th></tr>
+<tr><td>S04～S05 沉箱（SA01 等型）</td><td>工信鋼筋施工圖核定版</td></tr>
+<tr><td>南一碼頭 SC01 沉箱</td><td>工信鋼筋施工圖核定版</td></tr>
+<tr><td>S04～S05 沉箱堤面</td><td>CD-10、CD-11、DF-07～DF-09</td></tr>
+<tr><td>沉箱接縫預鑄蓋板（TRC7 等）、沉箱封頂預鑄板</td><td>CD-08、CD-09、DF-04B、ED-08</td></tr>
+<tr><td>永久護岸預鑄方塊吊筋、預鑄板</td><td>AF-02、AF-03、DE-02</td></tr>
+<tr><td>排水溝、集水井、沉澱池</td><td>AG、BE、CF、DH、EE 系列</td></tr>
+<tr><td>RC 舖面</td><td>EE-11、CF-06、DH-04</td></tr>
+<tr><td>變電站基礎</td><td>南一 S01：EG-07、EG-09。C 填區：BH7 系列只有外型，沒看到配筋</td></tr></table></div>
+<div><h2>抽查共同標準</h2><table><tr><th>項目</th><th>標準</th></tr>
+<tr><td>保護層，場鑄</td><td>受海水接觸、沖刷或飛沫 10 cm，其他 7.5 cm</td></tr>
+<tr><td>保護層，預鑄</td><td>受海水接觸、沖刷或飛沫 7 cm，其他 5 cm</td></tr>
+<tr><td>搭接錯開 25D 以上</td><td>#3 23.8、#4 31.8、#5 39.8、#6 47.8、#7 55.5、#8 63.5 cm</td></tr>
+<tr><td>綁紮</td><td>20 號鐵絲。間距小於 20 cm 可間隔綁，20 cm 以上每點都綁</td></tr>
+<tr><td>墊塊</td><td>#5 以上，間距 100 cm 以內</td></tr>
+<tr><td>裁切、彎轉</td><td>長度 ±25 mm</td></tr></table>
+<p style="margin-top:12px;font-size:14px;color:var(--mut)">出處：監造計畫表 7-5-1。圖上另有標示時照圖。動畫是教育訓練用，查驗以核定圖說為準。</p></div>
+</div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* SC03 沉箱：工信鋼筋施工圖核定版（115.01）圖 01～10，單位 cm */
+const SC=(()=>{
+/* SC03 沉箱鋼筋模型。單位 cm。x=長邊 0~2500，y=短邊 0~1512，z=高 0~1200。來源：工信 SC03 沉箱製作鋼筋施工圖核定版（115.01）圖01~10 */
+const L=2500,B=1512,H=1200,DIA={5:1.59,6:1.91};
+/* 編號: [號數, 分組, 單支加工長, 間距, 搭接cm, 圖號] */
+const M={
+S1:[6,'sl','1126＋1018＋1126','@20',60,'圖02、08'],S2:[5,'sl','539（立350＋平189）','插在S1中間',0,'圖02、04、08'],
+S3:[6,'sl','544（立350＋平194）','插在S1中間',0,'圖02、04、08'],S4:[5,'sl','302','插在S1中間',0,'圖02、08'],S5:[6,'sl','312','插在S1中間',0,'圖02、08'],
+S6:[6,'sl','1126＋1126','@20',60,'圖02、08'],S7:[5,'sl','539（立350＋平189）','插在S6中間',0,'圖02、03、08'],S8:[6,'sl','544（立350＋平194）','插在S6中間',0,'圖02、03、08'],
+S9:[5,'sl','302','插在S6中間',0,'圖02、08'],S14:[6,'sl','135（平105＋鉤30）','同S1',0,'圖02、08'],
+S10:[6,'su','1400＋1218','@20',78,'圖02、08'],S11:[6,'su','1218＋412','@20',78,'圖02、08'],S12:[6,'su','1400＋1018＋604','周邊1支',78,'圖02、08'],S13:[6,'su','1340','周邊1支',78,'圖02、08'],
+W1:[5,'ov','甲520＋365／乙520＋465','@20',50,'圖03、08'],W2:[5,'oh','463＋520×4＋363','@20',50,'圖03、08'],W3:[5,'oh','282','插在W2中間',0,'圖03、08'],W4:[5,'oh','302','插在W2中間',0,'圖03、08'],
+W5:[5,'iv','甲400＋520＋360／乙300＋520＋460','@20',50,'圖03、05、08'],W6:[5,'iv','350','插在W5中間',0,'圖03、05、08'],W7:[5,'ih','375＋520×4＋275','@20',50,'圖03、08'],
+W8:[5,'ih','179','插在主筋中間',0,'圖03、05、08'],W9:[5,'ih','302','插在主筋中間',0,'圖03、05、08'],
+W10:[5,'kv','400＋520＋360','每個凸榫2支',50,'圖04、09'],W11:[5,'kh','87（平20＋斜67）','@20',0,'圖04、05、08'],
+W12:[5,'ov','甲520＋365／乙520＋465','@20',50,'圖04、09'],W13:[5,'oh','377＋520×2＋325','@20',50,'圖04、09'],W14:[5,'oh','302','插在W13中間',0,'圖04、09'],W15:[5,'oh','179','插在W13中間',0,'圖04、09'],
+W16:[5,'ih','327＋520×2＋275','@20',50,'圖05、09'],
+P1:[5,'pv','甲400＋520＋390／乙300＋520＋490','@20',50,'圖06、07、09'],P2:[5,'pv','365','插在P1中間',0,'圖06、07、09'],P3:[5,'ph','390＋520×4＋260','@20',50,'圖06、09'],P4:[5,'ph','342＋520×2＋290','@20',50,'圖07、09'],
+H1:[6,'h','175','@20',0,'圖02、09'],H2:[6,'h','162','@20',0,'圖03、05、09'],H3:[6,'h','135','左右各@40，交錯',0,'圖03、05、06、07'],H4:[5,'h','105','每角@40，交錯',0,'圖06、07、09'],H5:[6,'h','165（圖09寫135）','左右各@40，交錯',0,'圖06、07、09'],
+B1:[6,'b','162','每艙9支（圖02排135支，數量表寫185支）',0,'圖02、09'],B2:[5,'b','87','每艙3列，垂直@120',0,'圖03、05、09'],B3:[5,'b','67','每艙3列，垂直@120',0,'圖06、07、09']};
+const G={sl:'底版下層筋',su:'底版上層筋',ov:'外層直筋',oh:'外層橫筋',iv:'內層直筋',ih:'內層橫筋',kv:'凸榫直筋',kh:'凸榫彎筋',pv:'隔牆直筋（兩層）',ph:'隔牆橫筋（兩層）',h:'托肩斜筋',b:'支撐筋'};
+/* 牆：軸向、中心線或外面 */
+const WALLS={A0:{n:'外牆A，進水孔3個那面',ax:'x',box:[0,2500,0,75]},A1:{n:'外牆A，進水孔2個那面',ax:'x',box:[0,2500,1437,1512]},
+B0:{n:'外牆B，圖左短邊（有凹槽）',ax:'y',box:[0,90,0,1512]},B1:{n:'外牆B，圖右短邊（有凹槽）',ax:'y',box:[2410,2500,0,1512]}};
+const PX=[531.5,1010.5,1489.5,1968.5],PY=[516.5,995.5];
+PY.forEach((c,i)=>WALLS['PA'+i]={n:'隔牆A'+(i+1)+(i?'，靠2孔面':'，靠3孔面'),ax:'x',box:[0,2500,c-38,c+38],c});
+PX.forEach((c,i)=>WALLS['PB'+i]={n:'隔牆B'+(i+1)+'（圖左數來第'+(i+1)+'道）',ax:'y',box:[c-38,c+38,0,1512],c});
+const rng=(a,n,s)=>Array.from({length:n},(_,i)=>a+i*s);
+const cells0=n=>rng(0,n,479);                                   /* 每艙起點差 479 */
+const X20=[0,1,2,3,4].map(i=>rng(72+479*i,23,20)),Y20=[0,1,2].map(i=>rng(57+479*i,23,20));
+const XC=PX.flatMap(c=>[c-6.5,c+6.5]),YC=PY.flatMap(c=>[c-6.5,c+6.5]);
+const X123=[...X20.flat(),...XC].sort((a,b)=>a-b),Y73=[...Y20.flat(),...YC].sort((a,b)=>a-b);
+const XO=[25,41,57,...X123,2443,2459,2475],XI=[57,...X123,2443],YO=[26,42,...Y73,1470,1486],YI=[42,...Y73,1470];
+const XM=X20.map(a=>a.slice(0,22).map(v=>v+10)),YM=Y20.map(a=>a.slice(0,22).map(v=>v+10));
+const Z61=[...rng(80,51,20),...rng(1100,10,10)],Z32=rng(90,32,20),Z51=rng(90,51,20);
+const near=(v,l)=>l.some(c=>Math.abs(v-c)<8);
+function build(){
+ const R=[];
+ const add=(m,w,ps,laps,o={})=>{const r={m,w:[].concat(w),p:ps,lap:laps||[],...o};R.push(r);return r};
+ /* 直線分段搭接：ax 軸、base 其他座標、iv 區間、off 錯開方向、hs/he 端部彎折向量 */
+ const bar=(m,w,ax,base,iv,off,o={})=>{
+  const d=DIA[M[m][0]],ps=[],laps=[],at=(v,k)=>{const q=[base[0]||0,base[1]||0,base[2]||0];q['xyz'.indexOf(ax)]=v;return q.map((c,i)=>c+off[i]*(k%2)*d)};
+  iv.forEach(([a,b],k)=>{let p=[at(a,k),at(b,k)];
+   if(k==0&&o.hs){let q=p[0];o.hs.forEach(v=>{q=q.map((c,i)=>c+v[i]);p.unshift(q)})}
+   if(k==iv.length-1&&o.he){let q=p[p.length-1];o.he.forEach(v=>{q=q.map((c,i)=>c+v[i]);p.push(q)})}
+   ps.push(p)});
+  for(let k=0;k<iv.length-1;k++){const a=iv[k+1][0],b=iv[k][1];laps.push({ax,lo:a,hi:b,s:[[at(a,k),at(b,k)],[at(a,k+1),at(b,k+1)]]})}
+  (o.ext||[]).forEach(e=>laps.push({ax,lo:e[0],hi:e[1],s:e[2],n:e[3]}));
+  return add(m,w,ps,laps,o)};
+ const mir=(iv,T)=>iv.map(([a,b])=>[T-b,T-a]).reverse();
+ const n6=.0;
+ /* 底版 */
+ YO.forEach((y,i)=>{const yi=i%2,a=[[26.8,751],[691,1709],[1649,2473.2]],iv=yi?a:mir(a,L);
+  bar('S1',['S'],'x',[0,y,12],iv,[0,1,0],{t:yi?'甲':'乙',leg:'x',hs:[[0,0,yi?398:298]],he:[[0,0,yi?298:398]],pos:'v'+y});
+  bar('S14',['S'],'x',[0,y,8],[[10,115]],[0,0,0],{hs:[[0,0,30]]});bar('S14',['S'],'x',[0,y,8],[[2385,2490]],[0,0,0],{he:[[0,0,30]]})});
+ YM.forEach((c,ci)=>c.forEach((y,k)=>{const six=ci!=1&&k>=5&&k<17;
+  [0,1].forEach(s=>bar(six?'S3':'S2',['S','B'+s],'x',[0,y,12],s?[[2475-(six?194:189),2473.2]]:[[26.8,25+(six?194:189)]],[0,0,0],s?{he:[[0,0,348]],pos:'v'+y}:{hs:[[0,0,348]],pos:'v'+y}));
+  const l=six?156:151;PX.forEach(p=>bar(six?'S5':'S4',['S'],'x',[0,y,12],[[p-l,p+l]],[0,0,0]))}));
+ XO.forEach((x,i)=>{const yi=i%2,a=[[11.8,736],[676,1500.2]],iv=yi?a:mir(a,B);
+  bar('S6',['S'],'y',[x,0,10],iv,[1,0,0],{t:yi?'甲':'乙',leg:'y',hs:[[0,0,yi?400:300]],he:[[0,0,yi?300:400]],pos:'v'+x})});
+ XM.forEach((c,ci)=>c.forEach((x,k)=>{const six=k>=5&&k<17,l=six?194:189;
+  [0,1].forEach(s=>bar(six?'S8':'S7',['S','A'+s],'y',[x,0,10],s?[[1502-l,1500.2]]:[[11.8,10+l]],[0,0,0],s?{he:[[0,0,350]],pos:'v'+x}:{hs:[[0,0,350]],pos:'v'+x}));
+  PY.forEach(p=>bar('S9',['S'],'y',[x,0,10],[[p-151,p+151]],[0,0,0]))}));
+ YI.forEach((y,i)=>{const t=i%2,a=[[10,1380],[1302,2490]];bar('S10',['S'],'x',[0,y,50],t?a:mir(a,L),[0,1,0],{t:t?'甲':'乙',hs:[[0,0,-30]],he:[[0,0,-30]]})});
+ const X127=[25,...XI,2475];
+ X127.forEach((x,i)=>{const t=(i+1)%2,a=[[10,1198],[1120,1502]];bar('S11',['S'],'y',[x,0,52],t?a:mir(a,B),[1,0,0],{t:t?'甲':'乙',hs:[[0,0,-30]],he:[[0,0,-30]]})});
+ [12,1500].forEach((y,s)=>bar('S12',['S'],'x',[0,y,48],[[12,1217],[1139,2157],[2079,2488]],[0,s?-1:1,0],{hs:[[0,s?-193:193,0]],he:[[0,s?-193:193,0]]}));
+ [12,2488].forEach((x,s)=>{const d=s?-1.91:1.91,e=(a,b)=>[a,b,[[[x,a,48],[x,b,48]],[[x+d,a,48],[x+d,b,48]]],'接S12'];
+  bar('S13',['S'],'y',[x+d,0,48],[[86,1426]],[0,0,0],{ext:[e(86,203),e(1309,1426)]})});
+ /* 外牆A、B 直筋 */
+ const up=(m,wall,ax,lat,fix,t,i)=>{ /* 接 S6/S1 立筋 */
+  const top=t?410:310,iv=t?[[355,875],[825,1190]]:[[255,775],[725,1190]],d=1.75,b=ax=='x'?[lat+d,fix,0]:[fix,lat+d,0],q=ax=='x'?[lat,fix]:[fix,lat];
+  bar(m,wall,'z',b,iv,ax=='x'?[-1,0,0]:[0,-1,0],{t:t?'甲':'乙',pos:'v'+lat,ext:[[top-55,top,[[[...q,top-55],[...q,top]],[[b[0],b[1],top-55],[b[0],b[1],top]]],m=='W1'?'接S6':'接S1']]})};
+ XO.forEach((x,i)=>{up('W1','A0','x',x,11.8,i%2,i);up('W1','A1','x',x,1500.2,(i+1)%2,i)});
+ YO.forEach((y,i)=>{up('W12','B0','y',y,26.8,i%2,i);up('W12','B1','y',y,2473.2,(i+1)%2,i)});
+ const j1=[[10,410],[360,880],[830,1190]],j2=[[10,310],[260,780],[730,1190]];
+ let c5=0;const w5=(w,x,y,al,pos)=>{const t=c5++%2;bar('W5',w,'z',[x,y,0],t?j2:j1,al,{t:t?'乙':'甲',pos:'v'+pos})};
+ [0,1].forEach(s=>{const y=s?1471.8:40.2;XI.forEach(x=>{const k=x==57?['B0',s]:x==2443?['B1',s]:0;w5(k?['A'+s,k[0]]:'A'+s,x==57?55.2:x==2443?2444.8:x,y,[1,0,0],k?(x+'c'):x)});XM.flat().forEach(x=>bar('W6','A'+s,'z',[x,y,0],[[10,360]],[0,0,0],{pos:'v'+x}))});
+ [0,1].forEach(s=>{const x=s?2444.8:55.2;Y73.forEach(y=>w5('B'+s,x,y,[0,1,0],y));YM.flat().forEach(y=>bar('W6','B'+s,'z',[x,y,0],[[10,360]],[0,0,0],{pos:'v'+y}))});
+ /* 橫筋 */
+ const D=47.4,ch=(a,f,n,e,T)=>{const v=[[a,a+f]];let p=a+f-50;for(let i=0;i<n;i++){v.push([p,p+520]);p+=470}v.push([T-e,T]);return v},a2=ch(10,375,4,275,2490),a7=ch(25,375,4,275,2475),aP=ch(25,375,4,245,2475),a13=ch(10,327,2,275,1502),a16=a13,Zo=[0,0,1];
+ [0,1].forEach(s=>{const y=s?1502:10,g=s?-1:1,yi=s?1470:42,hk=[[0,21*g,0],[D,D*g,0]],hk2=[[0,21*g,0],[-D,D*g,0]];
+  Z61.forEach((z,i)=>{const t=(i+s)%2;bar('W2','A'+s,'x',[0,y,z],t?mir(a2,L):a2,Zo,{t:t?'乙':'甲',hs:hk,he:hk2});bar('W7','A'+s,'x',[0,yi,z],t?mir(a7,L):a7,Zo,{t:t?'乙':'甲'})});
+  Z32.forEach(z=>{bar('W3','A'+s,'x',[0,y,z],[[10,204]],Zo,{hs:hk});bar('W3','A'+s,'x',[0,y,z],[[2296,2490]],Zo,{he:hk2});PX.forEach(p=>bar('W4','A'+s,'x',[0,y,z],[[p-151,p+151]],Zo))});
+  Z51.forEach(z=>{bar('W8','A'+s,'x',[0,yi,z],[[25,204]],Zo);bar('W8','A'+s,'x',[0,yi,z],[[2296,2475]],Zo);PX.forEach(p=>bar('W9','A'+s,'x',[0,yi,z],[[p-151,p+151]],Zo))});
+  const xo=s?2475:25,xi=s?2443:57,hb=[[50*g,0,0]];
+  Z61.forEach((z,i)=>{const t=(i+s)%2;bar('W13','B'+s,'y',[xo,0,z+1.8],t?mir(a13,B):a13,Zo,{t:t?'乙':'甲',hs:hb,he:hb});bar('W16','B'+s,'y',[xi,0,z+1.8],t?mir(a16,B):a16,Zo,{t:t?'乙':'甲'})});
+  Z32.forEach(z=>{bar('W15','B'+s,'y',[xo,0,z+1.8],[[10,189]],Zo);bar('W15','B'+s,'y',[xo,0,z+1.8],[[1323,1502]],Zo);PY.forEach(p=>bar('W14','B'+s,'y',[xo,0,z+1.8],[[p-151,p+151]],Zo))});
+  Z51.forEach(z=>{bar('W8','B'+s,'y',[xi,0,z+1.8],[[10,189]],Zo);bar('W8','B'+s,'y',[xi,0,z+1.8],[[1323,1502]],Zo);PY.forEach(p=>bar('W9','B'+s,'y',[xi,0,z+1.8],[[p-151,p+151]],Zo))});
+  /* 凸榫 */
+  const xk=s?2490:10;KEYS.forEach(c=>{[-11,11].forEach(o=>bar('W10','B'+s,'z',[xk+1.8*g,c+o,0],[[10,410],[360,880],[830,1190]],[0,Math.sign(o),0],{pos:'v'+(c+o)}));
+   Z61.forEach(z=>[-1,1].forEach((q,n)=>add('W11','B'+s,[[[xk,c-10*q,z+3.5+n*1.7],[xk,c+10*q,z+3.5+n*1.7],[xk+D*g,c+(10+D)*q,z+3.5+n*1.7]]])))});
+ });
+ /* 隔牆 */
+ let c1=0;const q1=[[10,380],[330,850],[800,1190]],q2=[[10,280],[230,750],[700,1190]];
+ const p1=(w,x,y,off,hk,pos)=>{const t=c1++%2;bar('P1',w,'z',[x,y,0],t?q2:q1,off,{t:t?'乙':'甲',hs:[hk],pos})};
+ const a4=a13;
+ PY.forEach((c,i)=>[-1,1].forEach(g=>{const y=c+4.8*g;
+  X123.forEach(x=>{const k=PX.findIndex(p=>Math.abs(p-x)<8);p1(k<0?'PA'+i:['PA'+i,'PB'+k],k<0?x:x+(x<PX[k]?1.7:-1.7),y,[1,0,0],[0,15*g,0],'v'+g+(k<0?x:'c'+i+k+(x<PX[k]?'a':'b')))});
+  XM.flat().forEach(x=>bar('P2','PA'+i,'z',[x,y,0],[[10,360]],[0,0,0],{hs:[[0,15*g,0]],pos:'v'+g+x}));
+  Z61.forEach((z,n)=>{const t=(n+(g>0))%2;bar('P3','PA'+i,'x',[0,c+6.5*g,z],t?mir(aP,L):aP,Zo,{t:t?'乙':'甲',hs:[[0,15*g,0]],he:[[0,15*g,0]]})})}));
+ PX.forEach((c,i)=>[-1,1].forEach(g=>{const x=c+4.8*g;
+  Y73.forEach(y=>{if(!near(y,PY))p1('PB'+i,x,y,[0,1,0],[15*g,0,0],'v'+g+y)});
+  YM.flat().forEach(y=>bar('P2','PB'+i,'z',[x,y,0],[[10,360]],[0,0,0],{hs:[[15*g,0,0]],pos:'v'+g+y}));
+  Z61.forEach((z,n)=>{const t=(n+(g>0))%2;bar('P4','PB'+i,'y',[c+6.5*g,0,z+1.7],t?mir(a4,B):a4,Zo,{t:t?'乙':'甲',hs:[[15*g,0,0]],he:[[15*g,0,0]]})})}));
+ /* 托肩 */
+ [0,1].forEach(s=>{const g=s?-1:1,Y=v=>s?B-v:v,X=v=>s?L-v:v;
+  X20.flat().forEach(x=>add('H1',['S','A'+s],[[[x+2,Y(12),134],[x+2,Y(12),109],[x+2,Y(107.5),13.5],[x+2,Y(122.5),13.5]]]));
+  Y20.flat().forEach(y=>add('H1',['S','B'+s],[[[X(27),y+2,134],[X(27),y+2,109],[X(122.5),y+2,13.5],[X(137.5),y+2,13.5]]]))});
+ const h5=(f,n)=>{const g=n%2?-1:1;return[[[-6.5*g,117],[-6.5*g,92],[72.5*g,13],[87.5*g,13]].map(f)]};
+ PY.forEach((c,i)=>X20.flat().forEach((x,n)=>add('H5',['S','PA'+i],h5(([d,z])=>[x+2,c+d,z],n))));
+ PX.forEach((c,i)=>Y20.flat().forEach((y,n)=>add('H5',['S','PB'+i],h5(([d,z])=>[c+d,y+2,z],n))));
+ Z61.forEach((z0,n)=>{const z=z0+3.6,e=n%2?-1:1;
+  [0,1].forEach(a=>[0,1].forEach(b=>{const X=v=>b?L-v:v,Y=v=>a?B-v:v;add('H2',['A'+a,'B'+b],[[[X(26),Y(126),z],[X(26),Y(101),z],[X(112.3),Y(14.7),z],[X(127.3),Y(14.7),z]]])}));
+  const h3=(w,f)=>add('H3',w,[[[e*77,14],[e*62,14],[-e*5.2,81.2],[-e*5.2,106.2]].map(f)]);
+  PX.forEach((p,k)=>[0,1].forEach(a=>h3(['A'+a,'PB'+k],([u,v])=>[p+u,a?B-v:v,z])));
+  PY.forEach((p,k)=>[0,1].forEach(b=>h3(['B'+b,'PA'+k],([u,v])=>[b?L-v-15:v+15,p+u,z])));
+  PX.forEach((p,k)=>PY.forEach((q,j)=>[[1,e],[-1,-e]].forEach(([a,b])=>add('H4',['PA'+j,'PB'+k],[[[p-5*a,q+64.5*b,z],[p-5*a,q+44.5*b,z],[p+44.5*a,q-5*b,z],[p+59.5*a,q-5*b,z]]]))))});
+ /* 支撐 */
+ const CX=rng(292,5,479),CY=rng(277,3,479),O3=[-120,0,120],ZB=rng(140,9,120);
+ CX.forEach(cx=>CY.forEach(cy=>O3.forEach(a=>O3.forEach(b=>{const x=cx+a+6,y=cy+b+6;add('B1','S',[[[x-15-21,y-21,17],[x-15,y,17],[x-15,y,47.5],[x+15,y,47.5],[x+15,y,17],[x+36,y+21,17]]])}))));
+ ZB.forEach(z0=>{const z=z0+5.4;
+  CX.forEach(cx=>O3.forEach(a=>{const x=cx+a+4;[0,1].forEach(s=>{const Y=v=>s?B-v:v;add('B2','A'+s,[[[x+30,Y(12.5),z],[x,Y(12.5),z],[x,Y(39.5),z],[x+30,Y(39.5),z]]])});PY.forEach((c,i)=>add('B3','PA'+i,[[[x+30,c-3.5,z],[x,c-3.5,z],[x,c+3.5,z],[x+30,c+3.5,z]]]))}));
+  CY.forEach(cy=>O3.forEach(a=>{const y=cy+a+4;[0,1].forEach(s=>{const X=v=>s?L-v:v;add('B2','B'+s,[[[X(27.5),y+30,z],[X(27.5),y,z],[X(54.5),y,z],[X(54.5),y+30,z]]])});PX.forEach((c,i)=>add('B3','PB'+i,[[[c-3.5,y+30,z],[c-3.5,y,z],[c+3.5,y,z],[c+3.5,y+30,z]]]))}))});
+ return R}
+const KEYS=[131,361,471,701,811,1041,1151,1381];
+
+return{M,G,build,KEYS,PX,PY}})();
+/* 構件資料。單位 m：x 沿碼頭、y 向上、z 往後線。號數、間距、尺寸的出處寫在每個構件的 src。
+   d:0 代表號數沒有對到位置；sch:1 代表排列為示意 */
+const DIA={0:.0127,3:.00953,4:.0127,5:.0159,6:.0191,7:.0222,8:.0254};
+const span=(a,b,sp)=>{const n=Math.max(1,Math.round((b-a)/sp));return Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)};
+const num=(a,b,n)=>Array.from({length:n},(_,i)=>n<2?(a+b)/2:a+(b-a)*i/(n-1));
+function maker(){const bars=[],conc=[];
+ const add=(m,s,...p)=>bars.push({m,s,p});
+ return{bars,conc,add,
+  /* 把 f(t) 的線沿 ts 排開 */
+  rep:(m,s,ts,f)=>ts.forEach(t=>add(m,s,...f(t))),
+  box:(s,x0,x1,y0,y1,z0,z1,o)=>conc.push({k:'box',s,b:[x0,x1,y0,y1,z0,z1],...o}),
+  /* 斷面 [z,y] 沿 x 拉長 */
+  ext:(s,x0,x1,pts,o)=>conc.push({k:'ext',s,x0,x1,pts,...o}),
+  cyl:(s,x0,x1,y,z,r,o)=>conc.push({k:'cyl',s,x0,x1,y,z,r,...o})}}
+const loop=p=>[...p,p[0]];
+/* 冠牆：封閉箍筋＋沿碼頭縱向筋 */
+function crown(k,ma,mb,s,c,X,sp){k.rep(ma,s,span(-X,X,sp),x=>loop(c).map(([z,y])=>[x,y,z]));
+ c.forEach((a,i)=>{const b=c[(i+1)%c.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.round(L/sp));for(let j=0;j<n;j++){const z=a[0]+(b[0]-a[0])*j/n,y=a[1]+(b[1]-a[1])*j/n;k.add(mb,s+1,[-X,y,z],[X,y,z])}})}
+/* 倒 U 形基座筋，雙向 */
+function hat(k,m,s,px,z0,z1,ty,ly,sp){k.rep(m,s,span(-px,px,sp),x=>[[x,ly,z0],[x,ty,z0],[x,ty,z1],[x,ly,z1]]);k.rep(m,s,span(z0,z1,sp),z=>[[-px,ly,z],[-px,ty,z],[px,ty,z],[px,ly,z]])}
+/* 雙曲柱下鋼筋籠 */
+function cage(k,s,lx,lz,y0,y1,nU,sp,nT,M){const x=lx/2,z=lz/2;k.rep(M[0],s,num(-sp*(nU-1)/2,sp*(nU-1)/2,nU),t=>[[t,y1,-z],[t,y0,-z],[t,y0,z],[t,y1,z]]);
+ k.rep(M[1],s,num(-z/3,z/3,M[3]),t=>[[-x,y1,t],[-x,y0,t],[x,y0,t],[x,y1,t]]);
+ k.rep(M[2],s+1,num(y0+.08,y1-.05,nT),y=>loop([[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z]]))}
+/* 開孔處斷開的版筋 */
+function slabBar(k,m,s,y,ax,t,a,b,h){const P=v=>ax=='x'?[v,y,t]:[t,y,v],c=ax=='x'?h.x:h.z,o=ax=='x'?h.z:h.x,r=(ax=='x'?h.rx:h.rz)+.04,q=(ax=='x'?h.rz:h.rx)+.04,d=Math.abs(t-o);
+ if(d>=q)return k.add(m,s,P(a),P(b));const w=h.sq?r:r*Math.sqrt(1-(d/q)**2);k.add(m,s,P(a),P(c-w));k.add(m,s,P(c+w),P(b))}
+function manhole(o,i,t,bt,tt,h){return k=>{const X=o[0]/2,Z=o[1]/2,H=o[2],c=.05,x=X-c,z=Z-c,sp=.2,top=tt?H-tt:H;
+ k.rep('B',0,span(-x,x,sp),a=>[[a,c,-z],[a,c,z]]);k.rep('B',0,span(-z,z,sp),a=>[[-x,c+.014,a],[x,c+.014,a]]);
+ const V=(a,b)=>k.add('V',1,[a,c,b],[a,H-c,b]);span(-x,x,sp).forEach(a=>{V(a,-z);V(a,z)});span(-z,z,sp).slice(1,-1).forEach(a=>{V(-x,a);V(x,a)});
+ k.rep('H',2,span(bt+.06,top-.06,sp),y=>loop([[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z]]));
+ if(tt){const y=H-c;span(-x,x,sp).forEach(a=>slabBar(k,'T',3,y,'z',a,-z,z,h));span(-z,z,sp).forEach(a=>slabBar(k,'T',3,y-.014,'x',a,-x,x,h))}
+ const S=tt?4:3;k.box(S,-X,X,0,bt,-Z,Z);k.conc.push({k:'ring',s:S,X,Z,t,y0:bt,y1:top});if(tt)k.conc.push({k:'lid',s:S,X,Z,y0:H-tt,y1:H,h})}}
+const mhMarks=(bar,tt)=>({B:{d:0,n:'底版筋',sp:'間距看圖',q:'圖上寫 '+bar},V:{d:0,n:'側壁直筋',sp:'間距看圖',q:'圖上寫 '+bar},H:{d:0,n:'側壁橫筋',sp:'間距看圖',q:'圖上寫 '+bar},...(tt?{T:{d:0,n:'頂版筋',sp:'間距看圖',q:'開孔處斷開，補強筋看圖'}}:{})});
+const mhSteps=tt=>[['底版筋',3,'排底版兩向鋼筋'],['側壁直筋',3,'直筋立起來'],['側壁橫筋',3.5,'橫筋一圈一圈往上綁'],...(tt?[['頂版筋',3,'頂版兩向鋼筋，人孔開口處斷開']]:[]),['澆置',3.5,'預鑄廠內澆置，實際分節製作'],['完成',2,'混凝土淡化，回頭看整組鋼筋']];
+const MH=(id,n,sub,o,i,t,bt,tt,h,bar,src,ask)=>({id,g:'後線公共設施',n,sub,src,sch:1,why:'圖上的號數已知，但號數各用在哪裡、間距多少沒有對到，這裡一律用 20 cm 示意，也只畫一層。',cover:'內側 2.5 cm、外側 5 cm',marks:mhMarks(bar,tt),steps:mhSteps(tt),make:manhole(o,i,t,bt,tt,h),ask});
+const rh=(x,z,r)=>({x,z,rx:r,rz:r});
+const ITEMS=[
+{id:'c150',g:'S04～S05 碼頭',n:'150T 雙曲柱鋼筋籠',sub:'沉箱堤面內',src:'CE-02 E-E 斷面、DG-04',cover:'10 cm（場鑄，受飛沫）',size:'堤面 EL.+5.00 m',
+ marks:{A:{d:8,n:'U 形主筋',sp:'11 支 @20',q:'11-#8@20 E.F.'},B:{d:8,n:'長向筋',sp:'4 支',q:'4-#8 E.F.'},C:{d:4,n:'箍筋',sp:'4 圈',q:'4-#4'}},
+ steps:[['主筋',4,'#8 主筋排在柱底板下方'],['箍筋',3,'4 圈 #4 箍筋由下往上綁'],['澆置',3.5,'先預埋螺栓及基座鋼板並校正，再澆置'],['完成',2,'和堤面鋼筋綁在一起，堤面最後一層是 EL.+4.50～+5.00 m']],
+ make:k=>{cage(k,0,2.06,1.1,-.84,-.06,11,.2,4,['A','B','C',4]);k.box(2,-2.4,2.4,-1.2,0,-1.2,1.6)},
+ note:'堤面本身也有鋼筋，配筋在 CD-10、CD-11，這裡還沒畫。',chk:['主筋 11 支、箍筋 4 圈點過','螺栓、基座鋼板先固定校正，澆置時不能跑掉']},
+{id:'fs',g:'S04～S05 碼頭',n:'防舷材基座 #5@20',sub:'水中不分離混凝土',src:'AF-11、AF-12、DG-03',sch:1,why:'#5@20 照圖。基座的寬、高、厚和植筋沒有抄到，尺寸先用寬 1.8、高 2.5、厚 0.5 m 示意。',cover:'10 cm（場鑄，海水接觸）',
+ marks:{V:{d:5,n:'直筋',sp:'@20',q:'#5@200'},H:{d:5,n:'橫筋',sp:'@20',q:'#5@200'}},steps:fenderSteps(0),make:fender(1.8,2.5,.2,0),chk:['固定螺栓放樣埋置，位置要正確','混凝土用 280 kgf/cm² 水中不分離混凝土，Ⅱ型水泥']},
+{id:'c35',g:'永久護岸',n:'冠牆與 35T 曲柱基座',sub:'#5@20',src:'AF-05、AF-06 B-B、DE-05 A-A',cover:'10 cm（DE-05 說明 2）',size:'畫 7 m 一段，冠牆頂 EL.+4.00 m',
+ marks:{A:{d:5,n:'冠牆箍筋',sp:'@20',q:'#5@20'},B:{d:5,n:'冠牆縱向筋',sp:'@20',q:'#5@20'},C:{d:5,n:'曲柱基座筋',sp:'@20',q:'伸入冠牆 50 cm'}},
+ steps:[['冠牆箍筋',5,'沿冠牆每 20 cm 立一圈'],['冠牆縱向筋',4,'沿碼頭方向穿縱向筋，綁在箍筋上'],['曲柱基座筋',4,'基座筋伸入冠牆 50 cm，和冠牆筋一起綁'],['澆置',4,'冠牆和基座一起澆，先澆到可以裝曲柱的高度'],['完成',2,'冠牆下方是預鑄方塊，只有吊筋']],
+ make:k=>{const c=[[.2,-2.34],[.2,-.19],[1.2,-.19],[2.22,-2.34]];crown(k,'A','B',0,c,3.4,.2);hat(k,'C',2,.6,.1,1.1,.11,-.69,.2);k.ext(3,-3.5,3.5,[[.1,-2.59],[.1,-.49],[0,-.39],[0,-.09],[1.3,-.09],[2.5,-2.59]]);k.box(3,-.7,.7,-.09,.21,0,1.2)},
+ chk:['基座筋伸入冠牆 50 cm，量得到才算','錨碇螺栓和錨碇板先校正再澆置']},
+{id:'c50',g:'永久護岸',n:'50T 直柱獨立基礎',sub:'#5@20 上、下層',src:'AF-10 A-A、說明 5',cover:'10 cm（AF-10 說明 5）',size:'6.4 × 6.4 × 2.0 m，下鋪 10 cm PC',
+ marks:{A:{d:5,n:'下層筋',sp:'兩向 @20',q:'#5@20'},B:{d:5,n:'上層筋',sp:'兩向 @20',q:'#5@20'},C:{d:5,n:'側面直筋',sp:'@20',q:'依舊頁的斷面畫，回圖確認'}},
+ steps:[['下層筋',4,'PC 上放墊塊，排兩向下層筋'],['側面筋',3,'四周直筋立起來'],['上層筋',4,'兩向上層筋，馬椅筋看施工圖'],['澆置',4,'螺栓連同直柱校正固定後再澆置'],['完成',2,'獨立基礎，在護岸法線後方 15 m']],
+ make:k=>{const a=3.1,yb=.1,yt=1.9;for(const[m,s,y]of[['A',0,yb],['B',2,yt]]){k.rep(m,s,span(-a,a,.2),x=>[[x,y,-a],[x,y,a]]);k.rep(m,s,span(-a,a,.2),z=>[[-a,y+.016,z],[a,y+.016,z]])}span(-a,a,.2).forEach(t=>{[-a,a].forEach(e=>{k.add('C',1,[t,yb,e],[t,yt,e]);k.add('C',1,[e,yb,t],[e,yt,t])})});k.box(3,-3.2,3.2,0,2,-3.2,3.2);k.box(-1,-3.3,3.3,-.1,0,-3.3,3.3)},
+ chk:['上、下層都要量間距','上層筋要有支撐，踩過以後高度不能掉']},
+MH('mA1','電力人孔 A1 型','180 × 150 × 180',[2.2,1.9,2.6],0,.2,.25,.2,rh(0,0,.65),'#3、#4、#5','BH9-03',''),
+MH('mA0','高壓電力人孔 A0 型','180 × 100 × 180',[2.16,1.36,2.6],0,.18,.25,.2,rh(0,0,.52),'#3、#4、#5','BH9-04、CG-10',''),
+MH('mHH','高壓手孔','150 × 90 × 120',[1.74,1.14,1.52],0,.12,.12,.2,rh(0,0,.3),'#4、#5','CG-11','CG-11 指定 SD280W，進場要對鋼筋的種類符號。'),
+MH('mLH','低壓手孔','120 × 80 × 90',[1.42,1.02,1.17],0,.11,.12,.15,rh(0,0,.3),'#4、#5','BH9-05、CG-12','圖上寫 #4、#5，送審寫 #3、#4，要請廠商對製造圖說明。'),
+MH('mTA','電信 #A 人孔','210 × 100 × 180',[2.36,1.26,2.25],0,.13,.15,.13,rh(0,0,.55),'#3、#4、#5','BH9-06',''),
+MH('mTB','電信大型 B 手孔','120 × 60 × 140',[1.4,.8,1.55],0,.1,.1,0,rh(0,0,.3),'#3','BH9-07',''),
+{id:'lamp',g:'後線公共設施',n:'道路燈柱基礎',sub:'12-#5、#3@20',src:'BH9-02 燈柱基礎詳圖、A-A',cover:'9 cm（BH9-02）',size:'100 × 100 × 250 cm',
+ marks:{A:{d:5,n:'外層主筋',sp:'12 支',q:'12-#5'},B:{d:3,n:'外層箍筋',sp:'@20',q:'#3@200，12 圈'},C:{d:5,n:'上部內層主筋',sp:'8 支',q:'8-#5'},D:{d:3,n:'上部內層箍筋',sp:'3 圈 @20',q:'3-#3@200'}},
+ steps:[['外層主筋',3,'12 支 #5，四面各 4 支'],['外層箍筋',3.5,'#3 箍筋每 20 cm 一圈'],['上部內層',3.5,'上段再加 8-#5 和 3 圈 #3'],['澆置',3.5,'錨碇螺栓固定好再澆置，外露 15 cm'],['完成',2,'只適用道路照明燈柱']],
+ make:k=>{const a=.41;for(const x of num(-a,a,4))for(const z of num(-a,a,4))if(Math.abs(x)==a||Math.abs(z)==a)k.add('A',0,[x,.09,z],[x,2.26,z]);k.rep('B',1,num(.12,2.24,12),y=>{const e=a+.013;return loop([[-e,y,-e],[e,y,-e],[e,y,e],[-e,y,e]])});const b=.163;for(const x of num(-b,b,3))for(const z of num(-b,b,3))if(x||z)k.add('C',2,[x,1.7,z],[x,2.41,z]);k.rep('D',2,[1.98,2.18,2.38],y=>{const e=b+.013;return loop([[-e,y,-e],[e,y,-e],[e,y,e],[-e,y,e]])});k.box(3,-.5,.5,0,2.35,-.5,.5);k.box(3,-.253,.253,2.35,2.5,-.253,.253)},
+ note:'內層筋的長度沒有抄到，先畫 0.7 m。',ask:'箍筋支數兩處不同：立面寫 12-#3，A-A 斷面寫 13-#3。基礎高出路面，詳圖寫 15 cm，示意圖寫 5 cm。模型用 12 圈、15 cm。',chk:['主筋 12 支、上部內層 8 支','錨碇螺栓 4 支，頂端外露 15 cm']},
+{id:'equip',g:'後線公共設施',n:'水電設備基礎',sub:'#4@20、#3@20',src:'BH8-01、BH8-02',sch:1,why:'號數和間距照圖。哪一向用 #4、哪一向用 #3，還有層數，沒有抄到，先畫一層。',cover:'7.5 cm（場鑄，其他部份）',size:'120 × 90 × 30 cm，下鋪 10 cm PC',
+ marks:{A:{d:4,n:'短向筋',sp:'@20',q:'#4@20'},B:{d:3,n:'長向筋',sp:'@20',q:'#3@20'}},steps:[['#4 鋼筋',3,'PC 打好後放墊塊，排 #4'],['#3 鋼筋',3,'另一向排 #3，交叉點綁好'],['澆置',3,'280 kgf/cm² 混凝土，高出地面 20 cm'],['完成',2,'回頭看鋼筋位置']],
+ make:k=>{k.rep('A',0,span(-.525,.525,.2),x=>[[x,.2,-.375],[x,.075,-.375],[x,.075,.375],[x,.2,.375]]);k.rep('B',1,span(-.375,.375,.2),z=>[[-.525,.086,z],[.525,.086,z]]);k.box(2,-.6,.6,0,.3,-.45,.45);k.box(-1,-.65,.65,-.1,0,-.5,.5)},chk:['兩個方向的號數不同，別放反']},
+{id:'rcp8',g:'後線公共設施',n:'RCP 管座 φ800',sub:'13-#4、#4@20',src:'BE-10「80∮」RCP 管承斷面圖',cover:'7.5 cm（場鑄，其他部份）',size:'底寬 110 cm，管底厚 15 cm',
+ marks:{A:{d:4,n:'橫向筋',sp:'@20',q:'#4@20'},B:{d:4,n:'縱向筋',sp:'13 支',q:'13-#4'}},steps:cradleSteps(13),make:cradle(1.1,.48,13),note:'管座高度和 13 支縱向筋的位置沒有抄到，先平均排開。'},
+{id:'rcp6',g:'後線公共設施',n:'RCP 管座 φ600',sub:'11-#4、#4@20',src:'BE-08「60∮」RCP 管承斷面圖',cover:'7.5 cm（場鑄，其他部份）',size:'底寬 90 cm',
+ marks:{A:{d:4,n:'橫向筋',sp:'@20',q:'#4@20'},B:{d:4,n:'縱向筋',sp:'11 支',q:'11-#4'}},steps:cradleSteps(11),make:cradle(.9,.387,11),note:'管底厚度沒有抄到，先跟 φ800 一樣用 15 cm。'},
+{id:'duct',g:'後線公共設施',n:'電管包覆底部筋',sub:'#3@30',src:'BH9-08 管路埋設標準圖；間距依監造抽查表 7-5-19',cover:'鋼筋在底部 6.5 cm 內',size:'4 吋管 6 支，寬 66 cm',
+ marks:{A:{d:3,n:'橫向筋',sp:'@30',q:'#3@30cm'},B:{d:3,n:'縱向筋',sp:'@30',q:'支數看圖，先畫 3 支'}},steps:[['底部鋼筋',3.5,'級配底層上放墊塊，排 #3'],['排管',2.5,'電管放在隔離板上，鍍鋅鐵線綁好'],['澆置',3.5,'140 kgf/cm² 混凝土包覆'],['完成',2,'包覆頂上方 15 cm 以上鋪警示帶']],
+ make:k=>{k.rep('A',0,span(-1.4,1.4,.3),x=>[[x,.05,-.27],[x,.05,.27]]);k.rep('B',0,num(-.24,.24,3),z=>[[-1.45,.06,z],[1.45,.06,z]]);for(const y of[.15,.31])for(const z of[-.17,0,.17])k.cyl(1,-1.6,1.6,y,z,.057,{c:'pipe'});k.box(2,-1.5,1.5,0,.44,-.33,.33);k.box(-1,-1.5,1.5,-.1,0,-.38,.38)},note:'包覆高度沒有抄到，先畫 44 cm。',chk:['底部鋼筋間距 30 cm','管子要用隔離板固定，澆置不能浮起來']},
+{id:'kerb',g:'後線公共設施',n:'預鑄緣石',sub:'6-#3、#3@15',src:'BC-11 預鑄緣石詳圖',cover:'5 cm（預鑄，其他部份），以圖為準',size:'每塊長 149 cm，高 30，底寬 20、頂寬 15 cm',
+ marks:{A:{d:3,n:'箍筋',sp:'@15',q:'#3@15'},B:{d:3,n:'縱向筋',sp:'6 支',q:'6-#3'}},steps:[['箍筋',3,'#3 箍筋每 15 cm 一圈'],['縱向筋',3,'穿 6 支 #3 縱向筋'],['澆置',3,'預鑄廠用鋼模或清水模板澆置'],['完成',2,'SD280 或 SD280W']],
+ make:k=>{const c=[[-.065,.035],[-.065,.265],[.02,.265],[.065,.2],[.065,.035]];k.rep('A',0,span(-.7,.7,.15),x=>loop(c).map(([z,y])=>[x,y,z]));[[-.055,.045],[.055,.045],[-.055,.15],[.055,.15],[-.055,.255],[.015,.255]].forEach(([z,y])=>k.add('B',1,[-.71,y,z],[.71,y,z]));k.ext(2,-.745,.745,[[-.1,0],[-.1,.3],[.05,.3],[.1,.25],[.1,0]])},note:'保護層照圖上斷面放會擠，箍筋位置先示意。'},
+{id:'kerb2',g:'後線公共設施',n:'人行道側緣石',sub:'#3@15',src:'BC-11 人行道側緣石詳圖',cover:'7.5 cm（場鑄，其他部份），以圖為準',size:'壁厚 20、高 40，基腳寬 50、厚 20 cm',
+ marks:{A:{d:3,n:'L 形筋',sp:'@15',q:'#3@15'},B:{d:3,n:'縱向筋',sp:'@15',q:'#3@15'}},steps:[['L 形筋',3.5,'每 15 cm 一支，彎進基腳'],['縱向筋',3,'縱向筋綁在 L 形筋上'],['澆置',3,'場鑄 280 kgf/cm²'],['完成',2,'伸縮縫約 20 m 一處']],
+ make:k=>{k.rep('A',0,span(-.95,.95,.15),x=>[[x,.52,-.15],[x,.06,-.15],[x,.06,.2]]);[[-.139,.2],[-.139,.35],[-.139,.5],[-.139,.071],[.02,.071],[.17,.071]].forEach(([z,y])=>k.add('B',1,[-.96,y,z],[.96,y,z]));k.ext(2,-1,1,[[-.25,0],[-.25,.6],[-.05,.6],[-.05,.2],[.25,.2],[.25,0]]);k.box(-1,-1,1,-.05,0,-.3,.3)},note:'彎折形狀和層數沒有抄到，先畫一層 L 形筋；高 40 cm 先當成基腳以上的高度。'},
+{id:'sc03',g:'南一碼頭',n:'SC03 沉箱',sub:'整座 25.0 × 15.12 × 12 m',src:'工信 SC03 沉箱製作鋼筋施工圖核定版（115 年 1 月）圖 01～10',cover:'外牆外側 10、內側 8；隔牆 6；底版底面 10、頂面 8 cm',size:'9 座同型，含凸榫、托肩、隔牆',sc:1,
+ steps:[['底版下層筋',5,'S1～S9、S14，部分沿外牆彎上來當立筋'],['支撐筋',2.5,'B1 撐住上層筋'],['底版上層筋',4,'S10～S13'],['插牆筋、托肩筋',5,'內層牆筋、隔牆筋先插進底版'],['底版澆置',3,'澆到 60 cm'],['滑模上升',18,'牆身每次澆 40 cm、升 40 cm，直筋接續、橫筋往上綁'],['完成',3,'粉紅色是搭接段。要細看每公尺，用「監造查驗工具」']],
+ ask:'施工圖有幾處要先問清楚：W10 凸榫直筋的搭接都在同一高度；W13、W16、P4 的兩段搭接只隔 2 cm；B1 支撐筋排出來 135 支，數量表寫 185 支。',chk:['搭接 #5 牆筋互搭 50 cm，底版 #6 是 60、78 cm','相鄰搭接錯開 25D 以上','吊鋼筋時人員在平台下方；吊離滑動模板時平台上不能有人']},
+{id:'slot',g:'南一碼頭',n:'沉箱海側榫槽鋼筋籠',sub:'每槽 20-#6、#4@15',src:'ED-07 平面、A-A；ED-04 說明 4②、7',cover:'以 ED-07 為準',size:'榫槽 0.40 × 2.00 m，EL−8.50～±0.00 m。畫面先拉近看上段',vy:[-3.4,.2],
+ marks:{A:{d:6,n:'主筋',sp:'每籠 10 支',q:'每槽 20-#6'},B:{d:4,n:'箍筋',sp:'@15',q:'#4@15'}},steps:[['主筋',4,'一個榫槽兩組鋼筋籠，每籠 10 支 #6'],['箍筋',5,'#4 箍筋每 15 cm 一圈，在岸上綁好'],['水中澆置',4,'吊放後用特密管水中澆置'],['完成',2,'完成後蓋板馬上蓋回去']],
+ make:k=>{for(const z0 of[-.85,.15]){for(const x of[-.11,.11])for(const z of num(z0,z0+.7,5))k.add('A',0,[x,-8.4,z],[x,-.1,z]);k.rep('B',1,span(-8.35,-.15,.15).reverse(),y=>loop([[-.126,y,z0-.016],[.126,y,z0-.016],[.126,y,z0+.716],[-.126,y,z0+.716]]))}k.box(2,-.2,.2,-8.5,0,-1,1);for(const s of[-1,1])k.box(-1,s<0?-1:.2,s<0?-.2:1,-9.5,2.5,-1.5,1.5)},
+ chk:['吊放要垂直，不能碰破濾布筒','吊放中籠子下方淨空，放妥、吊鉤離開後人員才靠近']},
+{id:'c70',g:'南一碼頭',n:'冠牆與 70T 雙曲柱',sub:'冠牆 #6@20、籠 #7',src:'ED-12 E-E、F-F；ED-14 A-A、B-B；EB-04',cover:'10 cm（場鑄，受飛沫）',size:'畫 7.6 m 一段，基座 250 × 150 cm',
+ marks:{A:{d:6,n:'冠牆箍筋',sp:'@20',q:'#6@20'},B:{d:6,n:'冠牆縱向筋',sp:'@20',q:'#6@20'},C:{d:6,n:'基座筋',sp:'@20',q:'伸入冠牆 80 cm'},D:{d:7,n:'柱下 U 形主筋',sp:'12 支 @15',q:'12-#7@15'},E:{d:7,n:'柱下長向筋',sp:'2 支',q:'2-#7'},F:{d:4,n:'柱下箍筋',sp:'7 圈',q:'7-#4'}},
+ steps:[['冠牆箍筋',5,'前段高、後段低，兩組箍筋交疊'],['冠牆縱向筋',4,'沿碼頭方向穿縱向筋'],['柱下鋼筋籠',3.5,'12-#7@15 和 2-#7'],['柱下箍筋',3,'7 圈 #4'],['基座筋',3.5,'伸入冠牆 80 cm，一起綁'],['澆置',4,'M45 螺栓 16 支和基座鋼板先預埋校正，再第一次澆置'],['完成',2,'冠牆下方是 210 kgf/cm² 堤面及封頂混凝土，圖上沒有配筋']],
+ make:k=>{const X=3.7;crown(k,'A','B',0,[[.1,-2.12],[.1,-.32],[2.9,-.32],[2.9,-2.12]],X,.2);crown(k,'A','B',0,[[2.1,-2.1],[2.1,-1.32],[5.4,-1.32],[5.4,-2.1]],X,.2);const n=k.bars.length,z=.75,mv=()=>{for(let i=n;i<k.bars.length;i++)k.bars[i].p.forEach(p=>{p[2]+=z})};cage(k,2,1.75,.62,-.95,-.1,12,.15,7,['D','E','F',2]);mv();hat(k,'C',4,1.15,.1,1.4,-.02,-1.12,.2);k.ext(5,-3.8,3.8,[[0,-2.22],[0,-.22],[3,-.22],[3,-1.22],[5.5,-1.22],[5.5,-2.22]]);k.box(5,-1.25,1.25,-.22,.08,0,1.5)},chk:['基座筋伸入冠牆 80 cm','柱下籠 12 支 #7、7 圈 #4 點過']},
+{id:'s21',g:'南一碼頭',n:'S21 沉箱堤面',sub:'#8@20、#6@20',src:'ED-14 C-C',cover:'10 cm（場鑄，受飛沫）',size:'585 × 150 cm 斷面，畫 5 m 一段',
+ marks:{A:{d:8,n:'箍筋',sp:'@20',q:'#8@20'},B:{d:6,n:'沿碼頭縱向筋',sp:'@20',q:'#6@20'}},steps:[['#8 鋼筋',5,'垂直碼頭方向，每 20 cm 一圈'],['#6 鋼筋',4,'沿碼頭方向穿 #6'],['澆置',4,'平的堤面，和冠牆型式不一樣'],['完成',2,'只有 S21 沉箱上面那一座雙曲柱是這種堤面']],
+ make:k=>{crown(k,'A','B',0,[[.1,.1],[.1,1.4],[5.75,1.4],[5.75,.1]],2.4,.2);k.box(2,-2.5,2.5,0,1.5,0,5.85)},ask:'#8 和 #6 各走哪一向沒有抄到，這裡先假設粗的垂直碼頭，要對 ED-14 確認。',sch:1,why:'號數和間距照圖，方向是假設的。'},
+{id:'fc',g:'南一碼頭',n:'防舷材基座 C',sub:'#6@20，39 處',src:'ED-13 防舷材基座 C',cover:'10 cm（場鑄，海水接觸）',size:'寬 1.8 × 高 2.5 m，基座底 EL.±0.00 m',marks:fenderMarks(6),steps:fenderSteps(1),make:fender(1.8,2.5,.2,1),note:'用在 SC01、SC03 沉箱。基座厚度、植筋間距和埋深沒有抄到，先用厚 0.5 m、每 40 cm 一支示意。',chk:['植筋孔清乾淨，埋深、拉拔照圖和規範','水中不分離混凝土 280 kgf/cm²，Ⅱ型水泥']},
+{id:'fd',g:'南一碼頭',n:'防舷材基座 D',sub:'#7@20，3 處',src:'ED-13 防舷材基座 D',cover:'10 cm（場鑄，海水接觸）',size:'寬 1.8 × 高 4.0 m',marks:fenderMarks(7),steps:fenderSteps(1),make:fender(1.8,4,.2,1),note:'用在 S21 沉箱。基座厚度、植筋間距和埋深沒有抄到，先用厚 0.5 m、每 40 cm 一支示意。',chk:['植筋孔清乾淨，埋深、拉拔照圖和規範','和基座 C 號數不同，進場別混用']}
+];
+function fenderMarks(d){return{D:{d,n:'植筋',sp:'間距看圖',q:'植筋 #'+d},V:{d,n:'直筋',sp:'@20',q:`#${d}@200`},H:{d,n:'橫筋',sp:'@20',q:`#${d}@200`}}}
+function fenderSteps(dw){return[...(dw?[['植筋',3,'在沉箱壁上鑽孔、清孔、植筋']]:[]),['直筋',3,'直筋每 20 cm 一支'],['橫筋',3.5,'橫筋每 20 cm 一支，由下往上綁'],['水中澆置',3.5,'280 kgf/cm² 水中不分離混凝土'],['完成',2,'防舷材的固定螺栓要對準']]}
+function fender(w,h,sp,dw){return k=>{const x=w/2-.1,T=.5,s=dw?1:0;if(dw)num(-.6,.6,4).forEach(a=>span(.25,h-.25,.4).forEach(y=>k.add('D',0,[a,y,.25],[a,y,-.4])));
+ k.rep('V',s,span(-x,x,sp),a=>[[a,.1,-.4],[a,.1,-.1],[a,h-.1,-.1],[a,h-.1,-.4]].map(([p,q,r])=>[p,q,r]));k.rep('H',s+1,span(.12,h-.12,sp),y=>[[-x,y,-.12],[x,y,-.12]]);k.box(s+2,-w/2,w/2,0,h,-T,0);k.box(-1,-w/2-.7,w/2+.7,-.7,h+.5,0,.5)}}
+function cradleSteps(n){return[['橫向筋',3.5,'#4 橫向筋每 20 cm 一支，兩端往上彎'],['縱向筋',3.5,`沿管線方向 ${n} 支 #4`],['放管',2.5,'管子承插到位，高程對好'],['澆置',3.5,'管座 280 kgf/cm² 混凝土'],['完成',2,'管線順直、管座密實']]}
+function cradle(w,r,n){return k=>{const c=.075,z=w/2-c,t=.15,H=.42,yc=t+r;k.rep('A',0,span(-1.1,1.1,.2),x=>[[x,H-c,-z],[x,c,-z],[x,c,z],[x,H-c,z]]);const L=2*(H-2*c)+2*z;num(0,L,n).forEach(s=>{const a=H-2*c;let p=s<=a?[H-c-s,-z+.013]:s<=a+2*z?[c+.013,-z+s-a]:[c+(s-a-2*z),z-.013];k.add('B',1,[-1.15,p[0],p[1]],[1.15,p[0],p[1]])});
+ k.cyl(2,-1.35,1.35,yc,0,r,{c:'pipe'});const q=[[-w/2,0],[-w/2,H]],a=Math.acos((yc-H)/r);for(let i=0;i<=20;i++){const u=-a+2*a*i/20;q.push([Math.sin(u)*r,yc-Math.cos(u)*r])}q.push([w/2,H],[w/2,0]);k.ext(3,-1.2,1.2,q)}}
+const N=(()=>{
+/* 各工項鋼筋：單位 m（x 沿碼頭或管溝、y 向上、z 往後線）。數字一律照設計圖標註 */
+const span=(a,b,s)=>{const n=Math.max(1,Math.round((b-a)/s));return Array.from({length:n+1},(_,i)=>a+(b-a)*i/n)},num=(a,b,n)=>Array.from({length:n},(_,i)=>n<2?(a+b)/2:a+(b-a)*i/(n-1));
+function maker(){const bars=[],conc=[],add=(m,...p)=>bars.push({m,p}),k={bars,conc,add,
+ rep:(m,ts,f)=>ts.forEach(t=>add(m,...f(t))),
+ box:(x0,x1,y0,y1,z0,z1,o)=>conc.push({k:'box',b:[x0,x1,y0,y1,z0,z1],...o}),
+ ext:(X,pts,o)=>conc.push({k:'ext',x0:-X,x1:X,pts,...o}),
+ cyl:(X,y,z,r)=>conc.push({k:'cyl',x0:-X,x1:X,y,z,r,c:1}),
+ ring:(X,Z,t,y0,y1)=>conc.push({k:'ring',X,Z,t,y0,y1}),
+ /* 斷面 [z,y] 折線：hoop 沿 x 排、lon 沿折線排縱向筋 */
+ hoop:(m,P,X,s,open)=>k.rep(m,span(-X,X,s),x=>(open?P:[...P,P[0]]).map(([z,y])=>[x,y,z])),
+ lon:(m,P,X,s,open)=>{const n=open?P.length-1:P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%P.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),q=Math.max(1,Math.round(L/s));for(let j=0;j<q+(open&&i==n-1?1:0);j++)add(m,[-X,a[1]+(b[1]-a[1])*j/q,a[0]+(b[0]-a[0])*j/q],[X,a[1]+(b[1]-a[1])*j/q,a[0]+(b[0]-a[0])*j/q])}},
+ pt:(m,L,X)=>L.forEach(([z,y])=>add(m,[-X,y,z],[X,y,z])),
+ mat:(m,ax,x,z,y,s)=>ax=='x'?k.rep(m,span(...z,s),t=>[[x[0],y,t],[x[1],y,t]]):k.rep(m,span(...x,s),t=>[[t,y,z[0]],[t,y,z[1]]]),
+ /* 方形一圈：vert 直筋沿周長排，rings 橫筋一圈一圈 */
+ vert:(m,x,z,y0,y1,s)=>{span(-x,x,s).forEach(a=>[-z,z].forEach(e=>add(m,[a,y0,e],[a,y1,e])));span(-z,z,s).slice(1,-1).forEach(a=>[-x,x].forEach(e=>add(m,[e,y0,a],[e,y1,a])))},
+ rings:(m,x,z,ys)=>k.rep(m,ys,y=>[[-x,y,-z],[x,y,-z],[x,y,z],[-x,y,z],[-x,y,-z]])};return k}
+/* 溝、箱涵、井、池的共用畫法 */
+const rect=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]];
+function ditch(w,H){return k=>{const W=w/2+.2,c=.05,z=W-c,X=1.2;k.hoop('A',[[-z+.12,H-c],[-z,H-c],[-z,c],[z,c],[z,H-c],[z-.12,H-c]],X,.15,1);k.lon('B',[[-z,H-.18],[-z,c+.016],[z,c+.016],[z,H-.18]],X,.2,1);k.hoop('C',[[-z,H-.075],[z,H-.075]],X,.15,1);k.lon('D',[[-z+.06,H-.09],[z-.06,H-.09]],X,DTOP,1);
+ const r=w/2,p=[[-W,0],[-W,H],[W,H],[W,0]],h=[[-r,H-.2]];for(let i=0;i<=16;i++){const a=Math.PI+Math.PI*i/16;h.push([Math.cos(a)*r,.2+r+Math.sin(a)*r])}h.push([r,H-.2]);k.conc.push({k:'ext',x0:-X-.06,x1:X+.06,pts:p,hole:h});k.box(-X-.06,X+.06,-.15,0,-W-.05,W+.05,{pre:1})}}
+let DTOP=.1;
+function culvert(k){const o=1.2,X=1.2,q=rect(-o,o,.1,2.5),i=rect(-1.1,1.1,.2,2.4);k.hoop('A',q,X,.15);k.hoop('A',i,X,.15);k.lon('B',q.map(([a,b])=>[a*.987,b+(b<1?.016:-.016)]),X,.2);k.lon('B',i,X,.2);for(const s of[-1,1]){k.hoop('C',[[s*1.2,.62],[s*.62,.1]],X,.15,1);k.hoop('C',[[s*1.2,1.98],[s*.62,2.5]],X,.15,1)}
+ k.conc.push({k:'ext',x0:-1.3,x1:1.3,pts:rect(-1.3,1.3,0,2.6),hole:[[-.8,.3],[.8,.3],[1,.5],[1,2.1],[.8,2.3],[-.8,2.3],[-1,2.1],[-1,.5]]});k.box(-1.3,1.3,-.3,0,-1.4,1.4,{pre:1})}
+function pit(w,d,H,o){return k=>{const X=w/2+.2,Z=d/2+.2,c=.05,T=H+.25,x=X-c,z=Z-c,xi=X-.15,zi=Z-.15;
+ if(o.t5){k.vert('A',x,z,.05,T-c,.2);k.vert('A',xi,zi,.05,T-.2,.2);k.rings('B',x-.016,z-.016,span(.3,T-.12,.2));k.rings('B',xi+.016,zi+.016,span(.3,T-.3,.2));for(const y of[.06,.19]){k.mat('C','x',[-x,x],[-z,z],y,.2);k.mat('C','z',[-x,x],[-z,z],y+.016,.2)}
+  for(const y of[T-.06,T-.19]){k.mat('D','z',[-x,x-.72],[-z,z],y,.2);k.mat('D','x',[-x,x],[-z,z-.72],y-.016,.2)}}
+ else{k.vert('A',x,z,.05,T-c,.1);k.vert('B',xi,zi,.05,T-.16,.2);k.rings('C',x-.013,z-.013,span(.3,T-.1,.2));k.rings('C',xi+.013,zi+.013,span(.3,T-.2,.2));
+  k.mat('D','x',[-x,x],[-z,z],.06,.1);k.mat('D','z',[-x,x],[-z,z],.073,.1);k.mat('E','x',[-x,x],[-z,z],.19,.2);k.mat('E','z',[-x,x],[-z,z],.203,.2);
+  for(const s of[-1,1]){k.rep('F',span(-z,z,.2),t=>[[s*x,.42,t],[s*(x-.36),.06,t]]);k.rep('F',span(-x,x,.2),t=>[[t,.42,s*z],[t,.06,s*(z-.36)]])}}
+ k.box(-X,X,0,.25,-Z,Z);k.ring(X,Z,.2,.25,T);k.box(-X-.05,X+.05,-.2,0,-Z-.05,Z+.05,{pre:1})}}
+function tank(k){const X=2.6,o=1.65,H=3.4,y0=.1;const S=s=>[[s*o,y0],[s*o,H-.1]],I=s=>[[s*(o-.2),y0],[s*(o-.2),H-.42]];
+ for(const s of[-1,1]){k.hoop('A',S(s),X,.1,1);k.hoop('A',I(s),X,.1,1);k.lon('B',[[s*(o-.016),.5],[s*(o-.016),H-.15]],X,.2,1);k.lon('B',[[s*(o-.184),.5],[s*(o-.184),H-.45]],X,.2,1)}
+ for(const y of[.1,.3]){k.mat('C','z',[-X,X],[-o,o],y,.1);k.mat('D','x',[-X,X],[-o,o],y+.016,.2)}
+ for(const x of[-.05,.05]){k.rep('E',span(-1.3,.85,.15),z=>[[x,.1,z],[x,2.5,z]]);k.rep('F',span(.5,2.45,.2),y=>[[x*1.3,y,-1.4],[x*1.3,y,.85]])}
+ k.ext(X+.1,[[-1.75,0],[-1.75,H],[-1.5,H],[-1.5,H-.3],[-1.35,H-.3],[-1.35,.4],[1.35,.4],[1.35,H-.3],[1.5,H-.3],[1.5,H],[1.75,H],[1.75,0]]);k.box(-.15,.15,.4,2.6,-1.35,.85);k.box(-X-.1,X+.1,-.4,0,-1.85,1.85,{pre:1})}
+function beam(L,w,h,n,c,side,hk){return k=>{const z=w/2-c,X=L/2-.08;k.hoop('A',rect(-z,z,c,h-c),X,.2);for(const y of[c+.016,h-c-.016])k.pt('B',num(-z+.016,z-.016,n).map(a=>[a,y]),X);if(side)for(const s of[-1,1])k.pt('C',num(c,h-c,side+2).slice(1,-1).map(y=>[s*(z-.016),y]),X);
+ const hx=L*.25,hz=hk==2?[0]:[-w*.25,w*.25];for(const x of[-hx,hx])for(const q of hz){const y=h-.5<c?c+.03:h-.4;k.add('H',[x,y,q-.4],[x,y,q-.1],[x,h-.06,q-.1],[x,h,q],[x,h-.06,q+.1],[x,y,q+.1],[x,y,q+.4])}k.box(-L/2,L/2,0,h,-w/2,w/2)}}
+function cageSlot(th,L){return k=>{for(const s of[-1,1]){const c=s*.45,a=.35,b=th/2;for(const x of[-b+.02,b-.02])for(const z of num(c-a+.02,c+a-.02,5))k.add('A',[x,-L+.08,z],[x,-.08,z]);k.rep('B',span(-L+.1,-.1,.15),y=>[[-b,y,c-a],[b,y,c-a],[b,y,c+a],[-b,y,c+a],[-b,y,c-a]])}k.box(-th/2-.05,th/2+.05,-L,0,-1,1)}}
+function fbase(w,h,t,em,n){return k=>{const x=w/2-.1,f=-t+.08;const Y=span(.125,h-.1,.2);k.rep('A',span(-x,x,.2),a=>[[a,Y[0],-.02],[a,Y[0],f],[a,h-.1,f],[a,h-.1,-.02]]);k.rep('B',Y,y=>[[-x,y,-.02],[-x,y,f+.02],[x,y,f+.02],[x,y,-.02]]);
+ for(const a of span(-x,x,.2))for(const y of[Y[0],h-.1])k.add('C',[a,y+.02,Math.min(-.03,f+.1)],[a,y+.02,em]);for(const y of Y.slice(1,-1))for(const a of[-x,x])k.add('C',[a,y+.02,Math.min(-.03,f+.1)],[a,y+.02,em]);k.box(-w/2,w/2,0,h,-t,0);k.box(-w/2-.4,w/2+.4,-.4,h+.4,0,.55,{pre:1})}}
+function cradle(w,r,n){return k=>{const c=.075,z=w/2-c,H=.38,t=.15,y=t+r,X=1.1;k.hoop('A',[[-z,H-c+.03],[-z,c],[z,c],[z,H-c+.03]],X,.2,1);const a=H-2*c+.03,L=2*a+2*z;num(0,L,n).forEach(s=>{const p=s<=a?[-z+.013,H-c+.03-s]:s<=a+2*z?[-z+s-a,c+.013]:[z-.013,c+s-a-2*z];k.pt('B',[p],X+.05)});k.cyl(1.3,y,0,r);const q=[[-w/2,0],[-w/2,H-.06]],u0=Math.acos((y-H)/r);for(let i=0;i<=20;i++){const u=-u0+2*u0*i/20;q.push([Math.sin(u)*r,y-Math.cos(u)*r])}q.push([w/2,H-.06],[w/2,0]);k.ext(X+.1,q);k.box(-X-.1,X+.1,-.15,0,-w/2-.05,w/2+.05,{pre:1})}}
+function wstop(s,em){return k=>{const X=1.2;k.hoop('A',[[.05,-em],[.05,.25],[.25,.25],[.42,-em]],X,s,1);k.pt('B',[[.066,.234],[.234,.234],[.066,.05],[.285,.05]],X);k.ext(X+.05,[[0,0],[0,.27],[.03,.3],[.27,.3],[.3,.27],[.4,0]]);k.ext(X+.05,[[-.3,-.75],[-.3,0],[1,0],[1,-.75]],{pre:1})}}
+function cage(k,lx,lz,y0,y1,nU,s,nT,M,nB){const x=lx/2,z=lz/2;k.rep(M[0],num(-s*(nU-1)/2,s*(nU-1)/2,nU),t=>[[t,y1,-z],[t,y0,-z],[t,y0,z],[t,y1,z]]);k.rep(M[1],num(-z*.55,z*.55,nB),t=>[[-x,y1,t],[-x,y0,t],[x,y0,t],[x,y1,t]]);k.rings(M[2],x,z,num(y0+.1,y1-.05,nT))}
+function hat(k,m,px,z0,z1,t,l,s){k.rep(m,span(-px,px,s),x=>[[x,l,z0],[x,t,z0],[x,t,z1],[x,l,z1]]);k.rep(m,span(z0,z1,s),z=>[[-px,l,z],[-px,t,z],[px,t,z],[px,l,z]])}
+function mh(o,H,wt,bt,tt,op,s,two){return k=>{const X=o[0]/2,Z=o[1]/2,c=.05,x=X-c,z=Z-c,ti=H-tt;for(const y of two?[.06,bt-.05]:[bt/2]){k.mat('A','x',[-x,x],[-z,z],y,s);k.mat('A','z',[-x,x],[-z,z],y+.016,s)}
+ const L=two?[0,wt-.08]:[wt/2-.05];for(const d of L){k.vert('B',x-d,z-d,.06,(tt?ti:H)-.05,s);k.rings('C',x-d-.013,z-d-.013,span(bt+.08,ti-.1,two?.25:.15))}
+ if(tt){const e=op+.05;for(const y of[H-.05,ti+.04]){for(const a of span(-x,x,s)){if(Math.abs(a)<e){const q=Math.sqrt(e*e-a*a);if(q<z){k.add('D',[a,y,-z],[a,y,-q]);k.add('D',[a,y,q],[a,y,z])}}else k.add('D',[a,y,-z],[a,y,z])}for(const a of span(-z,z,s)){if(Math.abs(a)<e){const q=Math.sqrt(e*e-a*a);k.add('D',[-x,y-.014,a],[-q,y-.014,a]);k.add('D',[q,y-.014,a],[x,y-.014,a])}else k.add('D',[-x,y-.014,a],[x,y-.014,a])}}
+  k.conc.push({k:'lid',X,Z,y0:ti,y1:H,r:op})}k.box(-X,X,0,bt,-Z,Z);k.ring(X,Z,wt,bt,ti)}}
+const G=['南一碼頭','S04～S05 碼頭','永久護岸','排水與舖面','水電與照明','道路與臨時設施','沉箱本體'];
+const CA='10 cm（場鑄，海水接觸或飛沫）';
+/* rows: [鍵, 名稱, 號數, 間距cm, 支數, 說明] */
+const I=[{id:'s-c150',g:1,n:'150T 雙曲柱下鋼筋籠',size:'籠約 206 × 110 cm',src:'CE-02 E-E、F-F；DG-04',cover:CA,rows:[['A','U 形主筋',8,20,'每面 11 支（10 格 200 cm）',''],['B','長向筋',8,0,'每端 4 支',''],['D','箍筋',4,0,'4 圈','']],chk:['M60 錨栓 16 支，L＝100 cm，先定位再澆置','錨板 36 × 750 × 950 mm','跟堤面鋼筋一起綁'],make:k=>{cage(k,2.06,1.1,-.84,-.06,11,.2,4,['A','B','D'],4);k.box(-1.5,1.5,-1.1,.12,-1,1)}},
+{id:'r-fa',g:2,n:'防舷材基座 A、A1',size:'寬 150 cm；A 高 102.5、厚約 10 cm；A1 高 182.5、厚約 20 cm',src:'AF-12、DG-03',cover:'看圖',rows:[['A','直筋',5,20,'',''],['B','橫筋',5,20,'A 是 5 支（4@20）；A1 是 9 支（8@20）',''],['C','植筋',5,20,'四周 @20','植入 25 cm']],vary:[['基座 A','裝在 E 型方塊上'],['基座 A1','裝在沉箱外牆上']],chk:['植筋深度 25 cm','280 kgf/cm² 水中不分離混凝土'],make:fbase(1.5,1.025,.1,.25)},
+{id:'r-c35',g:2,n:'35T 曲柱基座',size:'基座 140 × 100～120 cm、高 30 cm',src:'AF-06 B-B；DE-05 A-A、B-B',cover:CA,rows:[['A','冠牆箍筋',5,20,'每公尺 5 支',''],['B','冠牆縱向筋',5,20,'',''],['C','基座筋，兩向',5,20,'','伸入冠牆 50 cm']],vary:[['護岸末端在沉箱上那段（DE-05）','冠牆分前後兩段，後段上筋伸進前段 50 cm']],chk:['基座筋伸入冠牆 50 cm','錨栓、錨板先校正再澆置'],
+ make:k=>{const c=[[.2,.25],[.2,2.4],[1.2,2.4],[2.15,.25]],X=1.9;k.hoop('A',c,X,.2);k.lon('B',c.map(([z,y])=>[z+(z>1?-.02:.02),y+(y>1?-.02:.02)]),X,.2);hat(k,'C',.6,.1,1.1,2.7,1.95,.2);k.ext(2,[[.1,0],[.1,2.1],[0,2.2],[0,2.5],[1.3,2.5],[2.5,0]]);k.box(-.7,.7,2.5,2.8,0,1.2)}},
+{id:'r-c50',g:2,n:'50T 直柱獨立基礎',size:'640 × 640 × 200 cm，下鋪 10 cm PC、30 cm 級配',src:'AF-10 配筋平面、A-A',cover:'10 cm（說明 5）',rows:[['A','下層筋，兩向',5,20,'每向 32 支（31@20＝620 cm）',''],['B','上層筋，兩向',5,20,'每向 32 支（31@20＝620 cm）',''],['C','側面筋',5,0,'每面 4 支',''],['D','上下層繫筋',5,60,'兩向 @60',''],['E','柱下加強筋',5,20,'','L＝200 cm']],chk:['上層筋要有支撐，踩過以後高度不能掉','M56 錨栓 6 支'],make:k=>{const a=3.1,z=[-a,a];for(const[m,y]of[['A',.1],['B',1.9]]){k.mat(m,'x',z,z,y,.2);k.mat(m,'z',z,z,y+.016,.2)}k.rings('C',a,a,num(.1,1.9,6).slice(1,-1));for(const x of span(-3,3,.6))for(const q of span(-3,3,.6))k.add('D',[x,.1,q],[x,1.9,q]);k.mat('E','x',[-1,1],[-1,1],1.75,.2);k.mat('E','z',[-1,1],[-1,1],1.77,.2);k.box(-3.2,3.2,0,2,-3.2,3.2);k.box(-3.3,3.3,-.1,0,-3.3,3.3,{pre:1})}},
+{id:'e-hh',g:4,n:'高壓手孔',size:'內 150 × 90 × 120 cm，壁厚 12、底厚 12、頂板厚 20 cm',src:'CG-11、DI-11',cover:'看圖',rows:[['D','頂板筋，上下層兩向',5,10,'','孔口四周加 #5 斜筋'],['B','側壁直筋',4,0,'長邊依 11.5、12 cm 排','單層'],['C','側壁橫筋',4,0,'長向壁 23 cm、短向壁上段 11 cm','單層'],['A','底版筋',4,0,'長向 3@11.5＋3@12；短向 23、15 cm','單層']],chk:['280 kgf/cm²，SD280W'],sch:'側壁、底版間距不等，3D 用 12 cm 平均畫，查驗看原圖。',make:mh([1.74,1.14],1.52,.12,.12,.2,.33,.12,0)},
+{id:'e-lh',g:4,n:'低壓手孔',size:'內 120 × 80 × 90 cm，壁厚 11、底厚 12、頂板厚 15 cm',src:'BH9-05、CG-12、DI-12',cover:'看圖',rows:[['D','頂板筋，上層兩向',4,10,'',''],['E','頂板筋，下層',5,10,'一向 #5@10，另一向 #4@10','孔口四周加 #5 斜筋'],['B','側壁筋',4,12,'上段 3@12＝36，往下 24、22 cm','單層'],['A','底版筋',4,10,'長向 3@10＋2@15；短向 10、20、10 cm','單層']],chk:['C 填區（BH9-05）是 210 kgf/cm²，碼頭（CG-12）是 280 kgf/cm²'],sch:'側壁、底版間距不等，3D 平均畫，查驗看原圖。',make:k=>{mh([1.42,1.02],1.17,.11,.12,.15,.33,.1,0)(k);k.bars.forEach(b=>{if(b.m=='D'&&b.p[0][1]<1.09)b.m='E';if(b.m=='C')b.m='B'})}},
+{id:'e-t0',g:4,n:'電信零號人孔',size:'內 210 × 100 × 180 cm，壁厚 13、底厚 15、頂厚 13 cm',src:'BH9-06',cover:'內側 2.5 cm、外側 5 cm（說明 4）',rows:[['D','頂版筋，短向（D13）',4,10,'11@10 兩側各 110 cm','孔口四周加 D16 斜筋'],['B','側壁直筋（D13）',4,18,'',''],['C','側壁橫筋（D13）',4,18,'短邊 6@18＝108 cm',''],['A','底版筋、角隅斜筋（D10）',3,18,'','']],chk:['圖上用 D10、D13、D16，就是 #3、#4、#5'],sch:'角隅斜筋沒有畫進 3D，查驗看原圖。',make:mh([2.36,1.26],2.08,.13,.15,.13,.35,.18,0)},
+{id:'e-tb',g:4,n:'電信大型 B 手孔',size:'內 120 × 60 × 140 cm，壁厚 10、底厚 15 cm',src:'BH9-07',cover:'看圖',rows:[['B','壁直筋（D10）',3,0,'長邊 10 支、短邊 3 支',''],['C','壁橫筋（D10）',3,0,'11 支、12 支兩組','兩組在轉角交錯'],['A','底版筋（D10）',3,0,'9 支、10 支、3 支','依方向，看平面圖']],chk:['210 kgf/cm²，SD28 竹節鋼筋'],sch:'支數照圖，3D 是平均排開。',make:mh([1.4,.8],1.55,.1,.15,0,.3,.14,0)},
+{id:'e-lamp',g:4,n:'道路燈柱基礎',size:'100 × 100、總高 250 cm，頂座 50.6 × 50.6 cm',src:'BH9-02 燈柱基礎詳圖、A-A',cover:'9 cm（圖上標註）',rows:[['A','外層主筋',5,0,'12 支',''],['B','外層箍筋',3,20,'立面寫 12 圈，A-A 寫 13 圈',''],['C','上部內層主筋',5,0,'8 支',''],['D','上部內層箍筋',3,20,'3 圈','']],ask:'外層箍筋，立面寫 12-#3，A-A 斷面寫 13-#3。先請設計確認，數的時候才有依據。',chk:['只適用道路照明燈柱','錨栓 4 支，25 mm × 1016 mm'],make:k=>{const a=.41;for(const x of num(-a,a,4))for(const z of num(-a,a,4))if(Math.abs(x)>.4||Math.abs(z)>.4)k.add('A',[x,.09,z],[x,2.26,z]);k.rings('B',.423,.423,num(.1,2.24,12));const b=.163;for(const x of num(-b,b,3))for(const z of num(-b,b,3))if(Math.abs(x)+Math.abs(z)>.01)k.add('C',[x,1.7,z],[x,2.41,z]);k.rings('D',b+.013,b+.013,[1.98,2.18,2.38]);k.box(-.5,.5,0,2.35,-.5,.5);k.box(-.253,.253,2.35,2.5,-.253,.253)}},
+{id:'e-equip',g:4,n:'配電盤基礎（L3～L6、WP 盤）',size:'120 × 90 × 30 cm，下鋪 10 cm PC',src:'BH8-02；BH8-01',cover:'看圖，先量側面和底面',rows:[['A','長向筋，上層、下層',4,20,'上 5、下 5 支',''],['B','短向箍筋',3,20,'約 6～7 圈','']],chk:['上下兩層都有，不是只有一層','基礎高出地面 20 cm'],make:k=>{const z=.39;k.hoop('B',rect(-z,z,.06,.24),.54,.2);for(const y of[.075,.225])k.pt('A',num(-z+.02,z-.02,5).map(a=>[a,y]),.54);k.box(-.6,.6,0,.3,-.45,.45);k.box(-.65,.65,-.1,0,-.5,.5,{pre:1})}},
+{id:'d-rcp',g:3,n:'RCP 管座',size:'管底厚 15 cm，下鋪 15 cm 級配',src:'AG-08、BE-08、BE-10、CF-09、CF-14、DH-06、EE-04',cover:'7.5 cm（場鑄，其他部份）',rows:[['A','橫向筋',4,20,'每公尺 5 支','兩端往上彎'],['B','縱向筋',4,0,'依管徑和圖號，看下面','']],
+ vary:[['直徑 50 cm，底寬 80','12 支（CF-09、DH-06）'],['直徑 60 cm，底寬 90','C 填區道路 11 支（BE-08）；護岸、碼頭 13 支（AG-08、CF-09、DH-06）'],['直徑 80 cm，底寬 110','C 填區道路、南一 13 支（BE-10、EE-04）；B 填區護岸 15 支（CF-14）']],chk:['同樣管徑，不同區的支數不同，先確認在哪一區'],make:cradle(1.1,.5,13)},
+{id:'e-duct',g:4,n:'電管埋設底部筋',size:'3、4、6 吋管，寬 60～102 cm',src:'BH9-08、CG-13、DI-13',cover:'鋼筋在底部 6.5 cm 層內',rows:[['A','橫向筋',3,30,'每公尺約 3 支','兩端彎鉤'],['B','縱向筋',3,0,'寬 60 cm 的 2 支；6 吋 10～12 管的 4 支',''],['C','混凝土隔離板內筋',2,0,'每塊 2 支','5、6 吋用 #3']],chk:['140 kgf/cm² 混凝土包覆','警示帶離包覆頂 15 cm 以上'],make:k=>{k.hoop('A',[[-.27,.05],[.27,.05]],1.35,.3,1);k.pt('B',[[-.13,.06],[.13,.06]],1.45);for(const y of[.15,.31])for(const z of[-.08,.08])k.cyl(1.6,y,z,.057);k.box(-1.5,1.5,0,.42,-.3,.3);k.box(-1.5,1.5,-.1,0,-.3,.3,{pre:1})}},
+{id:'t-kerb',g:5,n:'預鑄道路側緣石',size:'每塊長 149、高 30、底寬 20、頂寬 15 cm',src:'BC-11',cover:'看圖',rows:[['A','箍筋',3,15,'11 圈（10＋8@15＋10）',''],['B','縱向筋',3,0,'6 支','']],chk:['280 kgf/cm²，清水模板或鋼模'],make:k=>{const c=[[-.065,.035],[-.05,.265],[.03,.265],[.065,.22],[.065,.035]],X=.7;[-.7,...span(-.6,.6,.15),.7].forEach(x=>k.add('A',...[...c,c[0]].map(([z,y])=>[x,y,z])));k.pt('B',[[-.055,.047],[.055,.047],[-.05,.15],[.055,.15],[-.042,.255],[.025,.255]],X);k.ext(.745,[[-.1,0],[-.06,.28],[-.03,.3],[.1,.3],[.1,0]].map(([z,y])=>[-z,y]))}},
+{id:'t-kerb2',g:5,n:'人行道側緣石、人行道底版',size:'緣石壁厚 20、高 40、基腳寬 50、厚 20 cm；底版厚 15 cm',src:'BC-11',cover:'看圖',rows:[['A','緣石壁、基腳橫向筋',3,15,'每公尺約 7 支',''],['B','緣石縱向筋',3,15,'',''],['C','人行道底版鋼線網',0,15,'6 mm 銲接鋼線網，兩向 @15','']],chk:['鋼線網要墊高在版中間，不能貼在級配上','緣石約 20 m 一道 1 cm PE 板'],make:k=>{const X=.95;for(const z of[-.2,-.1])k.hoop('A',[[z,.05],[z,.55]],X,.15,1);k.hoop('A',[[-.2,.55],[-.1,.55]],X,.15,1);k.hoop('A',[[-.2,.06],[.2,.06]],X,.15,1);k.lon('B',[[-.19,.12],[-.19,.54]],X,.15,1);k.lon('B',[[-.11,.12],[-.11,.54]],X,.15,1);k.lon('B',[[-.05,.07],[.2,.07]],X,.15,1);k.ext(1,[[-.25,0],[-.25,.6],[-.05,.6],[-.05,.2],[.25,.2],[.25,0]]);k.box(-1,1,-.05,0,-.3,.3,{pre:1})}},
+{id:'n-slot',g:0,n:'沉箱接縫鋼筋籠',size:'EL.−8.50～±0.00 m。每道接縫兩籠，籠寬 70 cm、中間空 20 cm',src:'ED-07',cover:'籠到槽壁約 5 cm（ED-07 標註）',
+ rows:[['A','主筋',6,0,'每籠 10 支，一道接縫 20 支',''],['B','箍筋',4,15,'每籠 56 圈（55@15＝825 cm）','上下兩端各留 12.5 cm']],vary:[['SC03 接 SC03','籠厚 30 cm'],['SC01 接 SC03','籠厚 15 cm']],
+ ask:'圖上籠子離槽壁只有約 5 cm，監造計畫場鑄海水接觸是 10 cm，槽寬也放不下 10 cm。查驗前先請設計確認保護層怎麼認定。',chk:['混凝土 280 kgf/cm²，Ⅱ型水泥','兩種接縫籠厚不同，吊放前先對編號'],make:cageSlot(.3,8.5)},
+{id:'r-c70',g:2,n:'護岸末端 70T 雙曲柱處冠牆',size:'前段寬 300、高 200；後段寬 250、高 100 cm',src:'DE-05 C-C、D-D；DG-05',cover:CA,rows:[['A','冠牆箍筋',6,20,'每公尺 5 支','後段上筋伸進前段 80 cm'],['B','縱向筋',6,20,'',''],['C','基座筋，兩向',6,20,'','伸入冠牆 80 cm'],['D','柱下籠 U 形主筋',7,15,'12 支',''],['E','柱下籠長向筋',7,0,'兩端各 2 支',''],['F','柱下籠箍筋',4,0,'7 圈','']],chk:['這裡是 #6，一般段冠牆是 #5，別混用'],
+ make:k=>{const X=2.3,a=rect(.1,2.9,.1,1.9);k.hoop('A',a,X,.2);k.hoop('A',[[2.1,.9],[5.4,.9],[5.4,.1],[2.88,.1]],X,.2,1);k.lon('B',rect(.12,2.88,.12,1.88),X,.2);k.lon('B',[[3,.88],[5.38,.88],[5.38,.12],[3,.12]],X,.2,1);hat(k,'C',1.15,.1,1.4,2.2,1.1,.2);const n=k.bars.length;cage(k,1.75,.55,1.35,2.15,12,.15,7,['D','E','F'],2);k.bars.slice(n).forEach(b=>b.p.forEach(p=>p[2]+=.8));k.ext(2.4,[[0,0],[0,2],[3,2],[3,1],[5.5,1],[5.5,0]]);k.box(-1.25,1.25,2,2.3,0,1.5)}},
+{id:'n-s21',g:0,n:'S21 沉箱堤面',size:'585 cm 寬；一般處厚 50 cm，雙曲柱處加深到 EL.+3.00 m',src:'ED-14 C-C、D-D、E-E',cover:CA,
+ rows:[['A','垂直碼頭方向，上層、下層、側面',8,20,'每公尺 5 支','較粗的 #8 走這個方向'],['B','沿碼頭方向，上層、下層、側面',6,20,'每公尺 5 支','雙曲柱處和一般處都相同'],['C','雙曲柱基座筋',6,20,'兩向 @20','伸入堤面 80 cm']],chk:['沉箱外牆敲到 EL.+3.00 m，原有直筋要留 50 cm 以上供連接','只能用小型機具或人工敲除'],
+ make:k=>{const P=rect(.1,5.75,.1,1.4),X=1.9;k.hoop('A',P,X,.2);k.lon('B',rect(.125,5.725,.125,1.375),X,.2);hat(k,'C',1.15,.1,1.4,1.7,.6,.2);k.box(-2,2,0,1.5,0,5.85);k.box(-1.25,1.25,1.5,1.8,0,1.5)}},
+{id:'n-fc',g:0,n:'防舷材基座 C',size:'寬 180、高 250、厚約 45 cm，EL.±0.00～+2.50 m',src:'ED-13 B-B、基座 C 側立面',cover:CA,rows:[['A','直筋',6,20,'9 支（8@20＝160 cm）',''],['B','橫筋',6,20,'沿高度 @20',''],['C','植筋',6,20,'四周 @20','植入沉箱外牆 35 cm']],chk:['植筋孔深 35 cm，清孔後再注膠','280 kgf/cm² 水中不分離混凝土'],make:fbase(1.8,2.5,.45,.35)},
+{id:'n-fd',g:0,n:'防舷材基座 D',size:'寬 180、高 400、厚約 100 cm，EL.±0.00～+4.00 m',src:'ED-13 C-C、基座 D 側立面',cover:CA,rows:[['A','直筋',7,20,'9 支（8@20＝160 cm）','側立面標 #7'],['B','橫筋',7,20,'沿高度 @20','C-C 斷面標 #6，要先確認'],['C','植筋',7,20,'四周 @20','植入沉箱外牆 40 cm']],ask:'同一張 ED-13，基座 D 的側立面標 #7@200，C-C 斷面標 #6@200。綁筋前要請設計確認號數。',chk:['植入深度 40 cm，比基座 C 深 5 cm','280 kgf/cm² 水中不分離混凝土'],make:fbase(1.8,4,1,.4)},
+...[['e-a1','電力人孔 A1 型','內 180 × 150 × 180 cm，壁厚 20 cm','BH9-03',['BH9-03',80,50,770,440],['BH9-03',50,480,780,1000],[2.2,1.9],2.6,.2,.25,.2,.45,'底版短向 10@22、長向 6@22'],['e-a0','高壓電力人孔 A0 型','內 180 × 100 × 180 cm，壁厚 18 cm','BH9-04、CG-10、DI-10',['BH9-04',80,100,840,420],['BH9-04',90,500,850,990],[2.16,1.36],2.6,.18,.25,.2,.4,'8@22、4@22']].map(([id,n,size,src,f1,f2,o,H,wt,bt,tt,op,q])=>({id,g:4,n,size,src,f:[f1,f2],cover:'內側 2.5 cm、外側 5 cm（說明 4）',sch:'號數、間距照圖。斜筋和分節處的彎鉤沒有全部畫進 3D，以圖為準。',rows:[['A','底版筋，兩向，上下層',5,22,q,'集水坑四周另加 #3'],['B','側壁直筋，內外兩層',5,22,'','中段環片是 #4'],['C','側壁橫筋',4,25,'中段環片 4 圈（3@25＝75 cm）',''],['D','頂版筋，兩向，上下層',5,22,'下層靠短邊加密成 #4@11','人孔四周加 #5 斜筋，轉角加 #3']],chk:['預鑄品，進場前到廠驗筋最準','SD280 竹節鋼筋','CG-10 指定 SD280W，碼頭用的要對鋼印'],make:mh(o,H,wt,bt,tt,op,.22,1)}))];
+return{maker,items:Object.fromEntries(I.map(i=>[i.id,i])),c6:cradle(.9,.387,11),a1:fbase(1.5,1.825,.2,.25)}})();
+/* 115.12 依設計圖重新核對：號數、間距、支數、尺寸都改用「監造查驗工具」各工項鋼筋那一份 */
+{
+const CR='後線公共設施',MHS=t=>[['底版筋',3,'排底版兩向鋼筋',t.a],['側壁直筋',3,'直筋立起來',t.b],...(t.c?[['側壁橫筋',3.5,'橫筋一圈一圈往上綁',t.c]]:[]),...(t.d?[['頂版筋',3,'頂版兩向鋼筋，開口處斷開，四周加斜筋',t.d]]:[]),['澆置',3.5,'預鑄廠內澆置，實際分節製作'],['完成',2,'混凝土淡化，回頭看整組鋼筋']];
+const FS=(d,h)=>[['植筋',3,`在壁體上鑽孔、清孔、植筋，植入 ${d} cm`,'C'],['直筋',3,'直筋每 20 cm 一支','A'],['橫筋',3.5,'橫筋每 20 cm 一支，由下往上綁','B'],['水中澆置',3.5,'280 kgf/cm² 水中不分離混凝土'],['完成',2,'防舷材的固定螺栓要對準']];
+const RC=n=>[['橫向筋',3.5,'#4 橫向筋每 20 cm 一支，兩端往上彎','A'],['縱向筋',3.5,`沿管線方向 ${n} 支 #4`,'B'],['放管',2.5,'管子承插到位，高程對好',0,1],['澆置',3.5,'管座 280 kgf/cm² 混凝土'],['完成',2,'管線順直、管座密實']];
+/* [舊頁代號, 核對後工項, 步驟, 其他覆寫] */
+const L=[
+['c150','s-c150',[['U 形主筋',4,'#8 主筋排在柱底板下方','A'],['長向筋',2.5,'兩端各 4 支 #8','B'],['箍筋',3,'4 圈 #4 箍筋由下往上綁','D'],['澆置',3.5,'先預埋螺栓及基座鋼板並校正，再澆置'],['完成',2,'和堤面鋼筋綁在一起，堤面最後一層是 EL.+4.50～+5.00 m']],{sub:'#8@20、4 圈 #4'}],
+['fs','r-fa',FS(25),{n:'防舷材基座 A',g:'永久護岸',sub:'#5@20，裝在 E 型方塊上',size:'寬 150、高 102.5、厚約 10 cm',mk:{B:['B','橫筋','5 支（4@20）']}}],
+['c35','r-c35',[['冠牆箍筋',5,'沿冠牆每 20 cm 立一圈','A'],['冠牆縱向筋',4,'沿碼頭方向穿縱向筋，綁在箍筋上','B'],['曲柱基座筋',4,'基座筋伸入冠牆 50 cm，和冠牆筋一起綁','C'],['澆置',4,'冠牆和基座一起澆，先澆到可以裝曲柱的高度'],['完成',2,'冠牆下方是預鑄方塊，只有吊筋']],{n:'冠牆與 35T 曲柱基座',sub:'#5@20',size:'冠牆底寬 240、頂寬 130、高 250 cm；基座 140 × 120、高 30 cm'}],
+['c50','r-c50',[['下層筋',4,'PC 上放墊塊，排兩向下層筋','A'],['側面筋',3,'四周每面 4 支','C'],['上下層繫筋',3,'兩向每 60 cm 一支','D'],['上層筋',4,'兩向上層筋','B'],['柱下加強筋',2.5,'直柱下方兩向加密','E'],['澆置',4,'M56 錨栓 6 支先校正固定，再澆置'],['完成',2,'獨立基礎，在護岸法線後方 15 m']],{sub:'#5@20 上、下層'}],
+['mA1','e-a1',MHS({a:'A',b:'B',c:'C',d:'D'}),{sub:'#5@22，中段環片 #4'}],
+['mA0','e-a0',MHS({a:'A',b:'B',c:'C',d:'D'}),{sub:'#5@22，中段環片 #4'}],
+['mHH','e-hh',MHS({a:'A',b:'B',c:'C',d:'D'}),{sub:'頂板 #5@10，其他 #4',ask:'CG-11 指定 SD280W，進場要對鋼筋的種類符號。'}],
+['mLH','e-lh',MHS({a:'A',b:'B',d:'DE'}),{sub:'#4，頂板下層有 #5',ask:'圖上寫 #4、#5，送審寫 #3、#4，要請廠商對製造圖說明。'}],
+['mTA','e-t0',MHS({a:'A',b:'B',c:'C',d:'D'}),{sub:'側壁 #4@18、頂版 #4@10'}],
+['mTB','e-tb',MHS({a:'A',b:'B',c:'C'}),{sub:'全部 #3'}],
+['lamp','e-lamp',[['外層主筋',3,'12 支 #5，四面各 4 支','A'],['外層箍筋',3.5,'#3 箍筋每 20 cm 一圈','B'],['上部內層',3.5,'上段再加 8 支 #5 和 3 圈 #3','CD'],['澆置',3.5,'錨碇螺栓固定好再澆置，外露 15 cm'],['完成',2,'只適用道路照明燈柱']],{sub:'12-#5、#3@20'}],
+['equip','e-equip',[['短向箍筋',3,'PC 打好後放墊塊，#3 箍筋每 20 cm 一圈','B'],['長向筋',3,'#4 上層 5 支、下層 5 支','A'],['澆置',3,'280 kgf/cm² 混凝土，高出地面 20 cm'],['完成',2,'上、下兩層都要有']],{sub:'#4@20、#3@20，上下兩層'}],
+['rcp8','d-rcp',RC(13),{n:'RCP 管座 φ800',sub:'13-#4、#4@20',size:'底寬 110 cm，管底厚 15 cm，下鋪 15 cm 級配',src:'BE-10、EE-04',mk:{B:['B','縱向筋','13 支']},note:'這是 C 填區道路和南一的 13 支。B 填區護岸（CF-14）同管徑是 15 支。'}],
+['rcp6','d-rcp',RC(11),{n:'RCP 管座 φ600',sub:'11-#4、#4@20',size:'底寬 90 cm，管底厚 15 cm，下鋪 15 cm 級配',src:'BE-08',make:'c6',mk:{B:['B','縱向筋','11 支']},note:'這是 C 填區道路的 11 支。護岸、碼頭（AG-08、CF-09、DH-06）同管徑是 13 支。'}],
+['duct','e-duct',[['橫向筋',3,'級配底層上放墊塊，#3 每 30 cm 一支','A'],['縱向筋',2,'寬 60 cm 的放 2 支','B'],['排管',2.5,'電管放在隔離板上，鍍鋅鐵線綁好',0,1],['澆置',3.5,'140 kgf/cm² 混凝土包覆'],['完成',2,'包覆頂上方 15 cm 以上鋪警示帶']],{n:'電管包覆底部筋',sub:'#3@30',size:'畫的是寬 60 cm、4 支管；其他型式寬到 102 cm',drop:'C',note:'混凝土隔離板內每塊還有 2 支 #2（5、6 吋管用 #3），這裡沒畫。'}],
+['kerb','t-kerb',[['箍筋',3,'#3 箍筋一塊 11 圈，頭尾間距是 10 cm','A'],['縱向筋',3,'穿 6 支 #3 縱向筋','B'],['澆置',3,'預鑄廠用鋼模或清水模板澆置'],['完成',2,'SD280 或 SD280W']],{sub:'6-#3、#3@15'}],
+['kerb2','t-kerb2',[['橫向筋',3.5,'壁和基腳都是兩層，每 15 cm 一支','A'],['縱向筋',3,'縱向筋綁在橫向筋上','B'],['澆置',3,'場鑄 280 kgf/cm²'],['完成',2,'伸縮縫約 20 m 一處']],{n:'人行道側緣石',sub:'#3@15',size:'壁厚 20、高 40，基腳寬 50、厚 20 cm',drop:'C',chk:['緣石約 20 m 一道 1 cm PE 板']}],
+['slot','n-slot',[['主筋',4,'一道接縫兩組鋼筋籠，每籠 10 支 #6','A'],['箍筋',5,'#4 箍筋每 15 cm 一圈，每籠 56 圈，在岸上綁好','B'],['水中澆置',4,'吊放後用特密管水中澆置'],['完成',2,'完成後蓋板馬上蓋回去']],{sub:'每道 20-#6、#4@15',vy:[-3.4,.2],size:'EL.−8.50～±0.00 m。畫面先拉近看上段',note:'兩種籠厚：SC03 接 SC03 是 30 cm（畫的是這種），SC01 接 SC03 是 15 cm。',chk:['吊放要垂直，不能碰破濾布筒','吊放中籠子下方淨空，放妥、吊鉤離開後人員才靠近','兩種接縫籠厚不同，吊放前先對編號'],wall:1}],
+['c70','r-c70',[['冠牆箍筋',5,'前段高、後段低，後段上筋伸進前段 80 cm','A'],['冠牆縱向筋',4,'沿碼頭方向穿縱向筋','B'],['柱下鋼筋籠',3.5,'12 支 #7@15，兩端各 2 支 #7','DE'],['柱下箍筋',3,'7 圈 #4','F'],['基座筋',3.5,'伸入冠牆 80 cm，一起綁','C'],['澆置',4,'M45 螺栓 16 支和基座鋼板先預埋校正，再澆置'],['完成',2,'冠牆下方是 210 kgf/cm² 堤面及封頂混凝土，圖上沒有配筋']],{n:'冠牆與 70T 雙曲柱',sub:'冠牆 #6@20、籠 #7@15',size:'前段寬 300、高 200；後段寬 250、高 100；基座 250 × 150 cm',src:'ED-12 E-E、F-F；ED-14 A-A、B-B',chk:['後段上筋伸進前段 80 cm','基座筋伸入冠牆 80 cm','柱下籠 12 支 #7、7 圈 #4 點過']}],
+['s21','n-s21',[['#8 鋼筋',5,'垂直碼頭方向，每 20 cm 一圈','A'],['#6 鋼筋',4,'沿碼頭方向穿 #6','B'],['雙曲柱基座筋',3,'伸入堤面 80 cm','C'],['澆置',4,'平的堤面，和冠牆型式不一樣'],['完成',2,'只有 S21 沉箱上面那一座雙曲柱是這種堤面']],{sub:'#8@20、#6@20'}],
+['fc','n-fc',FS(35),{sub:'#6@20，39 處',note:'用在 SC01、SC03 沉箱。'}],
+['fd','n-fd',FS(40),{sub:'#7@20，3 處',note:'用在 S21 沉箱。'}]];
+const wrap=(f,st,o)=>k=>{const n=N.maker();f(n);const at={};st.forEach((s,i)=>s[3]&&[...s[3]].forEach(c=>at[c]=i));const pour=st.length-2,pipe=st.findIndex(s=>s[4]);
+ n.bars.forEach(b=>k.bars.push({m:b.m,s:at[b.m],p:b.p}));n.conc.forEach(c=>{const q={...c,s:c.pre?-1:c.c?pipe:pour};if(c.c)q.c='pipe';if(c.k=='lid')q.h={x:0,z:0,rx:c.r,rz:c.r};k.conc.push(q)});if(o.wall)for(const s of[-1,1])k.box(-1,s<0?-1:.2,s<0?-.2:1,-9.5,2.5,-1.5,1.5)};
+const mk=(r,o)=>{const m={};r.forEach(([k,n,d,s,q,t])=>{if((o.drop||'').includes(k))return;if(o.mk&&o.mk[k])[,n,q]=o.mk[k],t='';m[k]={d,n,sp:s?'@'+s:q||'看圖',q:[s?q:'',t].filter(Boolean).join('；')}});return m};
+const sheet=(id,i,st,o)=>{const a=N.items[i];return{id,g:o.g,n:o.n||a.n,sub:o.sub,src:o.src||a.src,cover:a.cover,size:o.size||a.size,marks:mk(a.rows,o),steps:st,make:wrap(o.make=='c6'?N.c6:o.make||a.make,st,o),chk:o.chk||a.chk,note:[o.note,a.sch].filter(Boolean).join('')||undefined,ask:[a.ask,o.ask].filter(Boolean).join('')||undefined,vy:o.vy}};
+for(const[id,i,st,o]of L){const j=ITEMS.findIndex(t=>t.id==id);ITEMS[j]=sheet(id,i,st,{g:ITEMS[j].g,...o})}
+/* 基座 A 和 A1 尺寸不同，分成兩個；兩個都屬永久護岸 */
+{const j=ITEMS.findIndex(t=>t.id=='fs'),[a]=ITEMS.splice(j,1),b=sheet('fs1','r-fa',FS(25),{g:'永久護岸',n:'防舷材基座 A1',sub:'#5@20，裝在沉箱外牆上',size:'寬 150、高 182.5、厚約 20 cm',make:N.a1,mk:{B:['B','橫筋','9 支（8@20）']}});ITEMS.splice(ITEMS.findIndex(t=>t.id=='c50')+1,0,a,b)}
+}
+</script><script>
+{
+const $=i=>document.getElementById(i),T=THREE,V3=T.Vector3,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ---------- SC03：沿用監造查驗工具的模型，換成公尺並排進步驟 ---------- */
+{const it=ITEMS.find(t=>t.id=='sc03'),mk={};for(const m in SC.M){const[d,g,len,sp,lap,fig]=SC.M[m];mk[m]={d,g:SC.G[g],n:SC.G[g],sp,q:`單支 ${len} cm${lap?'，搭接 '+lap+' cm':''}。${fig}`}}it.marks=mk;
+ it.make=k=>{const P=a=>[(a[0]-1250)/100,a[2]/100,(756-a[1])/100],st={sl:0,su:2,h:5,ov:5,oh:5,iv:5,ih:5,kv:5,kh:5,pv:5,ph:5};
+  SC.build().forEach(r=>{const g=SC.M[r.m][1];r.p.forEach((p,i)=>{const lo=Math.min(...p.map(q=>q[2])),low=lo<60;let s=r.m=='B1'?1:g=='b'?5:st[g];if(s==5&&low)s=3;k.bars.push({m:r.m,s,p:p.map(P),o:s==5?Math.max(0,(lo-60)/1140):undefined})});
+   r.lap.forEach(l=>{const z=Math.min(l.s[0][0][2],l.s[0][1][2]),s=g=='sl'?0:g=='su'?2:z<60?3:5;l.s.forEach(q=>k.bars.push({m:r.m,s,p:q.map(P),lap:1,o:s==5?Math.max(0,(z-60)/1140):undefined}))})});
+  k.box(4,-12.5,12.5,0,.6,-7.56,7.56);k.conc.push({k:'cais',s:5,y0:.6,y1:12,lag:.1})}}
+function plan(){const p=[[0,0],[0,36],[15,51]];SC.KEYS.forEach(c=>p.push([15,c-30],[0,c-15],[0,c+15],[15,c+30]));p.push([15,1461],[0,1476],[0,1512]);const q=p.map(([x,y])=>[2500-x,y]).reverse(),v=([x,y])=>new T.Vector2((x-1250)/100,(y-756)/100),s=new T.Shape([...p,...q].map(v));
+ for(let i=0;i<5;i++)for(let j=0;j<3;j++){const a=65+479*i,b=50+479*j,e=a+454,f=b+454,c=25;s.holes.push(new T.Path([[a+c,b],[e-c,b],[e,b+c],[e,f-c],[e-c,f],[a+c,f],[a,f-c],[a,b+c]].map(v)))}return s}
+/* ---------- 場景 ---------- */
+const rd=new T.WebGLRenderer({antialias:true,alpha:true});rd.setPixelRatio(Math.min(devicePixelRatio,2));rd.localClippingEnabled=true;$('view').prepend(rd.domElement);rd.domElement.tabIndex=0;rd.domElement.setAttribute('aria-label','3D 鋼筋模型，拖曳旋轉、滾輪或兩指縮放');
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.05,400),oc=new T.OrbitControls(cam,rd.domElement);oc.screenSpacePanning=true;oc.addEventListener('change',()=>dirty=true);
+sc.add(new T.HemisphereLight(0xffffff,0x77756c,.8));const sun=new T.DirectionalLight(0xffffff,.65);sun.position.set(-3,5,4);cam.add(sun);sc.add(cam);
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();const n=document.createElement('canvas').getContext('2d');n.fillStyle=c;n.fillRect(0,0,1,1);const d=n.getImageData(0,0,1,1).data;return new T.Color(d[0]/255,d[1]/255,d[2]/255)};
+let C={},cur=null,grp=null,bars=[],conc=[],im=null,own=[],starts=[],T0=[],total=1,t=0,playing=!still,speed=1,auto=false,tagOn=true,conOn=true,thick=1,hi=null,dirty=true,box=null,tags=[],stepNow=-1;
+const pal=()=>{C={};for(const k of['ink','con','lap','d0','d3','d4','d5','d6','d7','d8'])C[k]=css('--'+k)};
+const uT={value:0},uD={value:1};
+const barMat=()=>{const m=new T.MeshStandardMaterial({roughness:.55,metalness:.2});m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.uniforms.uD=uD;s.vertexShader='attribute float aS;uniform float uT;uniform float uD;\n'+s.vertexShader.replace('#include <project_vertex>',`vec4 mvPosition=instanceMatrix*vec4(transformed,1.0);float kk=clamp((uT-aS)/.7,0.,1.);kk=1.-pow(1.-kk,3.);mvPosition.y+=(1.-kk)*uD;mvPosition=modelViewMatrix*mvPosition;gl_Position=projectionMatrix*mvPosition;if(uT<aS)gl_Position=vec4(2.,2.,2.,1.);`)};return m};
+const UP=new V3(0,1,0);
+function geo(c){let g;const ex=(s,d)=>new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),rect=(X,Z)=>[[-X,-Z],[X,-Z],[X,Z],[-X,Z]].map(p=>new T.Vector2(...p));
+ if(c.k=='box'){const b=c.b;g=new T.BoxGeometry(b[1]-b[0],b[3]-b[2],b[5]-b[4]);g.translate((b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2);c.y0=b[2];c.y1=b[3]}
+ else if(c.k=='ext'){g=ex(new T.Shape(c.pts.map(([z,y])=>new T.Vector2(-z,y))),c.x1-c.x0);g.rotateY(Math.PI/2);g.translate(c.x0,0,0);const y=c.pts.map(p=>p[1]);c.y0=Math.min(...y);c.y1=Math.max(...y)}
+ else if(c.k=='cyl'){const s=new T.Shape(),h=new T.Path();s.absarc(0,0,c.r,0,Math.PI*2);h.absarc(0,0,c.r*.84,0,Math.PI*2,true);s.holes.push(h);g=new T.ExtrudeGeometry(s,{depth:c.x1-c.x0,bevelEnabled:false,curveSegments:28});g.rotateY(Math.PI/2);g.translate(c.x0,c.y,c.z);c.y0=c.y-c.r;c.y1=c.y+c.r}
+ else{let s;if(c.k=='cais')s=plan();else{s=new T.Shape(rect(c.X,c.Z));if(c.k=='ring')s.holes.push(new T.Path(rect(c.X-c.t,c.Z-c.t)));else{const h=new T.Path();h.absarc(c.h.x,c.h.z,c.h.rx,0,Math.PI*2,true);s.holes.push(h)}}g=ex(s,c.y1-c.y0);g.rotateX(-Math.PI/2);g.translate(0,c.y0,0)}
+ return g}
+function load(id,keep){const it=ITEMS.find(x=>x.id==id)||ITEMS[0];cur=it;hi=null;const k=maker();it.make(k);bars=k.bars;conc=k.conc;
+ /* 時間：每一步的起點，步驟內依序落下 */
+ T0=[0];it.steps.forEach((s,i)=>T0.push(T0[i]+s[1]));total=T0[T0.length-1];
+ it.steps.forEach((s,i)=>{const l=bars.filter(b=>b.s==i),n=l.length,w=Math.max(.4,s[1]-1.1);l.forEach((b,j)=>b.t=T0[i]+.1+w*(b.o!==undefined?b.o:j/Math.max(1,n)))});
+ box=new T.Box3();bars.forEach(b=>b.p.forEach(p=>box.expandByPoint(new V3(...p))));if(it.vy){box.min.y=it.vy[0];box.max.y=it.vy[1]}uD.value=Math.min(3,box.getSize(new V3()).length()*.35);thick=it.sc?1.6:1;$('tk').setAttribute('aria-pressed',false);
+ const nav=$('nav').querySelector(`[data-id="${it.id}"]`);$('nav').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b==nav));if(nav&&!keep)nav.scrollIntoView({block:'nearest',inline:'center'});
+ $('steps').innerHTML=it.steps.map((s,i)=>`<button data-i="${i}">${i+1}. ${s[0]}</button>`).join('');$('steps').querySelectorAll('button').forEach(b=>b.onclick=()=>{hi=null;recolor();list();seek(T0[+b.dataset.i]+.001);play(true)});
+ const ds=[...new Set(Object.values(it.marks).map(m=>m.d))].sort();$('key').innerHTML=ds.map(d=>`<span><i style="background:var(--d${d})"></i>${d?'#'+d:'號數待確認'}</span>`).join('')+(it.sc?'<span><i style="background:var(--lap)"></i>搭接段</span>':'');
+ build();list();stepNow=-1;fit();seek(still?total:0);play(!still)}
+function build(){if(grp){sc.remove(grp);grp.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}grp=new T.Group();sc.add(grp);
+ let n=0;bars.forEach(b=>n+=b.p.length-1);const g=new T.CylinderGeometry(1,1,1,cur.sc?5:12,1);im=new T.InstancedMesh(g,barMat(),n);im.frustumCulled=false;const m4=new T.Matrix4,q=new T.Quaternion,s=new V3,aS=new Float32Array(n);own=[];let i=0;
+ bars.forEach(b=>{const r=DIA[cur.marks[b.m].d]/2*thick*(b.lap?1.06:1);for(let j=1;j<b.p.length;j++){const a=new V3(...b.p[j-1]),e=new V3(...b.p[j]),d=e.clone().sub(a),l=d.length();q.setFromUnitVectors(UP,d.divideScalar(l));s.set(r,l+r*(b.p.length>2?2:0),r);im.setMatrixAt(i,m4.compose(a.add(e).multiplyScalar(.5),q,s));aS[i]=b.t;own[i++]=b}});
+ g.setAttribute('aS',new T.InstancedBufferAttribute(aS,1));grp.add(im);recolor();
+ conc.forEach(c=>{const g=geo(c),pre=c.s<0,pl=new T.Plane(new V3(0,-1,0),0);c.pl=pl;c.m=new T.MeshStandardMaterial({color:c.c=='pipe'?0xb9b4a8:0xa9a59b,roughness:.95,transparent:true,opacity:.2,depthWrite:false,side:T.DoubleSide,clippingPlanes:pre||c.c?[]:[pl]});c.e=new T.LineBasicMaterial({color:C.ink,transparent:true,opacity:.4,clippingPlanes:pre||c.c?[]:[pl]});c.o=new T.Group();c.o.add(new T.Mesh(g,c.m),new T.LineSegments(new T.EdgesGeometry(g,25),c.e));grp.add(c.o)});dirty=true}
+function recolor(){const dim=C.con.clone().lerp(C.ink,.16);own.forEach((b,i)=>im.setColorAt(i,hi&&b.m!=hi?dim:b.lap?C.lap:C['d'+cur.marks[b.m].d]));if(im.instanceColor)im.instanceColor.needsUpdate=true;dirty=true}
+function fit(){const c=box.getCenter(new V3()),h=box.getSize(new V3()).multiplyScalar(.5),d=new V3(-.55,.42,-1);if(/^(mA|mH|mL|mT|lamp|equip|kerb|sc03|duct|rcp)/.test(cur.id))d.z=1;d.normalize();cam.position.copy(c).add(d);cam.lookAt(c);cam.updateMatrixWorld();const r=new V3().setFromMatrixColumn(cam.matrixWorld,0),u=new V3().setFromMatrixColumn(cam.matrixWorld,1),k=Math.tan(35*Math.PI/360);let D=0;
+ for(const a of[-1,1])for(const b of[-1,1])for(const e of[-1,1]){const p=new V3(a*h.x,b*h.y,e*h.z);D=Math.max(D,Math.abs(p.dot(r))/(k*cam.aspect*.8)+p.dot(d),Math.abs(p.dot(u))/(k*.74)+p.dot(d))}
+ cam.near=D/200;cam.far=D*12;cam.updateProjectionMatrix();cam.position.copy(c).addScaledVector(d,D);oc.target.copy(c);oc.update();dirty=true}
+const ease=x=>Math.min(1,Math.max(0,x));
+function seek(v){t=ease(v/total)*total;uT.value=t;$('seek').value=t/total*1000;let s=cur.steps.length-1;while(s&&t<T0[s])s--;const done=s==cur.steps.length-1;
+ conc.forEach(c=>{if(c.s<0){c.o.visible=conOn;c.m.opacity=.1;return}const L=cur.steps[c.s][1],f=ease((t-T0[c.s])/(L-.3)),g=c.lag?ease((f-c.lag)/(1-c.lag)):f;c.o.visible=conOn&&g>0;if(c.c){c.m.opacity=.55*Math.min(1,f*4);return}
+  c.pl.constant=c.y0+(c.y1-c.y0)*g+.002;const a=c.lag?.3:.72,lo=.13,after=ease((t-T0[c.s]-L)/1.2);c.m.opacity=a+(lo-a)*after});
+ if(s!=stepNow){stepNow=s;$('cap').innerHTML='<b></b><span></span>';$('cap').firstChild.textContent=`${cur.steps[s][0]}`;$('cap').lastChild.textContent=cur.steps[s][2];$('steps').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-current',i==s);if(i==s)$('steps').scrollLeft=b.offsetLeft-$('steps').offsetLeft-$('steps').clientWidth/2+b.offsetWidth/2});mkTags()}dirty=true}
+function play(v){playing=v;$('play').textContent=v?'暫停':t>=total?'重播':'播放'}
+/* ---------- 編號標籤 ---------- */
+const spec=m=>m.d?'#'+m.d:'';
+function mkTags(){$('tags').innerHTML='';tags=[];if(!tagOn)return;const done=stepNow==cur.steps.length-1,seen={};bars.forEach(b=>{if(b.lap||!(done||b.s==stepNow))return;(seen[b.m]=seen[b.m]||[]).push(b)});let ms=Object.keys(seen);if(hi)ms=ms.filter(m=>m==hi);const cap=$('view').clientWidth<600?5:9;if(ms.length>cap){const st=ms.length/cap;ms=Array.from({length:cap},(_,i)=>ms[Math.floor(i*st)])}
+ ms.forEach((m,i)=>{const l=cur.vy?seen[m].filter(q=>Math.max(...q.p.map(v=>v[1]))>cur.vy[0]):seen[m],b=l[Math.floor(l.length*((i*.37+.3)%1))],k=cur.marks[m];let s=0,L=0;for(let j=1;j<b.p.length;j++){const d=Math.hypot(...b.p[j].map((v,q)=>v-b.p[j-1][q]));if(d>L){L=d;s=j}}const f=.3+.4*((i*.61)%1),a=new V3(...b.p[s-1]).lerp(new V3(...b.p[s]),f),e=document.createElement('button');if(cur.vy)a.y=Math.max(a.y,cur.vy[0]+.8);e.textContent=cur.sc?`${m} #${k.d}`:`${k.n} ${spec(k)}`;e.style.borderColor=`var(--d${k.d})`;e.onclick=()=>pick(m);e.hidden=true;$('tags').append(e);tags.push({a,e,t:b.t})})}
+function place(){const W=$('view').clientWidth,H=$('view').clientHeight;let h='';const ps=tags.filter(g=>{const on=t>=g.t+.5;g.e.hidden=!on;return on}).map(g=>{const v=g.a.clone().project(cam);return{g,x:(v.x+1)/2*W,y:(1-v.y)/2*H}}).sort((a,b)=>a.x-b.x),mid=Math.ceil(ps.length/2);
+ [ps.slice(0,mid),ps.slice(mid)].forEach((c,side)=>{c.sort((a,b)=>a.y-b.y);const g=30,top=86,bot=H-34,ys=c.map(p=>p.y-13);for(let i=0;i<c.length;i++)ys[i]=Math.max(ys[i],i?ys[i-1]+g:top);for(let i=c.length-1;i>=0;i--)ys[i]=Math.min(ys[i],i<c.length-1?ys[i+1]-g:bot);
+  c.forEach((p,i)=>{const e=p.g.e,w=e.offsetWidth,x=side?W-w-10:10;e.style.left=x+'px';e.style.top=ys[i]+'px';h+=`<path d="M${side?x:x+w} ${ys[i]+13}L${p.x} ${p.y}" stroke="var(--ink)" fill="none" opacity=".7"/><circle cx="${p.x}" cy="${p.y}" r="3.5" fill="var(--ink)"/>`})});$('lead').innerHTML=h}
+/* ---------- 右欄 ---------- */
+function list(){const it=cur,ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`,ds=m=>m.d?`#${m.d}`:'待確認';let rows='',last='';for(const m in it.marks){const k=it.marks[m];if(it.sc&&k.g!=last){last=k.g;rows+=`<p style="font-weight:700;margin-top:12px">${last}</p>`}rows+=`<button class="r" data-m="${m}" aria-pressed="${hi==m}"><b>${it.sc?m:k.n}</b><em style="color:var(--d${k.d})">${ds(k)}</em><span>${k.sp}${k.q?'；'+k.q:''}</span></button>`}
+ $('side').innerHTML=`<h2>${it.n}</h2><p>${it.size||it.sub}</p>${it.sch?`<p class="st no">部分排列是示意。${it.why}</p>`:''}<h3>鋼筋（點一列只看那種）</h3>${rows}<h3>查驗重點</h3>${ul(['保護層：'+it.cover,...(it.chk||[])])}${it.note?`<p>${it.note}</p>`:''}${it.ask?`<h3>要先問清楚</h3><p>${it.ask}</p>`:''}<h3>圖號</h3><p>${it.src}</p>`;
+ $('side').querySelectorAll('.r').forEach(b=>b.onclick=()=>pick(b.dataset.m,1))}
+function pick(m,end){hi=hi==m?null:m;if(hi&&end){const last=Math.max(...bars.filter(b=>b.m==m).map(b=>b.t));if(t<last+.8)seek(last+.8);play(false)}const y=$('side').scrollTop;recolor();list();$('side').scrollTop=y;mkTags()}
+/* ---------- 操作 ---------- */
+const gs=[...new Set(ITEMS.map(i=>i.g))];$('nav').innerHTML=gs.map(g=>`<h2>${g}</h2>`+ITEMS.filter(i=>i.g==g).map(i=>`<button data-id="${i.id}">${i.n}<small>${i.sub}</small></button>`).join('')).join('');
+const go=(id,k)=>{try{history.replaceState(null,'','#'+id)}catch(e){}load(id,k)};
+$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>go(b.dataset.id));
+$('play').onclick=()=>{if(!playing&&t>=total)seek(0);play(!playing)};$('seek').oninput=e=>{play(false);seek(e.target.value/1000*total);$('play').textContent='播放'};
+$('spd').onclick=()=>{speed=speed==1?2:speed==2?.5:1;$('spd').textContent=speed+' 倍'};
+$('auto').onclick=()=>{auto=!auto;$('auto').setAttribute('aria-pressed',auto);if(auto&&!playing){if(t>=total)seek(0);play(true)}};
+$('tg').onclick=()=>{tagOn=!tagOn;$('tg').setAttribute('aria-pressed',tagOn);mkTags();dirty=true};$('cc').onclick=()=>{conOn=!conOn;$('cc').setAttribute('aria-pressed',conOn);seek(t)};
+$('tk').onclick=()=>{const base=cur.sc?1.6:1;thick=thick==base?base*2:base;$('tk').setAttribute('aria-pressed',thick!=base);build();seek(t)};$('rst').onclick=fit;
+let dn=null;const el=rd.domElement;el.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);el.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=el.getBoundingClientRect(),rc=new T.Raycaster;
+ for(const[dx,dy]of[[0,0],[5,0],[-5,0],[0,5],[0,-5],[9,9],[-9,-9]]){rc.setFromCamera(new T.Vector2((e.clientX+dx-b.left)/b.width*2-1,1-(e.clientY+dy-b.top)/b.height*2),cam);const h=rc.intersectObject(im).find(x=>own[x.instanceId].t+.7<=t);if(h){const m=own[h.instanceId].m;if(hi!=m)pick(m);const r=$('side').querySelector(`[data-m="${m}"]`);if(r&&innerWidth>=1000)r.scrollIntoView({block:'nearest'});return}}if(hi)pick(hi)});
+const size=()=>{const v=$('view');if(!v.clientWidth)return;rd.setSize(v.clientWidth,v.clientHeight);cam.aspect=v.clientWidth/v.clientHeight;cam.updateProjectionMatrix();if(cur){fit();mkTags()}};
+const theme=()=>{pal();if(cur){build();seek(t)}};
+pal();size();load(location.hash.slice(1),1);
+const ro=new ResizeObserver(size);ro.observe($('view'));const mo=new MutationObserver(theme);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',theme);
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&id!=cur.id)load(id)});
+let last=0;const frame=n=>{const d=Math.min(.1,(n-last)/1000);last=n;if(playing&&!window.HOLD){seek(t+d*speed);if(t>=total){play(false);if(auto){const i=ITEMS.indexOf(cur);go(ITEMS[(i+1)%ITEMS.length].id)}}}if(dirty&&!window.HOLD){dirty=false;rd.render(sc,cam);place()}requestAnimationFrame(frame)};requestAnimationFrame(frame);
+window.DBG={go,seek:f=>{play(false);seek(f*total);rd.render(sc,cam);place()},T0:()=>T0,total:()=>total};
+}
+</script></body></html>
